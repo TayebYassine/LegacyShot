@@ -16,9 +16,13 @@ struct ls_nid_v1 {
 };
 
 static struct ls_nid_v1 g_nid;
+static UINT g_msg_taskbar;
 static int g_added;
 
 static void tray_fill(HWND hwnd) {
+    if (g_msg_taskbar == 0) {
+        g_msg_taskbar = RegisterWindowMessageA("TaskbarCreated");
+    }
     g_nid.cbSize = (DWORD)sizeof(g_nid);
     g_nid.hWnd = hwnd;
     g_nid.uID = LS_TRAY_ID;
@@ -33,6 +37,10 @@ void tray_create(HWND hwnd) {
     if (Shell_NotifyIconA(NIM_ADD, (NOTIFYICONDATAA*)&g_nid)) {
         g_added = 1;
     }
+}
+
+int tray_is_taskbar_message(UINT msg) {
+    return g_msg_taskbar != 0 && msg == g_msg_taskbar;
 }
 
 void tray_destroy(HWND hwnd) {

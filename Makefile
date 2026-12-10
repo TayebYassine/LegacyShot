@@ -17,7 +17,11 @@ DIST := dist
 EXE32 := $(DIST)/LegacyShot-$(VERSION)-x86-32.exe
 EXE64 := $(DIST)/LegacyShot-$(VERSION)-x86-64.exe
 
-SRC_COMMON := src/main.c src/core/tray.c src/platform/common/feature.c
+SRC_COMMON := src/main.c src/core/tray.c src/core/menu.c src/core/settings.c \
+	src/core/autostart.c src/core/single.c src/core/state.c \
+	src/core/image.c src/core/capture.c src/core/save.c \
+	src/ui/window_picker.c src/util/paths.c src/util/registry.c \
+	src/platform/common/feature.c
 SRC64_EXTRA := src/platform/common/entry_win64.c src/util/mem.c
 
 CFILES := $(SRC_COMMON) $(SRC64_EXTRA)
@@ -34,7 +38,7 @@ LDFLAGS64 := -nostdlib -Wl,--subsystem,windows:5.02 \
 	-Wl,--major-os-version,5 -Wl,--minor-os-version,2 \
 	-Wl,--major-subsystem-version,5 -Wl,--minor-subsystem-version,2 \
 	-Wl,-e,ls_startup
-LIBS64 := -lkernel32 -luser32 -lshell32 -lgdi32 -ladvapi32
+LIBS64 := -lkernel32 -luser32 -lshell32 -lgdi32 -ladvapi32 -lole32
 
 .PHONY: all x86-32 x86-64 format format-check lint imports clean
 

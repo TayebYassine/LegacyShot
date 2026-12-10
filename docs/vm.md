@@ -1,0 +1,41 @@
+# VM notes
+
+QEMU only. No sudo needed.
+
+## Types and limits
+
+| Type | Arch | RAM | Disk | Note |
+|---|---|---|---|---|
+| win95 | i386 | 64 MB | 2 GB | FAT16 stops at 2 GB. ACPI is off. |
+| win98 | i386 | 128 MB | 4 GB | More than 512 MB RAM can break setup. |
+| winme | i386 | 128 MB | 6 GB | More than 512 MB RAM can break setup. |
+| winnt4 | i386 | 128 MB | 2 GB | Setup needs a boot partition under 4 GB. |
+| win2k | i386 | 256 MB | 8 GB | |
+| winxp32 | i386 | 512 MB | 10 GB | |
+| winxp64 | x86_64 | 1 GB | 12 GB | Needs the x86-64 build from `dist/`. |
+
+All types use IDE disks, a Cirrus VGA card, an SB16 card and a network card.
+Win9x uses an AMD PCnet card. XP uses a Realtek RTL8139 card.
+
+## KVM
+
+KVM is on by default only for NT 4.0, 2000 and XP. Win9x can be unstable with
+KVM, so it uses software emulation. Add `--no-kvm` to any command to force
+software emulation.
+
+## Windows 9x and patcher9x
+
+`--patch9x` attaches `isos/patcher9x.img` or `isos/patcher9x.ima` as a floppy
+and boots from it. Patcher9x fixes CPU bugs in Win9x. Boot it once, run its
+menu, then reboot from the hard disk. The flag is rejected for other types.
+
+## Installer CD
+
+`scripts/vm.sh run` builds a small ISO from `dist/` and attaches it as the CD.
+Win95 reads the file as the short name `LEGACYSHOT.EXE`. If `dist/` is empty,
+the script says to run `scripts/ship.sh` first.
+
+## Disk files
+
+Disks live in `vms/<type>/`. The folder is gitignored. Windows ISOs stay in
+`isos/` and are never copied or committed.

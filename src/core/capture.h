@@ -1,0 +1,18 @@
+/* Screenshot capture. */
+#ifndef LS_CAPTURE_H
+#define LS_CAPTURE_H
+
+#include <windows.h>
+
+#include "core/image.h"
+
+/* Whole screen, or the virtual screen when the OS has it. */
+int capture_full_screen(struct ls_image* img);
+
+/* Drag a rectangle on a topmost overlay. Return 1 on success. */
+int capture_region(struct ls_image* img);
+
+/* Pick a window, then capture its rectangle. Return 1 on success. */
+int capture_window(HWND owner, struct ls_image* img);
+
+#endif

@@ -3,6 +3,14 @@
 
 static struct ls_os_info g_os;
 
+/* True for 98, Me, 2000 and newer. */
+static int shell_is_new(void) {
+    if (g_os.is_nt) {
+        return g_os.major >= 5;
+    }
+    return g_os.major > 4 || (g_os.major == 4 && g_os.minor >= 10);
+}
+
 void platform_init(void) {
     OSVERSIONINFOA vi;
 
@@ -19,4 +27,12 @@ void platform_init(void) {
 
 const struct ls_os_info* platform_os(void) {
     return &g_os;
+}
+
+int platform_has_virtual_screen(void) {
+    return shell_is_new();
+}
+
+int platform_has_captureblt(void) {
+    return shell_is_new();
 }

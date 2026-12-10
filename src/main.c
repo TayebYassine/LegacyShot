@@ -1,46 +1,120 @@
 /* LegacyShot main window and message loop. */
 #include <windows.h>
 
+#include "core/app.h"
+#include "core/autostart.h"
+#include "core/capture.h"
+#include "core/menu.h"
+#include "core/save.h"
+#include "core/settings.h"
+#include "core/single.h"
+#include "core/state.h"
 #include "core/tray.h"
 #include "platform/platform.h"
 
-#define LS_CLASS_NAME "LegacyShotMain"
-#define LS_CMD_QUIT 100
-
 static HWND g_hwnd;
+static struct ls_settings g_settings;
 
-static void show_menu(HWND hwnd) {
-    HMENU menu;
-    POINT pt;
+static void notify_not_ready(HWND hwnd) {
+    MessageBoxA(hwnd, "This feature is not ready yet.", "LegacyShot",
+                MB_OK | MB_ICONINFORMATION);
+}
 
-    menu = CreatePopupMenu();
-    if (menu == NULL) {
-        return;
+static void wait_delay(void) {
+    if (g_settings.capture_delay > 0) {
+        Sleep((DWORD)g_settings.capture_delay * 1000);
     }
-    AppendMenuA(menu, MF_STRING, LS_CMD_QUIT, "Quit");
-    GetCursorPos(&pt);
-    SetForegroundWindow(hwnd);
-    TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN, pt.x, pt.y, 0, hwnd,
-                   NULL);
-    PostMessageA(hwnd, WM_NULL, 0, 0);
-    DestroyMenu(menu);
+}
+
+static void finish_capture(struct ls_image* img) {
+    char path[400];
+    int ok;
+
+    ok = save_screenshot(img, &g_settings, path, (int)sizeof(path));
+    image_free(img);
+    if (!ok) {
+        MessageBoxA(g_hwnd, "Could not save the screenshot.", "LegacyShot",
+                    MB_OK | MB_ICONWARNING);
+    }
+}
+
+static void cmd_capture_screen(void) {
+    struct ls_image img;
+
+    wait_delay();
+    if (capture_full_screen(&img)) {
+        finish_capture(&img);
+    }
+}
+
+static void cmd_capture_region(void) {
+    struct ls_image img;
+
+    wait_delay();
+    if (capture_region(&img)) {
+        finish_capture(&img);
+    }
+}
+
+static void cmd_capture_window(void) {
+    struct ls_image img;
+
+    wait_delay();
+    if (capture_window(g_hwnd, &img)) {
+        finish_capture(&img);
+    }
+}
+
+static void handle_command(HWND hwnd, UINT id) {
+    switch (id) {
+        case LS_CMD_QUIT:
+            PostMessageA(hwnd, WM_CLOSE, 0, 0);
+            break;
+        case LS_CMD_CAPTURE_SCREEN:
+            cmd_capture_screen();
+            break;
+        case LS_CMD_CAPTURE_REGION:
+            cmd_capture_region();
+            break;
+        case LS_CMD_CAPTURE_WINDOW:
+            cmd_capture_window();
+            break;
+        case LS_CMD_RECORD:
+        case LS_CMD_PAUSE:
+        case LS_CMD_RESUME:
+        case LS_CMD_STOP:
+        case LS_CMD_PREFS:
+        case LS_CMD_ABOUT:
+            notify_not_ready(hwnd);
+            break;
+        default:
+            break;
+    }
 }
 
 static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                  LPARAM lparam) {
+    if (tray_is_taskbar_message(msg)) {
+        tray_create(hwnd);
+        return 0;
+    }
+
     switch (msg) {
         case WM_CREATE:
             tray_create(hwnd);
             return 0;
         case WM_COMMAND:
-            if (LOWORD(wparam) == LS_CMD_QUIT) {
-                PostMessageA(hwnd, WM_CLOSE, 0, 0);
-            }
+            handle_command(hwnd, (UINT)LOWORD(wparam));
             return 0;
         case LS_WM_TRAY:
             if (lparam == WM_RBUTTONUP) {
-                show_menu(hwnd);
+                menu_show(hwnd);
+            } else if (lparam == WM_LBUTTONDBLCLK) {
+                handle_command(hwnd, LS_CMD_PREFS);
             }
+            return 0;
+        case LS_WM_SHUTDOWN:
+            PostMessageA(hwnd, WM_CLOSE, 0, 0);
             return 0;
         case WM_CLOSE:
             DestroyWindow(hwnd);
@@ -55,11 +129,36 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
     return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
 
+/* First run: use defaults, save them, and set the Run entry. */
+static void load_settings(void) {
+    int first_run;
+
+    first_run = !settings_load(&g_settings);
+    if (first_run) {
+        settings_defaults(&g_settings);
+        settings_save(&g_settings);
+    }
+    if (g_settings.start_with_windows) {
+        if (!autostart_is_enabled()) {
+            autostart_enable();
+        }
+    } else {
+        autostart_disable();
+    }
+}
+
 int ls_app_run(HINSTANCE hinst) {
     WNDCLASSA wc;
     MSG msg;
 
     platform_init();
+    state_init();
+
+    if (single_check_other()) {
+        if (!single_reclaim()) {
+            return 0;
+        }
+    }
 
     wc.style = 0;
     wc.lpfnWndProc = wnd_proc;
@@ -80,6 +179,8 @@ int ls_app_run(HINSTANCE hinst) {
     if (g_hwnd == NULL) {
         return 1;
     }
+
+    load_settings();
 
     while (GetMessageA(&msg, NULL, 0, 0) > 0) {
         TranslateMessage(&msg);

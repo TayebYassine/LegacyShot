@@ -18,4 +18,10 @@ void platform_init(void);
 /* Cached OS info. */
 const struct ls_os_info* platform_os(void);
 
+/* Multi-monitor metrics are on 98 and 2000 and newer. */
+int platform_has_virtual_screen(void);
+
+/* CAPTUREBLT is on 98 and 2000 and newer. */
+int platform_has_captureblt(void);
+
 #endif

@@ -7,8 +7,11 @@
 /* Message sent to the main window from the tray icon. */
 #define LS_WM_TRAY (WM_APP + 1)
 
-/* Add the tray icon for this window. */
+/* Add the tray icon for this window. Call it again after a shell restart. */
 void tray_create(HWND hwnd);
+
+/* Return 1 if this message is "TaskbarCreated". */
+int tray_is_taskbar_message(UINT msg);
 
 /* Remove the tray icon. */
 void tray_destroy(HWND hwnd);
