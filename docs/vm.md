@@ -25,9 +25,12 @@ software emulation.
 
 ## Windows 9x and patcher9x
 
-`--patch9x` attaches `isos/patcher9x.img` or `isos/patcher9x.ima` as a floppy
-and boots from it. Patcher9x fixes CPU bugs in Win9x. Boot it once, run its
-menu, then reboot from the hard disk. The flag is rejected for other types.
+`scripts/vm.sh run --patch9x` attaches `isos/patcher9x.img` or
+`isos/patcher9x.ima` as a floppy and boots from it. Patcher9x fixes CPU bugs in
+Win9x. Boot it once, run its menu, then reboot from the hard disk.
+
+The flag works only with `run`, and only for win95, win98 and winme.
+`install` rejects it, and so do the NT based types.
 
 ## Installer CD
 

@@ -18,15 +18,15 @@ LegacyShot VM helper (QEMU, no sudo)
 usage:
   scripts/vm.sh help
   scripts/vm.sh list
-  scripts/vm.sh install --type=<t> --iso=<file> [--patch9x] [--force] [--no-kvm]
-  scripts/vm.sh run --type=<t> [--no-kvm]
+  scripts/vm.sh install --type=<t> --iso=<file> [--force] [--no-kvm]
+  scripts/vm.sh run --type=<t> [--patch9x] [--no-kvm]
   scripts/vm.sh uninstall --type=<t>
 
 types: win95 win98 winme winnt4 win2k winxp32 winxp64
 
 --iso      a file name inside isos/ (not a path)
---patch9x  attach patcher9x.img or patcher9x.ima from isos/ and boot it
-           (win95, win98 and winme only)
+--patch9x  run only: attach patcher9x.img or patcher9x.ima from isos/
+           and boot it (win95, win98 and winme only)
 --force    replace an existing disk on install
 --no-kvm   use pure software emulation
 
@@ -90,14 +90,14 @@ check_iso_name() {
 }
 
 cmd_install() {
-    local type="" iso="" patch9x=0 force=0 arg boot disk bin image
-    local -a accel=() floppy=()
+    local type="" iso="" force=0 arg boot disk bin
+    local -a accel=()
 
     for arg in "$@"; do
         case "$arg" in
         --type=*) type=${arg#*=} ;;
         --iso=*) iso=${arg#*=} ;;
-        --patch9x) patch9x=1 ;;
+        --patch9x) die "--patch9x is only for 'vm.sh run', not for install" ;;
         --force) force=1 ;;
         --no-kvm) NO_KVM=1 ;;
         *) die "unknown option: $arg" ;;
@@ -109,19 +109,7 @@ cmd_install() {
     [ -n "$iso" ] || die "missing --iso"
     check_iso_name "$iso"
 
-    if [ "$patch9x" -eq 1 ]; then
-        case "$type" in
-        win95 | win98 | winme) ;;
-        *) die "--patch9x works only for win95, win98 and winme" ;;
-        esac
-        image=$(find_patch_image) ||
-            die "missing patcher9x.img or patcher9x.ima in isos/"
-        floppy=(-drive "file=$image,if=floppy,format=raw")
-        boot="order=a"
-    else
-        boot="order=d"
-    fi
-
+    boot="order=d"
     load_type "$type"
     bin=$(qemu_bin)
     command -v "$bin" >/dev/null || die "missing tool: $bin"
@@ -146,7 +134,7 @@ cmd_install() {
         -drive "file=$ISOS/$iso,media=cdrom" \
         -netdev user,id=net0 -device "$NIC,netdev=net0" \
         -audiodev none,id=snd0 -device "sb16,audiodev=snd0" \
-        -boot "$boot" "${floppy[@]}"
+        -boot "$boot"
 }
 
 build_installer_iso() {
@@ -170,12 +158,14 @@ build_installer_iso() {
 }
 
 cmd_run() {
-    local type="" arg bin disk installer version suffix iso
-    local -a accel=()
+    local type="" arg bin disk installer version suffix iso patch9x=0 boot
+    local image
+    local -a accel=() floppy=()
 
     for arg in "$@"; do
         case "$arg" in
         --type=*) type=${arg#*=} ;;
+        --patch9x) patch9x=1 ;;
         --no-kvm) NO_KVM=1 ;;
         *) die "unknown option: $arg" ;;
         esac
@@ -183,6 +173,19 @@ cmd_run() {
 
     [ -n "$type" ] || die "missing --type"
     is_type "$type" || die "unknown type: $type"
+
+    boot="order=c"
+    if [ "$patch9x" -eq 1 ]; then
+        case "$type" in
+        win95 | win98 | winme) ;;
+        *) die "--patch9x works only for win95, win98 and winme" ;;
+        esac
+        image=$(find_patch_image) ||
+            die "missing patcher9x.img or patcher9x.ima in isos/"
+        floppy=(-drive "file=$image,if=floppy,format=raw")
+        boot="order=a"
+    fi
+
     load_type "$type"
 
     disk="$VMS/$type/disk.qcow2"
@@ -217,7 +220,7 @@ cmd_run() {
         -drive "file=$iso,media=cdrom" \
         -netdev user,id=net0 -device "$NIC,netdev=net0" \
         -audiodev none,id=snd0 -device "sb16,audiodev=snd0" \
-        -boot order=c
+        -boot "$boot" "${floppy[@]}"
 }
 
 cmd_uninstall() {
