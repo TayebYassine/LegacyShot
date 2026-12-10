@@ -1,6 +1,8 @@
 /* Small memory helpers for the 64-bit build. It has no C runtime. */
 #include "util/mem.h"
 
+#include <windows.h>
+
 void* memset(void* dst, int value, unsigned long long count) {
     unsigned char* p;
     unsigned char* end;
@@ -68,4 +70,19 @@ unsigned long long strlen(const char* text) {
         ++len;
     }
     return len;
+}
+
+void* malloc(unsigned long long size) {
+    return HeapAlloc(GetProcessHeap(), 0, (SIZE_T)size);
+}
+
+void* calloc(unsigned long long count, unsigned long long size) {
+    return HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
+                     (SIZE_T)(count * size));
+}
+
+void free(void* ptr) {
+    if (ptr != NULL) {
+        HeapFree(GetProcessHeap(), 0, ptr);
+    }
 }

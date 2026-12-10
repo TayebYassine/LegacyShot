@@ -20,19 +20,29 @@ EXE64 := $(DIST)/LegacyShot-$(VERSION)-x86-64.exe
 SRC_COMMON := src/main.c src/core/tray.c src/core/menu.c src/core/settings.c \
 	src/core/autostart.c src/core/single.c src/core/state.c \
 	src/core/image.c src/core/capture.c src/core/save.c \
+	src/core/quantize.c src/core/encode.c src/core/encode_bmp.c \
+	src/core/encode_png.c src/core/encode_gif.c src/core/encode_jpeg.c \
 	src/ui/window_picker.c src/util/paths.c src/util/registry.c \
+	src/util/buf.c src/util/fileio.c src/util/zalloc.c \
 	src/platform/common/feature.c
 SRC64_EXTRA := src/platform/common/entry_win64.c src/util/mem.c
+SRC_ZLIB := src/third_party/zlib/adler32.c src/third_party/zlib/crc32.c \
+	src/third_party/zlib/deflate.c src/third_party/zlib/trees.c
 
-CFILES := $(SRC_COMMON) $(SRC64_EXTRA)
+OUR_C := $(SRC_COMMON) $(SRC64_EXTRA)
+OUR_H := $(wildcard src/*.h src/core/*.h src/ui/*.h src/util/*.h \
+	src/platform/*.h src/platform/*/*.h)
 
-OBJ32 := $(patsubst %.c,$(BUILD)/x86-32/%.obj,$(SRC_COMMON))
-OBJ64 := $(patsubst %.c,$(BUILD)/x86-64/%.o,$(SRC_COMMON) $(SRC64_EXTRA))
+OBJ32 := $(patsubst %.c,$(BUILD)/x86-32/%.obj,$(SRC_COMMON) $(SRC_ZLIB))
+OBJ64 := $(patsubst %.c,$(BUILD)/x86-64/%.o,$(SRC_COMMON) $(SRC64_EXTRA) \
+	$(SRC_ZLIB))
 
-CFLAGS32 := -bt=nt -q -wx -i=$(WATCOM)/h -i=$(WATCOM)/h/nt -i=src
+CFLAGS32 := -bt=nt -q -wx -i=$(WATCOM)/h -i=$(WATCOM)/h/nt -i=src \
+	-i=src/third_party/zlib
 CFLAGS64 := -std=c89 -Wall -Wextra -Werror -ffreestanding -fno-builtin \
 	-fno-stack-protector -fno-asynchronous-unwind-tables \
-	-mno-stack-arg-probe -DWINVER=0x0400 -D_WIN32_WINNT=0x0400 -Isrc
+	-mno-stack-arg-probe -DWINVER=0x0400 -D_WIN32_WINNT=0x0400 -Isrc \
+	-Isrc/third_party/zlib
 
 LDFLAGS64 := -nostdlib -Wl,--subsystem,windows:5.02 \
 	-Wl,--major-os-version,5 -Wl,--minor-os-version,2 \
@@ -40,7 +50,7 @@ LDFLAGS64 := -nostdlib -Wl,--subsystem,windows:5.02 \
 	-Wl,-e,ls_startup
 LIBS64 := -lkernel32 -luser32 -lshell32 -lgdi32 -ladvapi32 -lole32
 
-.PHONY: all x86-32 x86-64 format format-check lint imports clean
+.PHONY: all x86-32 x86-64 format format-check lint imports check clean
 
 all: x86-32 x86-64
 
@@ -51,6 +61,12 @@ x86-64: $(EXE64)
 $(BUILD)/x86-32/%.obj: %.c
 	@mkdir -p $(dir $@)
 	$(WCC) $(CFLAGS32) -fo=$@ $<
+
+# Vendored code: no strict warnings.
+$(BUILD)/x86-32/src/third_party/%.obj: src/third_party/%.c
+	@mkdir -p $(dir $@)
+	$(WCC) -bt=nt -q -i=$(WATCOM)/h -i=$(WATCOM)/h/nt \
+		-i=src/third_party/zlib -fo=$@ $<
 
 $(EXE32): $(OBJ32)
 	@mkdir -p $(BUILD)/x86-32 $(DIST)
@@ -67,16 +83,21 @@ $(BUILD)/x86-64/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC64) $(CFLAGS64) -c $< -o $@
 
+$(BUILD)/x86-64/src/third_party/%.o: src/third_party/%.c
+	@mkdir -p $(dir $@)
+	$(CC64) -std=c89 -O2 -w -ffreestanding -fno-builtin \
+		-fno-stack-protector -fno-asynchronous-unwind-tables \
+		-mno-stack-arg-probe -Isrc/third_party/zlib -c $< -o $@
+
 $(EXE64): $(OBJ64)
 	@mkdir -p $(DIST)
 	$(CC64) $(CFLAGS64) $(LDFLAGS64) $(OBJ64) $(LIBS64) -o $@
 
 format:
-	clang-format -i $(CFILES) $(wildcard src/*.h src/*/*.h src/*/*/*.h)
+	clang-format -i $(OUR_C) $(OUR_H)
 
 format-check:
-	clang-format --dry-run --Werror $(CFILES) \
-		$(wildcard src/*.h src/*/*.h src/*/*/*.h)
+	clang-format --dry-run --Werror $(OUR_C) $(OUR_H)
 
 lint:
 	shellcheck scripts/*.sh
