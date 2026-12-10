@@ -198,6 +198,26 @@ static void load_settings(void) {
     }
 }
 
+/* Return 1 when the command line has the /quit switch. */
+static int has_quit_switch(void) {
+    char cmd[256];
+    int i;
+
+    lstrcpynA(cmd, GetCommandLineA(), (int)sizeof(cmd));
+    for (i = 0; cmd[i] != 0; ++i) {
+        if (cmd[i] != '/' && cmd[i] != '-') {
+            continue;
+        }
+        if ((cmd[i + 1] == 'q' || cmd[i + 1] == 'Q') &&
+            (cmd[i + 2] == 'u' || cmd[i + 2] == 'U') &&
+            (cmd[i + 3] == 'i' || cmd[i + 3] == 'I') &&
+            (cmd[i + 4] == 't' || cmd[i + 4] == 'T')) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int ls_app_run(HINSTANCE hinst) {
     WNDCLASSA wc;
     MSG msg;
@@ -205,6 +225,16 @@ int ls_app_run(HINSTANCE hinst) {
     platform_init();
     state_init();
     ls_init_common_controls();
+
+    if (has_quit_switch()) {
+        HWND other;
+
+        other = FindWindowA(LS_CLASS_NAME, NULL);
+        if (other != NULL) {
+            PostMessageA(other, LS_WM_SHUTDOWN, 0, 0);
+        }
+        return 0;
+    }
 
     if (single_check_other()) {
         if (!single_reclaim()) {

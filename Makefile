@@ -53,7 +53,8 @@ LDFLAGS64 := -nostdlib -Wl,--subsystem,windows:5.02 \
 	-Wl,-e,ls_startup
 LIBS64 := -lkernel32 -luser32 -lshell32 -lgdi32 -ladvapi32 -lole32
 
-.PHONY: all x86-32 x86-64 format format-check lint imports check clean
+.PHONY: all x86-32 x86-64 installer format format-check lint imports \
+	check clean
 
 all: x86-32 x86-64
 
@@ -108,6 +109,9 @@ lint:
 imports: $(EXE32) $(EXE64)
 	scripts/check_imports.sh $(EXE32) 32
 	scripts/check_imports.sh $(EXE64) 64
+
+installer: $(EXE32) $(EXE64)
+	scripts/ship.sh
 
 check: format-check lint imports
 
