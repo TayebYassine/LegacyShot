@@ -3,6 +3,7 @@ Language: Cpp
 Standard: c++20
 ColumnLimit: 80
 IndentWidth: 4
+SortIncludes: Never
 DerivePointerAlignment: false
 PointerAlignment: Left
 AllowShortFunctionsOnASingleLine: Empty

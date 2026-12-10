@@ -1,9 +1,12 @@
 /* LegacyShot main window and message loop. */
 #include <windows.h>
 
+#include <shellapi.h>
+
 #include "core/app.h"
 #include "core/autostart.h"
 #include "core/capture.h"
+#include "core/hotkeys.h"
 #include "core/menu.h"
 #include "core/save.h"
 #include "core/settings.h"
@@ -11,6 +14,9 @@
 #include "core/state.h"
 #include "core/tray.h"
 #include "platform/platform.h"
+#include "ui/cc.h"
+#include "ui/prefs.h"
+#include "util/clipboard.h"
 
 static HWND g_hwnd;
 static struct ls_settings g_settings;
@@ -26,11 +32,34 @@ static void wait_delay(void) {
     }
 }
 
+static void open_output_folder(void) {
+    if (g_settings.output_folder[0] == 0) {
+        return;
+    }
+    ShellExecuteA(NULL, "open", g_settings.output_folder, NULL, NULL,
+                  SW_SHOWNORMAL);
+}
+
 static void finish_capture(struct ls_image* img) {
     char path[400];
     int ok;
 
+    path[0] = 0;
     ok = save_screenshot(img, &g_settings, path, (int)sizeof(path));
+    if (ok) {
+        if (g_settings.copy_image) {
+            clipboard_set_dib(g_hwnd, img);
+        }
+        if (g_settings.copy_path) {
+            clipboard_set_text(g_hwnd, path);
+        }
+        if (g_settings.play_sound) {
+            MessageBeep(MB_OK);
+        }
+        if (g_settings.open_folder) {
+            open_output_folder();
+        }
+    }
     image_free(img);
     if (!ok) {
         MessageBoxA(g_hwnd, "Could not save the screenshot.", "LegacyShot",
@@ -79,11 +108,14 @@ static void handle_command(HWND hwnd, UINT id) {
         case LS_CMD_CAPTURE_WINDOW:
             cmd_capture_window();
             break;
+        case LS_CMD_PREFS:
+            prefs_show(hwnd, &g_settings);
+            capture_set_include_cursor(g_settings.include_cursor);
+            break;
         case LS_CMD_RECORD:
         case LS_CMD_PAUSE:
         case LS_CMD_RESUME:
         case LS_CMD_STOP:
-        case LS_CMD_PREFS:
         case LS_CMD_ABOUT:
             notify_not_ready(hwnd);
             break;
@@ -106,6 +138,9 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
         case WM_COMMAND:
             handle_command(hwnd, (UINT)LOWORD(wparam));
             return 0;
+        case WM_HOTKEY:
+            handle_command(hwnd, hotkey_command((int)wparam));
+            return 0;
         case LS_WM_TRAY:
             if (lparam == WM_RBUTTONUP) {
                 menu_show(hwnd);
@@ -120,6 +155,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
             DestroyWindow(hwnd);
             return 0;
         case WM_DESTROY:
+            hotkeys_unregister_all(hwnd);
             tray_destroy(hwnd);
             PostQuitMessage(0);
             return 0;
@@ -153,6 +189,7 @@ int ls_app_run(HINSTANCE hinst) {
 
     platform_init();
     state_init();
+    ls_init_common_controls();
 
     if (single_check_other()) {
         if (!single_reclaim()) {
@@ -181,6 +218,8 @@ int ls_app_run(HINSTANCE hinst) {
     }
 
     load_settings();
+    capture_set_include_cursor(g_settings.include_cursor);
+    hotkeys_register_all(g_hwnd, g_settings.hotkeys, NULL);
 
     while (GetMessageA(&msg, NULL, 0, 0) > 0) {
         TranslateMessage(&msg);

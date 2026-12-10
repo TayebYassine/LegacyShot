@@ -22,8 +22,10 @@ SRC_COMMON := src/main.c src/core/tray.c src/core/menu.c src/core/settings.c \
 	src/core/image.c src/core/capture.c src/core/save.c \
 	src/core/quantize.c src/core/encode.c src/core/encode_bmp.c \
 	src/core/encode_png.c src/core/encode_gif.c src/core/encode_jpeg.c \
-	src/ui/window_picker.c src/util/paths.c src/util/registry.c \
-	src/util/buf.c src/util/fileio.c src/util/zalloc.c \
+	src/ui/window_picker.c src/ui/prefs.c src/ui/cc.c src/util/paths.c \
+	src/util/registry.c src/util/buf.c src/util/fileio.c \
+	src/util/zalloc.c src/util/strnum.c src/util/clipboard.c \
+	src/core/hotkeys.c src/core/cursor.c \
 	src/platform/common/feature.c
 SRC64_EXTRA := src/platform/common/entry_win64.c src/util/mem.c
 SRC_ZLIB := src/third_party/zlib/adler32.c src/third_party/zlib/crc32.c \

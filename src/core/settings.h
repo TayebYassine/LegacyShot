@@ -2,6 +2,10 @@
 #ifndef LS_SETTINGS_H
 #define LS_SETTINGS_H
 
+#include <windows.h>
+
+#include "core/hotkeys.h"
+
 #define LS_FOLDER_MAX 260
 #define LS_PATTERN_MAX 64
 
@@ -12,6 +16,9 @@
 
 struct ls_settings {
     int start_with_windows;
+    DWORD hotkeys[LS_HOTKEY_COUNT];
+
+    /* Screenshot */
     char output_folder[LS_FOLDER_MAX];
     char name_pattern[LS_PATTERN_MAX];
     int capture_delay;
@@ -22,6 +29,21 @@ struct ls_settings {
     int jpeg_quality;
     int jpeg_gray;
     int dither;
+    int copy_image;
+    int copy_path;
+    int include_cursor;
+    int play_sound;
+    int open_folder;
+
+    /* Record */
+    char rec_folder[LS_FOLDER_MAX];
+    int rec_codec;
+    int rec_quality;
+    int rec_fps;
+    int rec_scale;
+    int rec_split_mb;
+    int rec_cursor;
+    int rec_hide_balloon;
 };
 
 /* Default values. */

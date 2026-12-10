@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include "core/app.h"
+#include "core/cursor.h"
 #include "platform/platform.h"
 #include "ui/window_picker.h"
 
@@ -18,6 +19,7 @@
 #define LS_MIN_SIZE 2
 
 static HWND g_overlay;
+static int g_include_cursor;
 static const struct ls_image* g_shot;
 static int g_dragging;
 static int g_have_sel;
@@ -39,14 +41,23 @@ static void screen_rect(RECT* r) {
     }
 }
 
+void capture_set_include_cursor(int on) {
+    g_include_cursor = on;
+}
+
 int capture_full_screen(struct ls_image* img) {
     RECT r;
     int layered;
+    int ok;
 
     screen_rect(&r);
     layered = platform_has_captureblt();
-    return image_capture(img, r.left, r.top, r.right - r.left, r.bottom - r.top,
-                         layered);
+    ok = image_capture(img, r.left, r.top, r.right - r.left, r.bottom - r.top,
+                       layered);
+    if (ok && g_include_cursor) {
+        cursor_draw(img, r.left, r.top);
+    }
+    return ok;
 }
 
 /* Overlay: frozen screenshot plus a focus rectangle. */
@@ -225,5 +236,11 @@ int capture_window(HWND owner, struct ls_image* img) {
         return 0;
     }
     layered = platform_has_captureblt();
-    return image_capture(img, r.left, r.top, w, h, layered);
+    if (!image_capture(img, r.left, r.top, w, h, layered)) {
+        return 0;
+    }
+    if (g_include_cursor) {
+        cursor_draw(img, r.left, r.top);
+    }
+    return 1;
 }

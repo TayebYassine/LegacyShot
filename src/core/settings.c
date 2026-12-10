@@ -3,21 +3,11 @@
 
 #include <windows.h>
 
+#include "core/hotkeys.h"
 #include "util/paths.h"
 #include "util/registry.h"
 
 #define LS_KEY "Software\\LegacyShot"
-#define LS_VAL_START "StartWithWindows"
-#define LS_VAL_FOLDER "OutputFolder"
-#define LS_VAL_PATTERN "NamePattern"
-#define LS_VAL_DELAY "CaptureDelay"
-#define LS_VAL_FORMAT "ImageFormat"
-#define LS_VAL_BMP_DEPTH "BmpDepth"
-#define LS_VAL_PNG_DEPTH "PngDepth"
-#define LS_VAL_PNG_LEVEL "PngLevel"
-#define LS_VAL_JPEG_Q "JpegQuality"
-#define LS_VAL_JPEG_GRAY "JpegGray"
-#define LS_VAL_DITHER "Dither"
 
 static int read_int(const char* name, int fallback) {
     DWORD value;
@@ -28,8 +18,14 @@ static int read_int(const char* name, int fallback) {
     return fallback;
 }
 
+static void write_int(const char* name, int value) {
+    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, name, (DWORD)value);
+}
+
 void settings_defaults(struct ls_settings* s) {
     s->start_with_windows = 1;
+    hotkey_defaults(s->hotkeys);
+
     s->output_folder[0] = 0;
     if (!paths_desktop(s->output_folder, LS_FOLDER_MAX)) {
         s->output_folder[0] = 0;
@@ -43,52 +39,105 @@ void settings_defaults(struct ls_settings* s) {
     s->jpeg_quality = 85;
     s->jpeg_gray = 0;
     s->dither = 0;
+    s->copy_image = 0;
+    s->copy_path = 0;
+    s->include_cursor = 0;
+    s->play_sound = 0;
+    s->open_folder = 0;
+
+    s->rec_folder[0] = 0;
+    if (!paths_desktop(s->rec_folder, LS_FOLDER_MAX)) {
+        s->rec_folder[0] = 0;
+    }
+    s->rec_codec = 0;
+    s->rec_quality = 75;
+    s->rec_fps = 10;
+    s->rec_scale = 100;
+    s->rec_split_mb = 1800;
+    s->rec_cursor = 1;
+    s->rec_hide_balloon = 0;
 }
 
 int settings_load(struct ls_settings* s) {
+    char name[32];
+    int i;
     DWORD value;
 
     settings_defaults(s);
     if (!reg_key_exists(HKEY_CURRENT_USER, LS_KEY)) {
         return 0;
     }
-    if (reg_read_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_START, &value)) {
+    if (reg_read_dword(HKEY_CURRENT_USER, LS_KEY, "StartWithWindows", &value)) {
         s->start_with_windows = value != 0;
     }
-    reg_read_string(HKEY_CURRENT_USER, LS_KEY, LS_VAL_FOLDER, s->output_folder,
+    for (i = 0; i < LS_HOTKEY_COUNT; ++i) {
+        wsprintfA(name, "Hotkey%d", i);
+        if (reg_read_dword(HKEY_CURRENT_USER, LS_KEY, name, &value)) {
+            s->hotkeys[i] = value;
+        }
+    }
+    reg_read_string(HKEY_CURRENT_USER, LS_KEY, "OutputFolder", s->output_folder,
                     LS_FOLDER_MAX);
-    reg_read_string(HKEY_CURRENT_USER, LS_KEY, LS_VAL_PATTERN, s->name_pattern,
+    reg_read_string(HKEY_CURRENT_USER, LS_KEY, "NamePattern", s->name_pattern,
                     LS_PATTERN_MAX);
-    s->capture_delay = read_int(LS_VAL_DELAY, s->capture_delay);
-    s->format = read_int(LS_VAL_FORMAT, s->format);
-    s->bmp_depth = read_int(LS_VAL_BMP_DEPTH, s->bmp_depth);
-    s->png_depth = read_int(LS_VAL_PNG_DEPTH, s->png_depth);
-    s->png_level = read_int(LS_VAL_PNG_LEVEL, s->png_level);
-    s->jpeg_quality = read_int(LS_VAL_JPEG_Q, s->jpeg_quality);
-    s->jpeg_gray = read_int(LS_VAL_JPEG_GRAY, s->jpeg_gray);
-    s->dither = read_int(LS_VAL_DITHER, s->dither);
+    s->capture_delay = read_int("CaptureDelay", s->capture_delay);
+    s->format = read_int("ImageFormat", s->format);
+    s->bmp_depth = read_int("BmpDepth", s->bmp_depth);
+    s->png_depth = read_int("PngDepth", s->png_depth);
+    s->png_level = read_int("PngLevel", s->png_level);
+    s->jpeg_quality = read_int("JpegQuality", s->jpeg_quality);
+    s->jpeg_gray = read_int("JpegGray", s->jpeg_gray);
+    s->dither = read_int("Dither", s->dither);
+    s->copy_image = read_int("CopyImage", s->copy_image);
+    s->copy_path = read_int("CopyPath", s->copy_path);
+    s->include_cursor = read_int("IncludeCursor", s->include_cursor);
+    s->play_sound = read_int("PlaySound", s->play_sound);
+    s->open_folder = read_int("OpenFolder", s->open_folder);
+
+    reg_read_string(HKEY_CURRENT_USER, LS_KEY, "RecFolder", s->rec_folder,
+                    LS_FOLDER_MAX);
+    s->rec_codec = read_int("RecCodec", s->rec_codec);
+    s->rec_quality = read_int("RecQuality", s->rec_quality);
+    s->rec_fps = read_int("RecFps", s->rec_fps);
+    s->rec_scale = read_int("RecScale", s->rec_scale);
+    s->rec_split_mb = read_int("RecSplitMb", s->rec_split_mb);
+    s->rec_cursor = read_int("RecCursor", s->rec_cursor);
+    s->rec_hide_balloon = read_int("RecHideBalloon", s->rec_hide_balloon);
     return 1;
 }
 
 void settings_save(const struct ls_settings* s) {
-    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_START,
-                    s->start_with_windows ? 1 : 0);
-    reg_write_string(HKEY_CURRENT_USER, LS_KEY, LS_VAL_FOLDER,
+    char name[32];
+    int i;
+
+    write_int("StartWithWindows", s->start_with_windows ? 1 : 0);
+    for (i = 0; i < LS_HOTKEY_COUNT; ++i) {
+        wsprintfA(name, "Hotkey%d", i);
+        reg_write_dword(HKEY_CURRENT_USER, LS_KEY, name, s->hotkeys[i]);
+    }
+    reg_write_string(HKEY_CURRENT_USER, LS_KEY, "OutputFolder",
                      s->output_folder);
-    reg_write_string(HKEY_CURRENT_USER, LS_KEY, LS_VAL_PATTERN,
-                     s->name_pattern);
-    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_DELAY,
-                    (DWORD)s->capture_delay);
-    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_FORMAT, (DWORD)s->format);
-    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_BMP_DEPTH,
-                    (DWORD)s->bmp_depth);
-    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_PNG_DEPTH,
-                    (DWORD)s->png_depth);
-    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_PNG_LEVEL,
-                    (DWORD)s->png_level);
-    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_JPEG_Q,
-                    (DWORD)s->jpeg_quality);
-    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_JPEG_GRAY,
-                    (DWORD)s->jpeg_gray);
-    reg_write_dword(HKEY_CURRENT_USER, LS_KEY, LS_VAL_DITHER, (DWORD)s->dither);
+    reg_write_string(HKEY_CURRENT_USER, LS_KEY, "NamePattern", s->name_pattern);
+    write_int("CaptureDelay", s->capture_delay);
+    write_int("ImageFormat", s->format);
+    write_int("BmpDepth", s->bmp_depth);
+    write_int("PngDepth", s->png_depth);
+    write_int("PngLevel", s->png_level);
+    write_int("JpegQuality", s->jpeg_quality);
+    write_int("JpegGray", s->jpeg_gray);
+    write_int("Dither", s->dither);
+    write_int("CopyImage", s->copy_image);
+    write_int("CopyPath", s->copy_path);
+    write_int("IncludeCursor", s->include_cursor);
+    write_int("PlaySound", s->play_sound);
+    write_int("OpenFolder", s->open_folder);
+
+    reg_write_string(HKEY_CURRENT_USER, LS_KEY, "RecFolder", s->rec_folder);
+    write_int("RecCodec", s->rec_codec);
+    write_int("RecQuality", s->rec_quality);
+    write_int("RecFps", s->rec_fps);
+    write_int("RecScale", s->rec_scale);
+    write_int("RecSplitMb", s->rec_split_mb);
+    write_int("RecCursor", s->rec_cursor);
+    write_int("RecHideBalloon", s->rec_hide_balloon);
 }

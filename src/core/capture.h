@@ -9,6 +9,9 @@
 /* Whole screen, or the virtual screen when the OS has it. */
 int capture_full_screen(struct ls_image* img);
 
+/* Draw the mouse cursor into the images when set. */
+void capture_set_include_cursor(int on);
+
 /* Drag a rectangle on a topmost overlay. Return 1 on success. */
 int capture_region(struct ls_image* img);
 
