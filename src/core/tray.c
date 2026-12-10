@@ -1,6 +1,8 @@
 /* Tray icon code. Uses the Win95 shell version of NOTIFYICONDATA. */
 #include "core/tray.h"
 
+#include <string.h>
+
 #define LS_TRAY_ID 1
 #define LS_TIP_LEN 64
 
@@ -13,6 +15,23 @@ struct ls_nid_v1 {
     UINT uCallbackMessage;
     HICON hIcon;
     char szTip[LS_TIP_LEN];
+};
+
+/* Shell version 2 struct, used only for balloon tips. */
+struct ls_nid_v2 {
+    DWORD cbSize;
+    HWND hWnd;
+    UINT uID;
+    UINT uFlags;
+    UINT uCallbackMessage;
+    HICON hIcon;
+    char szTip[LS_TIP_LEN];
+    DWORD dwState;
+    DWORD dwStateMask;
+    char szInfo[256];
+    UINT uTimeout;
+    char szInfoTitle[64];
+    DWORD dwInfoFlags;
 };
 
 static struct ls_nid_v1 g_nid;
@@ -41,6 +60,24 @@ void tray_create(HWND hwnd) {
 
 int tray_is_taskbar_message(UINT msg) {
     return g_msg_taskbar != 0 && msg == g_msg_taskbar;
+}
+
+void tray_balloon(HWND hwnd, const char* text) {
+    struct ls_nid_v2 tip;
+
+    if (!g_added) {
+        return;
+    }
+    memset(&tip, 0, sizeof(tip));
+    tip.cbSize = (DWORD)sizeof(tip);
+    tip.hWnd = hwnd;
+    tip.uID = LS_TRAY_ID;
+    tip.uFlags = 0x10; /* NIF_INFO */
+    lstrcpynA(tip.szInfo, text, (int)sizeof(tip.szInfo));
+    lstrcpynA(tip.szInfoTitle, "LegacyShot", (int)sizeof(tip.szInfoTitle));
+    tip.uTimeout = 5000;
+    tip.dwInfoFlags = 0; /* NIIF_NONE */
+    Shell_NotifyIconA(NIM_MODIFY, (NOTIFYICONDATAA*)&tip);
 }
 
 void tray_destroy(HWND hwnd) {

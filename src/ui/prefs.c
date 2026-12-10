@@ -7,6 +7,7 @@
 
 #include "core/app.h"
 #include "core/autostart.h"
+#include "core/codec.h"
 #include "core/hotkeys.h"
 #include "core/settings.h"
 #include "ui/cc.h"
@@ -177,6 +178,14 @@ static void create_screenshot(void) {
     mk_check(1, "Open folder after saving", 250, 194, 210, ID_OPENFOLDER);
 }
 
+static void codec_add_all(HWND combo) {
+    int i;
+
+    for (i = 0; i < codec_count(); ++i) {
+        combo_add(combo, codec_name(i));
+    }
+}
+
 static void create_record(void) {
     HWND combo;
 
@@ -191,7 +200,8 @@ static void create_record(void) {
 
     mk_label(2, "Codec:", 20, 106, 100);
     combo = mk_combo(2, 120, 102, 190, 140, ID_RCODEC);
-    combo_add(combo, "Uncompressed");
+    combo_add(combo, "Full frames (uncompressed)");
+    codec_add_all(combo);
 
     mk_label(2, "Quality 0-100:", 20, 132, 120);
     mk_edit(2, 140, 128, 40, ID_RQUALITY);
@@ -312,9 +322,15 @@ static void load_screenshot(const struct ls_settings* s) {
 }
 
 static void load_record(const struct ls_settings* s) {
+    int sel;
+
     set_text(g_dlg, ID_RFOLDER, s->rec_folder);
     SendMessageA(GetDlgItem(g_dlg, ID_RFORMAT), CB_SETCURSEL, 0, 0);
-    SendMessageA(GetDlgItem(g_dlg, ID_RCODEC), CB_SETCURSEL, 0, 0);
+    sel = s->rec_codec;
+    if (sel < 0 || sel > codec_count()) {
+        sel = 0;
+    }
+    SendMessageA(GetDlgItem(g_dlg, ID_RCODEC), CB_SETCURSEL, (WPARAM)sel, 0);
     set_int(g_dlg, ID_RQUALITY, s->rec_quality);
     set_int(g_dlg, ID_RFPS, s->rec_fps);
     SendMessageA(GetDlgItem(g_dlg, ID_RSCALE), CB_SETCURSEL,
@@ -380,7 +396,11 @@ static void read_record(struct ls_settings* s) {
     if (index >= 0 && index < 3) {
         s->rec_scale = scales[index];
     }
-    s->rec_split_mb = get_int(g_dlg, ID_RSPLIT, s->rec_split_mb, 1, 4000);
+    index = (int)SendMessageA(GetDlgItem(g_dlg, ID_RCODEC), CB_GETCURSEL, 0, 0);
+    if (index >= 0 && index <= codec_count()) {
+        s->rec_codec = index;
+    }
+    s->rec_split_mb = get_int(g_dlg, ID_RSPLIT, s->rec_split_mb, 1, 1800);
     s->rec_cursor = get_check(g_dlg, ID_RCURSOR);
     s->rec_hide_balloon = get_check(g_dlg, ID_RBALLOON);
 }

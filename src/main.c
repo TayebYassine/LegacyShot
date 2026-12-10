@@ -8,6 +8,7 @@
 #include "core/capture.h"
 #include "core/hotkeys.h"
 #include "core/menu.h"
+#include "core/record.h"
 #include "core/save.h"
 #include "core/settings.h"
 #include "core/single.h"
@@ -113,9 +114,17 @@ static void handle_command(HWND hwnd, UINT id) {
             capture_set_include_cursor(g_settings.include_cursor);
             break;
         case LS_CMD_RECORD:
+            record_start(hwnd, &g_settings);
+            break;
         case LS_CMD_PAUSE:
+            record_pause();
+            break;
         case LS_CMD_RESUME:
+            record_resume();
+            break;
         case LS_CMD_STOP:
+            record_stop();
+            break;
         case LS_CMD_ABOUT:
             notify_not_ready(hwnd);
             break;
@@ -141,6 +150,11 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
         case WM_HOTKEY:
             handle_command(hwnd, hotkey_command((int)wparam));
             return 0;
+        case WM_TIMER:
+            if (wparam == LS_REC_TIMER) {
+                record_tick();
+            }
+            return 0;
         case LS_WM_TRAY:
             if (lparam == WM_RBUTTONUP) {
                 menu_show(hwnd);
@@ -155,6 +169,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
             DestroyWindow(hwnd);
             return 0;
         case WM_DESTROY:
+            record_stop();
             hotkeys_unregister_all(hwnd);
             tray_destroy(hwnd);
             PostQuitMessage(0);

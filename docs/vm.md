@@ -10,12 +10,27 @@ QEMU only. No sudo needed.
 | win98 | i386 | 128 MB | 4 GB | More than 512 MB RAM can break setup. |
 | winme | i386 | 128 MB | 6 GB | More than 512 MB RAM can break setup. |
 | winnt4 | i386 | 128 MB | 2 GB | Setup needs a boot partition under 4 GB. |
-| win2k | i386 | 256 MB | 8 GB | |
+| win2k | i386 | 256 MB | 8 GB | Uses the `qemu32,level=1` CPU. See below. |
 | winxp32 | i386 | 512 MB | 10 GB | |
 | winxp64 | x86_64 | 1 GB | 12 GB | Needs the x86-64 build from `dist/`. |
 
 All types use IDE disks, a Cirrus VGA card, an SB16 card and a network card.
 Win9x uses an AMD PCnet card. XP uses a Realtek RTL8139 card.
+
+## Windows 2000 CPU quirk
+
+Windows 2000 setup can hang for a long time near the start, with the default
+QEMU CPU. The cause is a race in the setup code that newer CPU flags trigger.
+The win2k type therefore uses `-cpu qemu32,level=1`. With that model setup
+runs to the end.
+
+If a win2k disk was made before this change, it can hang on install. Remove
+it and install again:
+
+```
+scripts/vm.sh uninstall --type=win2k
+scripts/vm.sh install --type=win2k --iso=<file>
+```
 
 ## KVM
 

@@ -13,6 +13,9 @@ void tray_create(HWND hwnd);
 /* Return 1 if this message is "TaskbarCreated". */
 int tray_is_taskbar_message(UINT msg);
 
+/* Show a balloon tip. Systems without balloon tips ignore it. */
+void tray_balloon(HWND hwnd, const char* text);
+
 /* Remove the tray icon. */
 void tray_destroy(HWND hwnd);
 

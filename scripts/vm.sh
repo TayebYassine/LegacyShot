@@ -47,12 +47,17 @@ is_type() {
 }
 
 load_type() {
+    CPU=""
     case "$1" in
     win95) ARCH=i386 RAM=64 DISK=2G NIC=pcnet KVM_OK=0 MACHINE="pc,acpi=off" ;;
     win98) ARCH=i386 RAM=128 DISK=4G NIC=pcnet KVM_OK=0 MACHINE="pc" ;;
     winme) ARCH=i386 RAM=128 DISK=6G NIC=pcnet KVM_OK=0 MACHINE="pc" ;;
     winnt4) ARCH=i386 RAM=128 DISK=2G NIC=pcnet KVM_OK=1 MACHINE="pc" ;;
-    win2k) ARCH=i386 RAM=256 DISK=8G NIC=pcnet KVM_OK=1 MACHINE="pc" ;;
+    win2k)
+        ARCH=i386 RAM=256 DISK=8G NIC=pcnet KVM_OK=1 MACHINE="pc"
+        # Setup hangs with the default CPU. This model fixes it.
+        CPU="qemu32,level=1"
+        ;;
     winxp32) ARCH=i386 RAM=512 DISK=10G NIC=rtl8139 KVM_OK=1 MACHINE="pc" ;;
     winxp64) ARCH=x86_64 RAM=1024 DISK=12G NIC=rtl8139 KVM_OK=1 MACHINE="pc" ;;
     *) die "unknown type: $1" ;;
@@ -91,7 +96,7 @@ check_iso_name() {
 
 cmd_install() {
     local type="" iso="" force=0 arg boot disk bin
-    local -a accel=()
+    local -a accel=() cpu=() cpu=()
 
     for arg in "$@"; do
         case "$arg" in
@@ -127,8 +132,11 @@ cmd_install() {
     if [ "$NO_KVM" -eq 0 ] && [ "$KVM_OK" -eq 1 ] && kvm_ok; then
         accel=(-enable-kvm)
     fi
+    if [ -n "$CPU" ]; then
+        cpu=(-cpu "$CPU")
+    fi
 
-    "$bin" "${accel[@]}" -M "$MACHINE" -m "$RAM" -vga cirrus \
+    "$bin" "${accel[@]}" "${cpu[@]}" -M "$MACHINE" -m "$RAM" -vga cirrus \
         -rtc base=localtime \
         -drive "file=$disk,if=ide,format=qcow2" \
         -drive "file=$ISOS/$iso,media=cdrom" \
@@ -160,7 +168,7 @@ build_installer_iso() {
 cmd_run() {
     local type="" arg bin disk installer version suffix iso patch9x=0 boot
     local image
-    local -a accel=() floppy=()
+    local -a accel=() floppy=() cpu=()
 
     for arg in "$@"; do
         case "$arg" in
@@ -213,8 +221,11 @@ cmd_run() {
     if [ "$NO_KVM" -eq 0 ] && [ "$KVM_OK" -eq 1 ] && kvm_ok; then
         accel=(-enable-kvm)
     fi
+    if [ -n "$CPU" ]; then
+        cpu=(-cpu "$CPU")
+    fi
 
-    "$bin" "${accel[@]}" -M "$MACHINE" -m "$RAM" -vga cirrus \
+    "$bin" "${accel[@]}" "${cpu[@]}" -M "$MACHINE" -m "$RAM" -vga cirrus \
         -rtc base=localtime \
         -drive "file=$disk,if=ide,format=qcow2" \
         -drive "file=$iso,media=cdrom" \
@@ -248,7 +259,7 @@ cmd_uninstall() {
 }
 
 cmd_list() {
-    local t state kvm
+    local t state kvm cpu
     printf '%-8s %-7s %-5s %-5s %-9s %s\n' TYPE ARCH RAM DISK INSTALLED KVM
     for t in $TYPES; do
         load_type "$t"
@@ -260,8 +271,13 @@ cmd_list() {
         if [ "$KVM_OK" -eq 1 ] && kvm_ok; then
             kvm=yes
         fi
-        printf '%-8s %-7s %-5s %-5s %-9s %s\n' \
-            "$t" "$ARCH" "$RAM" "$DISK" "$state" "$kvm"
+        if [ -n "$CPU" ]; then
+            cpu=" cpu=$CPU"
+        else
+            cpu=""
+        fi
+        printf '%-8s %-7s %-5s %-5s %-9s %-9s %s\n' \
+            "$t" "$ARCH" "$RAM" "$DISK" "$state" "$kvm" "$cpu"
     done
     if ! command -v qemu-system-i386 >/dev/null; then
         echo "note: qemu-system-i386 is not installed"
