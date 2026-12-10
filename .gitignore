@@ -1,0 +1,7 @@
+build/
+dist/
+isos/
+vms/
+*.o
+*.obj
+*.exe

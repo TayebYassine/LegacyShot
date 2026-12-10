@@ -1,0 +1,45 @@
+/* Tray icon code. Uses the Win95 shell version of NOTIFYICONDATA. */
+#include "core/tray.h"
+
+#define LS_TRAY_ID 1
+#define LS_TIP_LEN 64
+
+/* Old shell struct (V1). Works on 95, NT4 and newer. */
+struct ls_nid_v1 {
+    DWORD cbSize;
+    HWND hWnd;
+    UINT uID;
+    UINT uFlags;
+    UINT uCallbackMessage;
+    HICON hIcon;
+    char szTip[LS_TIP_LEN];
+};
+
+static struct ls_nid_v1 g_nid;
+static int g_added;
+
+static void tray_fill(HWND hwnd) {
+    g_nid.cbSize = (DWORD)sizeof(g_nid);
+    g_nid.hWnd = hwnd;
+    g_nid.uID = LS_TRAY_ID;
+    g_nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
+    g_nid.uCallbackMessage = LS_WM_TRAY;
+    g_nid.hIcon = LoadIconA(NULL, IDI_APPLICATION);
+    lstrcpynA(g_nid.szTip, "LegacyShot", LS_TIP_LEN);
+}
+
+void tray_create(HWND hwnd) {
+    tray_fill(hwnd);
+    if (Shell_NotifyIconA(NIM_ADD, (NOTIFYICONDATAA*)&g_nid)) {
+        g_added = 1;
+    }
+}
+
+void tray_destroy(HWND hwnd) {
+    if (!g_added) {
+        return;
+    }
+    g_nid.hWnd = hwnd;
+    Shell_NotifyIconA(NIM_DELETE, (NOTIFYICONDATAA*)&g_nid);
+    g_added = 0;
+}
