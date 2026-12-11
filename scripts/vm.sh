@@ -51,17 +51,13 @@ is_type() {
 load_type() {
     CPU=""
     case "$1" in
-    win95) ARCH=i386 RAM=64 DISK=2G NIC=pcnet KVM_OK=0 MACHINE="pc,acpi=off" ;;
-    win98) ARCH=i386 RAM=128 DISK=4G NIC=pcnet KVM_OK=0 MACHINE="pc" ;;
-    winme) ARCH=i386 RAM=128 DISK=6G NIC=pcnet KVM_OK=0 MACHINE="pc" ;;
-    winnt4) ARCH=i386 RAM=128 DISK=2G NIC=pcnet KVM_OK=1 MACHINE="pc" ;;
-    win2k)
-        ARCH=i386 RAM=256 DISK=8G NIC=pcnet KVM_OK=1 MACHINE="pc"
-        # Setup hangs with the default CPU. This model fixes it.
-        CPU="qemu32,level=1"
-        ;;
-    winxp32) ARCH=i386 RAM=512 DISK=10G NIC=rtl8139 KVM_OK=1 MACHINE="pc" ;;
-    winxp64) ARCH=x86_64 RAM=1024 DISK=12G NIC=rtl8139 KVM_OK=1 MACHINE="pc" ;;
+    win95) ARCH=i386 RAM=64 DISK=2G NIC=pcnet KVM_OK=0 MACHINE="pc,acpi=off" CPU="pentium" ;;
+    win98) ARCH=i386 RAM=128 DISK=4G NIC=pcnet KVM_OK=0 MACHINE="pc" CPU="pentium" ;;
+    winme) ARCH=i386 RAM=128 DISK=6G NIC=pcnet KVM_OK=0 MACHINE="pc" CPU="pentium" ;;
+    winnt4) ARCH=i386 RAM=128 DISK=2G NIC=pcnet KVM_OK=0 MACHINE="pc" CPU="pentium" ;;
+    win2k) ARCH=i386 RAM=256 DISK=8G NIC=pcnet KVM_OK=1 MACHINE="pc" CPU="pentium3" ;;
+    winxp32) ARCH=i386 RAM=512 DISK=10G NIC=rtl8139 KVM_OK=1 MACHINE="pc" CPU="pentium3" ;;
+    winxp64) ARCH=x86_64 RAM=1024 DISK=12G NIC=rtl8139 KVM_OK=1 MACHINE="pc" CPU="pentium3" ;;
     *) die "unknown type: $1" ;;
     esac
 }
