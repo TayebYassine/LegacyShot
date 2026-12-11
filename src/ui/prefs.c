@@ -169,13 +169,14 @@ static void create_screenshot(void) {
     mk_label(1, "Delay 0-10 s:", 20, 242, 120);
     mk_edit(1, 140, 238, 40, ID_DELAY);
 
-    mk_check(1, "Grayscale JPEG", 250, 50, 200, ID_GRAY);
-    mk_check(1, "Dither palettes", 250, 74, 200, ID_DITHER);
-    mk_check(1, "Copy image to clipboard", 250, 98, 210, ID_COPYIMG);
-    mk_check(1, "Copy file path to clipboard", 250, 122, 210, ID_COPYPATH);
-    mk_check(1, "Include mouse cursor", 250, 146, 200, ID_CURSOR);
-    mk_check(1, "Play sound", 250, 170, 200, ID_SOUND);
-    mk_check(1, "Open folder after saving", 250, 194, 210, ID_OPENFOLDER);
+    /* Start below the folder row, or the boxes cover the Browse button. */
+    mk_check(1, "Grayscale JPEG", 250, 80, 205, ID_GRAY);
+    mk_check(1, "Dither palettes", 250, 102, 205, ID_DITHER);
+    mk_check(1, "Copy image to clipboard", 250, 124, 205, ID_COPYIMG);
+    mk_check(1, "Copy file path to clipboard", 250, 146, 205, ID_COPYPATH);
+    mk_check(1, "Include mouse cursor", 250, 168, 205, ID_CURSOR);
+    mk_check(1, "Play sound", 250, 190, 205, ID_SOUND);
+    mk_check(1, "Open folder after saving", 250, 212, 205, ID_OPENFOLDER);
 }
 
 static void codec_add_all(HWND combo) {
@@ -218,8 +219,8 @@ static void create_record(void) {
     mk_label(2, "Split size MB:", 20, 210, 120);
     mk_edit(2, 140, 206, 50, ID_RSPLIT);
 
-    mk_check(2, "Include mouse cursor", 250, 50, 200, ID_RCURSOR);
-    mk_check(2, "Hide tray balloon", 250, 74, 200, ID_RBALLOON);
+    mk_check(2, "Include mouse cursor", 250, 146, 205, ID_RCURSOR);
+    mk_check(2, "Hide tray balloon", 250, 168, 205, ID_RBALLOON);
 }
 
 static void show_page(int page) {
@@ -600,9 +601,11 @@ void prefs_show(HWND owner, struct ls_settings* s) {
         return;
     }
 
-    g_tab = CreateWindowExA(0, "SysTabControl32", "",
-                            WS_CHILD | WS_VISIBLE | WS_TABSTOP, 10, 10, 446,
-                            300, g_dlg, (HMENU)(UINT_PTR)ID_TAB, hinst, NULL);
+    /* WS_CLIPSIBLINGS stops the tab from painting over the page controls. */
+    g_tab = CreateWindowExA(
+        0, "SysTabControl32", "",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_CLIPSIBLINGS, 10, 10, 446, 300,
+        g_dlg, (HMENU)(UINT_PTR)ID_TAB, hinst, NULL);
     if (g_tab == NULL) {
         DestroyWindow(g_dlg);
         return;

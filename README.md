@@ -41,7 +41,7 @@ The dev machine is Linux Mint 22.3 (Ubuntu 24.04 base). All output goes to
 
 | Tool                                                 | Used for         |
 |------------------------------------------------------|------------------|
-| Open Watcom v2 (`wcc386`, `wlink`)                   | 32-bit build     |
+| Open Watcom v2 (`wcc386`, `wlink`, `wrc`)            | 32-bit build     |
 | `i686-w64-mingw32-gcc`                               | 32-bit fallback  |
 | `x86_64-w64-mingw32-gcc`                             | 64-bit build     |
 | `makensis`                                           | installers       |
@@ -63,6 +63,9 @@ make check      # format check, shellcheck, import table check
 make installer  # build installers into dist/
 make clean
 ```
+
+The Makefile finds Open Watcom at `~/opt/watcom` or `/opt/watcom`. For another
+place, run `make WATCOM=/path/to/watcom`.
 
 ## Package
 

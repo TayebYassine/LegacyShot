@@ -28,6 +28,7 @@ build() {
         -DSUFFIX="$suffix" \
         -DSOURCE="$exe" \
         -DOUT="$out" \
+        -DICON="$ROOT/assets/camera.ico" \
         "$NSI" >/dev/null
     [ -f "$out" ] || die "no installer made: $out"
     echo "$out"

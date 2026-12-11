@@ -1,0 +1,4 @@
+/* App icon. Built with windres (mingw) or wrc (Watcom). */
+#include "src/resource.h"
+
+IDI_APP ICON "assets/camera.ico"

@@ -2,14 +2,17 @@
 
 VERSION := $(shell cat VERSION)
 
-WATCOM ?= $(HOME)/opt/watcom
+# Use the first Watcom we find. Override with: make WATCOM=/path/to/watcom
+WATCOM ?= $(or $(wildcard $(HOME)/opt/watcom),$(wildcard /opt/watcom),$(HOME)/opt/watcom)
 # wcc386 and wlink find libs and headers through WATCOM.
 # wlink also needs its own directory on PATH to find wlink.lnk.
 export WATCOM
 export PATH := $(WATCOM)/binl64:$(PATH)
 WCC := $(WATCOM)/binl64/wcc386
 WLINK := $(WATCOM)/binl64/wlink
+WRC := $(WATCOM)/binl64/wrc
 CC64 := x86_64-w64-mingw32-gcc
+WINDRES := x86_64-w64-mingw32-windres
 
 BUILD := build
 DIST := dist
@@ -41,6 +44,11 @@ OBJ32 := $(patsubst %.c,$(BUILD)/x86-32/%.obj,$(SRC_COMMON) $(SRC_ZLIB))
 OBJ64 := $(patsubst %.c,$(BUILD)/x86-64/%.o,$(SRC_COMMON) $(SRC64_EXTRA) \
 	$(SRC_ZLIB))
 
+# Icon resources. Both builds embed the same icon.
+RES32 := $(BUILD)/x86-32/resources.res
+RES64 := $(BUILD)/x86-64/resources.res.o
+RES_DEPS := resources.rc src/resource.h assets/camera.ico
+
 # Version string for the About box. Made from the VERSION file.
 VERSION_H := $(BUILD)/version.h
 
@@ -58,11 +66,18 @@ LDFLAGS64 := -nostdlib -Wl,--subsystem,windows:5.02 \
 LIBS64 := -lkernel32 -luser32 -lshell32 -lgdi32 -ladvapi32 -lole32
 
 .PHONY: all x86-32 x86-64 installer format format-check lint imports \
-	check clean
+	check clean watcom-check
 
 all: x86-32 x86-64
 
-x86-32: $(EXE32)
+x86-32: watcom-check $(EXE32)
+
+watcom-check:
+	@test -x "$(WCC)" || { \
+		echo "missing Open Watcom: $(WCC)"; \
+		echo "set WATCOM=/your/watcom, or put it at $(HOME)/opt/watcom"; \
+		false; \
+	}
 
 x86-64: $(EXE64)
 
@@ -71,6 +86,14 @@ $(VERSION_H): VERSION
 	@printf '#define LS_VERSION "%s"\n' "$$(cat VERSION)" > $@
 
 $(OBJ32) $(OBJ64): | $(VERSION_H)
+
+$(RES32): $(RES_DEPS)
+	@mkdir -p $(dir $@)
+	$(WRC) -bt=nt -q -r -i=. -fo=$@ resources.rc
+
+$(RES64): $(RES_DEPS)
+	@mkdir -p $(dir $@)
+	$(WINDRES) -I. -O coff -i resources.rc -o $@
 
 $(BUILD)/x86-32/%.obj: %.c
 	@mkdir -p $(dir $@)
@@ -82,7 +105,7 @@ $(BUILD)/x86-32/src/third_party/%.obj: src/third_party/%.c
 	$(WCC) -bt=nt -q -i=$(WATCOM)/h -i=$(WATCOM)/h/nt \
 		-i=src/third_party/zlib -fo=$@ $<
 
-$(EXE32): $(OBJ32)
+$(EXE32): $(OBJ32) $(RES32)
 	@mkdir -p $(BUILD)/x86-32 $(DIST)
 	$(file >$(BUILD)/x86-32/app.lnk,system nt_win)
 	$(file >>$(BUILD)/x86-32/app.lnk,option osversion=4.0)
@@ -90,6 +113,7 @@ $(EXE32): $(OBJ32)
 	$(file >>$(BUILD)/x86-32/app.lnk,option map=$(BUILD)/x86-32/LegacyShot.map)
 	$(file >>$(BUILD)/x86-32/app.lnk,name $(BUILD)/x86-32/LegacyShot.exe)
 	$(file >>$(BUILD)/x86-32/app.lnk,$(foreach o,$(OBJ32),file $o))
+	$(file >>$(BUILD)/x86-32/app.lnk,option resource=$(RES32))
 	$(WLINK) @$(BUILD)/x86-32/app.lnk
 	cp $(BUILD)/x86-32/LegacyShot.exe $@
 
@@ -103,9 +127,9 @@ $(BUILD)/x86-64/src/third_party/%.o: src/third_party/%.c
 		-fno-stack-protector -fno-asynchronous-unwind-tables \
 		-mno-stack-arg-probe -Isrc/third_party/zlib -c $< -o $@
 
-$(EXE64): $(OBJ64)
+$(EXE64): $(OBJ64) $(RES64)
 	@mkdir -p $(DIST)
-	$(CC64) $(CFLAGS64) $(LDFLAGS64) $(OBJ64) $(LIBS64) -o $@
+	$(CC64) $(CFLAGS64) $(LDFLAGS64) $(OBJ64) $(RES64) $(LIBS64) -o $@
 
 format:
 	clang-format -i $(OUR_C) $(OUR_H)

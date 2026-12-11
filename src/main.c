@@ -4,6 +4,7 @@
 #include <shellapi.h>
 
 #include "core/app.h"
+#include "resource.h"
 #include "core/autostart.h"
 #include "core/capture.h"
 #include "core/hotkeys.h"
@@ -246,7 +247,7 @@ int ls_app_run(HINSTANCE hinst) {
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
     wc.hInstance = hinst;
-    wc.hIcon = NULL;
+    wc.hIcon = LoadIconA(hinst, MAKEINTRESOURCEA(IDI_APP));
     wc.hCursor = NULL;
     wc.hbrBackground = NULL;
     wc.lpszMenuName = NULL;

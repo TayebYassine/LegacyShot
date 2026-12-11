@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "platform/platform.h"
+#include "resource.h"
 
 #define LS_TRAY_ID 1
 #define LS_TIP_LEN 64
@@ -41,6 +42,18 @@ static UINT g_msg_taskbar;
 static int g_added;
 static HICON g_icon_normal;
 static HICON g_icon_rec;
+
+/* Load the 16x16 app icon from the exe resources. */
+static HICON load_app_icon(void) {
+    HICON icon;
+
+    icon = (HICON)LoadImageA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(IDI_APP),
+                             IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR);
+    if (icon == NULL) {
+        icon = LoadIconA(NULL, IDI_APPLICATION);
+    }
+    return icon;
+}
 
 /* Make a small red icon for the recording state. */
 static HICON make_rec_icon(void) {
@@ -100,7 +113,7 @@ static void tray_fill(HWND hwnd) {
     g_nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     g_nid.uCallbackMessage = LS_WM_TRAY;
     if (g_icon_normal == NULL) {
-        g_icon_normal = LoadIconA(NULL, IDI_APPLICATION);
+        g_icon_normal = load_app_icon();
     }
     g_nid.hIcon = g_icon_normal;
     lstrcpynA(g_nid.szTip, "LegacyShot", LS_TIP_LEN);
@@ -122,7 +135,7 @@ void tray_set_recording(HWND hwnd, int on) {
         }
     } else {
         if (g_icon_normal == NULL) {
-            g_icon_normal = LoadIconA(NULL, IDI_APPLICATION);
+            g_icon_normal = load_app_icon();
         }
         icon = g_icon_normal;
         lstrcpynA(g_nid.szTip, "LegacyShot", LS_TIP_LEN);
@@ -174,5 +187,9 @@ void tray_destroy(HWND hwnd) {
         DestroyIcon(g_icon_rec);
         g_icon_rec = NULL;
     }
-    g_nid.hIcon = g_icon_normal;
+    if (g_icon_normal != NULL) {
+        DestroyIcon(g_icon_normal);
+        g_icon_normal = NULL;
+    }
+    g_nid.hIcon = NULL;
 }
