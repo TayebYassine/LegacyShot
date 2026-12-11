@@ -2,3 +2,6 @@
 #include "src/resource.h"
 
 IDI_APP ICON "assets/camera.ico"
+
+/* Visual styles on Windows XP. Older systems ignore this. */
+1 24 "assets/app.manifest"

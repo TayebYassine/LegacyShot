@@ -53,7 +53,18 @@
 #define ID_RBALLOON 509
 
 #define PP_WIDTH 470
-#define PP_HEIGHT 365
+#define PP_HEIGHT 360
+
+/* One grid for the page controls. Labels and fields use fixed columns. */
+#define COL_LABEL 20
+#define COL_LABEL_W 105
+#define COL_FIELD 132
+#define COL_FIELD_W 115
+#define COL_NUM_W 60
+#define COL_CHECK 258
+#define COL_CHECK_W 197
+#define ROW_TOP 50
+#define ROW_STEP 28
 
 static struct ls_settings* g_out;
 static struct ls_settings g_work;
@@ -89,6 +100,11 @@ static HWND mk(int page, const char* cls, const char* text, DWORD style, int x,
 
 static HWND mk_label(int page, const char* text, int x, int y, int w) {
     return mk(page, "STATIC", text, SS_LEFT, x, y, w, 16, 0);
+}
+
+/* Labels sit two pixels lower, so the text lines up with the fields. */
+static HWND mk_row_label(int page, const char* text, int y) {
+    return mk_label(page, text, COL_LABEL, y + 2, COL_LABEL_W);
 }
 
 static HWND mk_edit(int page, int x, int y, int w, int id) {
@@ -132,51 +148,70 @@ static void create_general(void) {
 
 static void create_screenshot(void) {
     HWND combo;
+    int y;
 
-    mk_label(1, "Folder:", 20, 54, 60);
-    mk_edit(1, 85, 50, 218, ID_FOLDER);
-    mk(1, "BUTTON", "Browse", BS_PUSHBUTTON | WS_TABSTOP, 310, 50, 60, 22,
+    y = ROW_TOP;
+    mk_row_label(1, "Folder:", y);
+    mk_edit(1, COL_FIELD, y, 180, ID_FOLDER);
+    mk(1, "BUTTON", "Browse", BS_PUSHBUTTON | WS_TABSTOP, 320, y - 1, 72, 24,
        ID_BROWSE);
 
-    mk_label(1, "Name pattern:", 20, 80, 100);
-    mk_edit(1, 120, 76, 120, ID_PATTERN);
+    y += ROW_STEP;
+    mk_row_label(1, "Name pattern:", y);
+    mk_edit(1, COL_FIELD, y, COL_FIELD_W, ID_PATTERN);
 
-    mk_label(1, "Format:", 20, 106, 100);
-    combo = mk_combo(1, 120, 102, 120, 200, ID_FORMAT);
+    y += ROW_STEP;
+    mk_row_label(1, "Format:", y);
+    combo = mk_combo(1, COL_FIELD, y, COL_FIELD_W, 200, ID_FORMAT);
     combo_add(combo, "BMP");
     combo_add(combo, "PNG");
     combo_add(combo, "GIF");
     combo_add(combo, "JPEG");
 
-    mk_label(1, "BMP colors:", 20, 132, 100);
-    combo = mk_combo(1, 120, 128, 120, 150, ID_BMPCOL);
+    y += ROW_STEP;
+    mk_row_label(1, "BMP colors:", y);
+    combo = mk_combo(1, COL_FIELD, y, COL_FIELD_W, 150, ID_BMPCOL);
     combo_add(combo, "24-bit");
     combo_add(combo, "256 colors");
     combo_add(combo, "16 colors");
     combo_add(combo, "2 colors");
 
-    mk_label(1, "PNG colors:", 20, 158, 100);
-    combo = mk_combo(1, 120, 154, 120, 120, ID_PNGCOL);
+    y += ROW_STEP;
+    mk_row_label(1, "PNG colors:", y);
+    combo = mk_combo(1, COL_FIELD, y, COL_FIELD_W, 120, ID_PNGCOL);
     combo_add(combo, "24-bit");
     combo_add(combo, "256 colors");
 
-    mk_label(1, "PNG level 0-9:", 20, 184, 120);
-    mk_edit(1, 140, 180, 40, ID_PNGLEVEL);
+    y += ROW_STEP;
+    mk_row_label(1, "PNG level 0-9:", y);
+    mk_edit(1, COL_FIELD, y, COL_NUM_W, ID_PNGLEVEL);
 
-    mk_label(1, "JPEG quality 1-100:", 20, 210, 120);
-    mk_edit(1, 160, 206, 40, ID_JPEGQ);
+    y += ROW_STEP;
+    mk_row_label(1, "JPEG quality 1-100:", y);
+    mk_edit(1, COL_FIELD, y, COL_NUM_W, ID_JPEGQ);
 
-    mk_label(1, "Delay 0-10 s:", 20, 242, 120);
-    mk_edit(1, 140, 238, 40, ID_DELAY);
+    y += ROW_STEP;
+    mk_row_label(1, "Delay 0-10 s:", y);
+    mk_edit(1, COL_FIELD, y, COL_NUM_W, ID_DELAY);
 
-    /* Start below the folder row, or the boxes cover the Browse button. */
-    mk_check(1, "Grayscale JPEG", 250, 80, 205, ID_GRAY);
-    mk_check(1, "Dither palettes", 250, 102, 205, ID_DITHER);
-    mk_check(1, "Copy image to clipboard", 250, 124, 205, ID_COPYIMG);
-    mk_check(1, "Copy file path to clipboard", 250, 146, 205, ID_COPYPATH);
-    mk_check(1, "Include mouse cursor", 250, 168, 205, ID_CURSOR);
-    mk_check(1, "Play sound", 250, 190, 205, ID_SOUND);
-    mk_check(1, "Open folder after saving", 250, 212, 205, ID_OPENFOLDER);
+    /* Check boxes start below the folder row, or they cover Browse. */
+    y = ROW_TOP + ROW_STEP;
+    mk_check(1, "Grayscale JPEG", COL_CHECK, y, COL_CHECK_W, ID_GRAY);
+    y += 22;
+    mk_check(1, "Dither palettes", COL_CHECK, y, COL_CHECK_W, ID_DITHER);
+    y += 22;
+    mk_check(1, "Copy image to clipboard", COL_CHECK, y, COL_CHECK_W,
+             ID_COPYIMG);
+    y += 22;
+    mk_check(1, "Copy file path to clipboard", COL_CHECK, y, COL_CHECK_W,
+             ID_COPYPATH);
+    y += 22;
+    mk_check(1, "Include mouse cursor", COL_CHECK, y, COL_CHECK_W, ID_CURSOR);
+    y += 22;
+    mk_check(1, "Play sound", COL_CHECK, y, COL_CHECK_W, ID_SOUND);
+    y += 22;
+    mk_check(1, "Open folder after saving", COL_CHECK, y, COL_CHECK_W,
+             ID_OPENFOLDER);
 }
 
 static void codec_add_all(HWND combo) {
@@ -189,38 +224,48 @@ static void codec_add_all(HWND combo) {
 
 static void create_record(void) {
     HWND combo;
+    int y;
 
-    mk_label(2, "Folder:", 20, 54, 60);
-    mk_edit(2, 85, 50, 218, ID_RFOLDER);
-    mk(2, "BUTTON", "Browse", BS_PUSHBUTTON | WS_TABSTOP, 310, 50, 60, 22,
+    y = ROW_TOP;
+    mk_row_label(2, "Folder:", y);
+    mk_edit(2, COL_FIELD, y, 180, ID_RFOLDER);
+    mk(2, "BUTTON", "Browse", BS_PUSHBUTTON | WS_TABSTOP, 320, y - 1, 72, 24,
        ID_RBROWSE);
 
-    mk_label(2, "Format:", 20, 80, 100);
-    combo = mk_combo(2, 120, 76, 110, 100, ID_RFORMAT);
+    y += ROW_STEP;
+    mk_row_label(2, "Format:", y);
+    combo = mk_combo(2, COL_FIELD, y, COL_FIELD_W, 100, ID_RFORMAT);
     combo_add(combo, "AVI");
 
-    mk_label(2, "Codec:", 20, 106, 100);
-    combo = mk_combo(2, 120, 102, 190, 140, ID_RCODEC);
+    y += ROW_STEP;
+    mk_row_label(2, "Codec:", y);
+    combo = mk_combo(2, COL_FIELD, y, 180, 200, ID_RCODEC);
     combo_add(combo, "Full frames (uncompressed)");
     codec_add_all(combo);
 
-    mk_label(2, "Quality 0-100:", 20, 132, 120);
-    mk_edit(2, 140, 128, 40, ID_RQUALITY);
+    y += ROW_STEP;
+    mk_row_label(2, "Quality 0-100:", y);
+    mk_edit(2, COL_FIELD, y, COL_NUM_W, ID_RQUALITY);
 
-    mk_label(2, "FPS 1-30:", 20, 158, 120);
-    mk_edit(2, 140, 154, 40, ID_RFPS);
+    y += ROW_STEP;
+    mk_row_label(2, "FPS 1-30:", y);
+    mk_edit(2, COL_FIELD, y, COL_NUM_W, ID_RFPS);
 
-    mk_label(2, "Scale:", 20, 184, 60);
-    combo = mk_combo(2, 80, 180, 90, 120, ID_RSCALE);
+    y += ROW_STEP;
+    mk_row_label(2, "Scale:", y);
+    combo = mk_combo(2, COL_FIELD, y, COL_FIELD_W, 120, ID_RSCALE);
     combo_add(combo, "100%");
     combo_add(combo, "75%");
     combo_add(combo, "50%");
 
-    mk_label(2, "Split size MB:", 20, 210, 120);
-    mk_edit(2, 140, 206, 50, ID_RSPLIT);
+    y += ROW_STEP;
+    mk_row_label(2, "Split size MB:", y);
+    mk_edit(2, COL_FIELD, y, COL_NUM_W, ID_RSPLIT);
 
-    mk_check(2, "Include mouse cursor", 250, 146, 205, ID_RCURSOR);
-    mk_check(2, "Hide tray balloon", 250, 168, 205, ID_RBALLOON);
+    y = ROW_TOP + 5 * ROW_STEP;
+    mk_check(2, "Include mouse cursor", COL_CHECK, y, COL_CHECK_W, ID_RCURSOR);
+    y += ROW_STEP;
+    mk_check(2, "Hide tray balloon", COL_CHECK, y, COL_CHECK_W, ID_RBALLOON);
 }
 
 static void show_page(int page) {
@@ -563,20 +608,30 @@ static void add_tab(int index, const char* text) {
     SendMessageA(g_tab, LS_TCM_INSERTITEMA, (WPARAM)index, (LPARAM)&item);
 }
 
+/* PP_WIDTH and PP_HEIGHT are the client size. Add frame and caption. */
 static void center_window(HWND hwnd) {
+    RECT rc;
+    int w;
+    int h;
     int x;
     int y;
 
-    x = (GetSystemMetrics(SM_CXSCREEN) - PP_WIDTH) / 2;
-    y = (GetSystemMetrics(SM_CYSCREEN) - PP_HEIGHT) / 2;
+    rc.left = 0;
+    rc.top = 0;
+    rc.right = PP_WIDTH;
+    rc.bottom = PP_HEIGHT;
+    AdjustWindowRectEx(&rc, WS_POPUP | WS_CAPTION | WS_SYSMENU, FALSE, 0);
+    w = rc.right - rc.left;
+    h = rc.bottom - rc.top;
+    x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
+    y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
     if (x < 0) {
         x = 0;
     }
     if (y < 0) {
         y = 0;
     }
-    SetWindowPos(hwnd, NULL, x, y, PP_WIDTH, PP_HEIGHT,
-                 SWP_NOZORDER | SWP_NOACTIVATE);
+    SetWindowPos(hwnd, NULL, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
 void prefs_show(HWND owner, struct ls_settings* s) {
@@ -617,12 +672,13 @@ void prefs_show(HWND owner, struct ls_settings* s) {
     create_general();
     create_screenshot();
     create_record();
-    mk(-1, "BUTTON", "Default", BS_PUSHBUTTON | WS_TABSTOP, 20, 322, 80, 26,
-       ID_DEFAULT);
-    mk(-1, "BUTTON", "Apply", BS_DEFPUSHBUTTON | WS_TABSTOP, 280, 322, 70, 26,
-       ID_APPLY);
-    mk(-1, "BUTTON", "Cancel", BS_PUSHBUTTON | WS_TABSTOP, 360, 322, 80, 26,
-       ID_CANCEL);
+    /* Page -1 keeps these out of g_ctl, so they need WS_VISIBLE here. */
+    mk(-1, "BUTTON", "Reset", BS_PUSHBUTTON | WS_TABSTOP | WS_VISIBLE, 20, 322,
+       80, 26, ID_DEFAULT);
+    mk(-1, "BUTTON", "Apply", BS_DEFPUSHBUTTON | WS_TABSTOP | WS_VISIBLE, 296,
+       322, 76, 26, ID_APPLY);
+    mk(-1, "BUTTON", "Cancel", BS_PUSHBUTTON | WS_TABSTOP | WS_VISIBLE, 380,
+       322, 76, 26, ID_CANCEL);
 
     load_general(&g_work);
     load_screenshot(&g_work);

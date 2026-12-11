@@ -57,7 +57,7 @@ load_type() {
     winnt4) ARCH=i386 RAM=128 DISK=2G NIC=pcnet KVM_OK=0 MACHINE="pc" CPU="pentium" ;;
     win2k) ARCH=i386 RAM=256 DISK=8G NIC=pcnet KVM_OK=1 MACHINE="pc" CPU="pentium3" ;;
     winxp32) ARCH=i386 RAM=512 DISK=10G NIC=rtl8139 KVM_OK=1 MACHINE="pc" CPU="pentium3" ;;
-    winxp64) ARCH=x86_64 RAM=1024 DISK=12G NIC=rtl8139 KVM_OK=1 MACHINE="pc" CPU="pentium3" ;;
+    winxp64) ARCH=x86_64 RAM=1024 DISK=12G NIC=rtl8139 KVM_OK=1 MACHINE="pc" CPU="qemu64" ;;
     *) die "unknown type: $1" ;;
     esac
 }

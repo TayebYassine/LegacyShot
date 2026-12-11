@@ -47,7 +47,8 @@ OBJ64 := $(patsubst %.c,$(BUILD)/x86-64/%.o,$(SRC_COMMON) $(SRC64_EXTRA) \
 # Icon resources. Both builds embed the same icon.
 RES32 := $(BUILD)/x86-32/resources.res
 RES64 := $(BUILD)/x86-64/resources.res.o
-RES_DEPS := resources.rc src/resource.h assets/camera.ico
+RES_DEPS := resources.rc src/resource.h assets/camera.ico \
+	assets/app.manifest
 
 # Version string for the About box. Made from the VERSION file.
 VERSION_H := $(BUILD)/version.h
