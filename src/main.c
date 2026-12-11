@@ -15,17 +15,13 @@
 #include "core/state.h"
 #include "core/tray.h"
 #include "platform/platform.h"
+#include "ui/about.h"
 #include "ui/cc.h"
 #include "ui/prefs.h"
 #include "util/clipboard.h"
 
 static HWND g_hwnd;
 static struct ls_settings g_settings;
-
-static void notify_not_ready(HWND hwnd) {
-    MessageBoxA(hwnd, "This feature is not ready yet.", "LegacyShot",
-                MB_OK | MB_ICONINFORMATION);
-}
 
 static void wait_delay(void) {
     if (g_settings.capture_delay > 0) {
@@ -126,7 +122,7 @@ static void handle_command(HWND hwnd, UINT id) {
             record_stop();
             break;
         case LS_CMD_ABOUT:
-            notify_not_ready(hwnd);
+            about_show(hwnd);
             break;
         default:
             break;
@@ -137,6 +133,9 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                  LPARAM lparam) {
     if (tray_is_taskbar_message(msg)) {
         tray_create(hwnd);
+        if (state_get()->recording) {
+            tray_set_recording(hwnd, 1);
+        }
         return 0;
     }
 

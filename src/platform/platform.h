@@ -24,4 +24,7 @@ int platform_has_virtual_screen(void);
 /* CAPTUREBLT is on 98 and 2000 and newer. */
 int platform_has_captureblt(void);
 
+/* Balloon tips are on Me and 2000 and newer. */
+int platform_has_balloon(void);
+
 #endif

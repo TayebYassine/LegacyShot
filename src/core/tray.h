@@ -16,6 +16,9 @@ int tray_is_taskbar_message(UINT msg);
 /* Show a balloon tip. Systems without balloon tips ignore it. */
 void tray_balloon(HWND hwnd, const char* text);
 
+/* Change the icon and tooltip for the recording state. */
+void tray_set_recording(HWND hwnd, int on);
+
 /* Remove the tray icon. */
 void tray_destroy(HWND hwnd);
 

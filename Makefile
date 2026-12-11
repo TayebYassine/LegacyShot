@@ -22,7 +22,8 @@ SRC_COMMON := src/main.c src/core/tray.c src/core/menu.c src/core/settings.c \
 	src/core/image.c src/core/capture.c src/core/save.c \
 	src/core/quantize.c src/core/encode.c src/core/encode_bmp.c \
 	src/core/encode_png.c src/core/encode_gif.c src/core/encode_jpeg.c \
-	src/ui/window_picker.c src/ui/prefs.c src/ui/cc.c src/util/paths.c \
+	src/ui/window_picker.c src/ui/prefs.c src/ui/cc.c src/ui/about.c \
+	src/util/paths.c \
 	src/util/registry.c src/util/buf.c src/util/fileio.c \
 	src/util/zalloc.c src/util/strnum.c src/util/clipboard.c \
 	src/core/hotkeys.c src/core/cursor.c src/core/record.c \
@@ -40,12 +41,15 @@ OBJ32 := $(patsubst %.c,$(BUILD)/x86-32/%.obj,$(SRC_COMMON) $(SRC_ZLIB))
 OBJ64 := $(patsubst %.c,$(BUILD)/x86-64/%.o,$(SRC_COMMON) $(SRC64_EXTRA) \
 	$(SRC_ZLIB))
 
+# Version string for the About box. Made from the VERSION file.
+VERSION_H := $(BUILD)/version.h
+
 CFLAGS32 := -bt=nt -q -wx -i=$(WATCOM)/h -i=$(WATCOM)/h/nt -i=src \
-	-i=src/third_party/zlib
+	-i=src/third_party/zlib -i=$(BUILD)
 CFLAGS64 := -std=c89 -Wall -Wextra -Werror -ffreestanding -fno-builtin \
 	-fno-stack-protector -fno-asynchronous-unwind-tables \
 	-mno-stack-arg-probe -DWINVER=0x0400 -D_WIN32_WINNT=0x0400 -Isrc \
-	-Isrc/third_party/zlib
+	-Isrc/third_party/zlib -I$(BUILD)
 
 LDFLAGS64 := -nostdlib -Wl,--subsystem,windows:5.02 \
 	-Wl,--major-os-version,5 -Wl,--minor-os-version,2 \
@@ -61,6 +65,12 @@ all: x86-32 x86-64
 x86-32: $(EXE32)
 
 x86-64: $(EXE64)
+
+$(VERSION_H): VERSION
+	@mkdir -p $(BUILD)
+	@printf '#define LS_VERSION "%s"\n' "$$(cat VERSION)" > $@
+
+$(OBJ32) $(OBJ64): | $(VERSION_H)
 
 $(BUILD)/x86-32/%.obj: %.c
 	@mkdir -p $(dir $@)

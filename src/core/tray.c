@@ -3,6 +3,8 @@
 
 #include <string.h>
 
+#include "platform/platform.h"
+
 #define LS_TRAY_ID 1
 #define LS_TIP_LEN 64
 
@@ -37,6 +39,56 @@ struct ls_nid_v2 {
 static struct ls_nid_v1 g_nid;
 static UINT g_msg_taskbar;
 static int g_added;
+static HICON g_icon_normal;
+static HICON g_icon_rec;
+
+/* Make a small red icon for the recording state. */
+static HICON make_rec_icon(void) {
+    HDC dc;
+    HBITMAP color;
+    HBITMAP mask;
+    HBRUSH brush;
+    HGDIOBJ old;
+    ICONINFO ii;
+    HICON icon;
+    RECT r;
+
+    dc = CreateCompatibleDC(NULL);
+    if (dc == NULL) {
+        return NULL;
+    }
+    color = CreateCompatibleBitmap(dc, 16, 16);
+    mask = CreateBitmap(16, 16, 1, 1, NULL);
+    if (color == NULL || mask == NULL) {
+        DeleteObject(color);
+        DeleteObject(mask);
+        DeleteDC(dc);
+        return NULL;
+    }
+    old = SelectObject(dc, color);
+    r.left = 0;
+    r.top = 0;
+    r.right = 16;
+    r.bottom = 16;
+    brush = CreateSolidBrush(RGB(200, 0, 0));
+    FillRect(dc, &r, brush);
+    DeleteObject(brush);
+    brush = CreateSolidBrush(RGB(0, 0, 0));
+    FrameRect(dc, &r, brush);
+    DeleteObject(brush);
+    SelectObject(dc, old);
+    DeleteDC(dc);
+
+    ii.fIcon = 1;
+    ii.xHotspot = 0;
+    ii.yHotspot = 0;
+    ii.hbmMask = mask;
+    ii.hbmColor = color;
+    icon = CreateIconIndirect(&ii);
+    DeleteObject(color);
+    DeleteObject(mask);
+    return icon;
+}
 
 static void tray_fill(HWND hwnd) {
     if (g_msg_taskbar == 0) {
@@ -47,8 +99,39 @@ static void tray_fill(HWND hwnd) {
     g_nid.uID = LS_TRAY_ID;
     g_nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     g_nid.uCallbackMessage = LS_WM_TRAY;
-    g_nid.hIcon = LoadIconA(NULL, IDI_APPLICATION);
+    if (g_icon_normal == NULL) {
+        g_icon_normal = LoadIconA(NULL, IDI_APPLICATION);
+    }
+    g_nid.hIcon = g_icon_normal;
     lstrcpynA(g_nid.szTip, "LegacyShot", LS_TIP_LEN);
+}
+
+/* Change the tray icon and tooltip for the recording state. */
+void tray_set_recording(HWND hwnd, int on) {
+    HICON icon;
+
+    if (on) {
+        if (g_icon_rec == NULL) {
+            g_icon_rec = make_rec_icon();
+        }
+        if (g_icon_rec != NULL) {
+            icon = g_icon_rec;
+            lstrcpynA(g_nid.szTip, "LegacyShot - recording", LS_TIP_LEN);
+        } else {
+            icon = g_nid.hIcon;
+        }
+    } else {
+        if (g_icon_normal == NULL) {
+            g_icon_normal = LoadIconA(NULL, IDI_APPLICATION);
+        }
+        icon = g_icon_normal;
+        lstrcpynA(g_nid.szTip, "LegacyShot", LS_TIP_LEN);
+    }
+    g_nid.hIcon = icon;
+    if (g_added) {
+        Shell_NotifyIconA(NIM_MODIFY, (NOTIFYICONDATAA*)&g_nid);
+    }
+    (void)hwnd;
 }
 
 void tray_create(HWND hwnd) {
@@ -65,7 +148,7 @@ int tray_is_taskbar_message(UINT msg) {
 void tray_balloon(HWND hwnd, const char* text) {
     struct ls_nid_v2 tip;
 
-    if (!g_added) {
+    if (!g_added || !platform_has_balloon()) {
         return;
     }
     memset(&tip, 0, sizeof(tip));
@@ -87,4 +170,9 @@ void tray_destroy(HWND hwnd) {
     g_nid.hWnd = hwnd;
     Shell_NotifyIconA(NIM_DELETE, (NOTIFYICONDATAA*)&g_nid);
     g_added = 0;
+    if (g_icon_rec != NULL) {
+        DestroyIcon(g_icon_rec);
+        g_icon_rec = NULL;
+    }
+    g_nid.hIcon = g_icon_normal;
 }

@@ -309,6 +309,7 @@ int record_start(HWND owner, struct ls_settings* s) {
     g_active = 1;
     state_get()->recording = 1;
     state_get()->paused = 0;
+    tray_set_recording(owner, 1);
     SetTimer(owner, LS_REC_TIMER, g_interval, NULL);
     return 1;
 }
@@ -348,6 +349,7 @@ void record_stop(void) {
     capture_set_include_cursor(g_s->include_cursor);
     state_get()->recording = 0;
     state_get()->paused = 0;
+    tray_set_recording(g_owner, 0);
 
     if (!g_s->rec_hide_balloon && g_saved_frames > 0) {
         wsprintfA(text, "Recording saved: %d frames. %s", g_saved_frames,

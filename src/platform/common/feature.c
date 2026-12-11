@@ -36,3 +36,10 @@ int platform_has_virtual_screen(void) {
 int platform_has_captureblt(void) {
     return shell_is_new();
 }
+
+int platform_has_balloon(void) {
+    if (g_os.is_nt) {
+        return g_os.major >= 5;
+    }
+    return g_os.major == 4 && g_os.minor >= 90;
+}
