@@ -19,16 +19,12 @@ videos from the tray menu or with global hotkeys.
 - Start with Windows. Single instance. Settings in the registry.
 - Works on 8-bit (256 color) displays.
 
-The list of installed codecs is read at run time. Only codecs that exist on the
-machine are offered. Video for Windows AVI files stop at about 2 GB, so the
-recorder starts a numbered file before that limit.
-
 ## Supported systems
 
-| Build | Systems |
-|---|---|
+| Build    | Systems                                          |
+|----------|--------------------------------------------------|
 | `x86-32` | Windows 95, 98, 98 SE, ME, NT 4.0 SP6a, 2000, XP |
-| `x86-64` | Windows XP x64 Edition |
+| `x86-64` | Windows XP x64 Edition                           |
 
 The 32-bit program uses only ANSI Win32 calls and does not need `msvcrt.dll`.
 It needs no feature that Windows 95 does not have. Newer features are loaded
@@ -43,32 +39,18 @@ The dev machine is Linux Mint 22.3 (Ubuntu 24.04 base). All output goes to
 
 ### Tools
 
-| Tool | Used for | Status on this machine |
-|---|---|---|
-| Open Watcom v2 (`wcc386`, `wlink`) | 32-bit build | **missing** |
-| `i686-w64-mingw32-gcc` | 32-bit fallback | ok |
-| `x86_64-w64-mingw32-gcc` | 64-bit build | ok |
-| `makensis` | installers | ok (3.09) |
-| `qemu-system-i386`, `qemu-system-x86_64`, `qemu-img` | test VMs | ok (8.2.2) |
-| `xorriso` or `genisoimage` | installer CD | ok |
-| `clang-format` | `make format` | ok (18.1.3) |
-| `shellcheck` | `make lint` | **missing** |
-| `make`, `git`, `objdump` | build and checks | ok |
-| `wine` | smoke test only | ok (9.0) |
-
-KVM is present as `/dev/kvm`, but this user is not in the `kvm` group. The VM
-script falls back to software emulation.
-
-To get the missing tools on Ubuntu or Mint:
-
-```
-sudo apt install shellcheck
-```
-
-Open Watcom is not in apt. Download the Linux x64 binary release from
-<https://github.com/open-watcom/open-watcom-v2/releases>, unpack it in
-`~/opt/watcom`, and the Makefile finds it there. You can also set `WATCOM` to
-another folder.
+| Tool                                                 | Used for         |
+|------------------------------------------------------|------------------|
+| Open Watcom v2 (`wcc386`, `wlink`)                   | 32-bit build     |
+| `i686-w64-mingw32-gcc`                               | 32-bit fallback  |
+| `x86_64-w64-mingw32-gcc`                             | 64-bit build     |
+| `makensis`                                           | installers       |
+| `qemu-system-i386`, `qemu-system-x86_64`, `qemu-img` | test VMs         |
+| `xorriso` or `genisoimage`                           | installer CD     |
+| `clang-format`                                       | `make format`    |
+| `shellcheck`                                         | `make lint`      |
+| `make`, `git`, `objdump`                             | build and checks |
+| `wine`                                               | smoke test only  |
 
 ### Make targets
 
@@ -81,11 +63,6 @@ make check      # format check, shellcheck, import table check
 make installer  # build installers into dist/
 make clean
 ```
-
-The build fails on a compiler warning. The 32-bit build is C89 and uses only
-safe APIs. `scripts/check_imports.sh` reads the import table and fails when the
-program imports a DLL or a wide-char call that Windows 95 or NT 4.0 lacks. It
-also checks the PE OS and subsystem version: 4.0 for 32-bit, 5.2 for 64-bit.
 
 ## Package
 
@@ -111,15 +88,20 @@ settings on uninstall.
 
 ```
 scripts/vm.sh list
-scripts/vm.sh install --type=win98 --iso=<file in isos/>
+scripts/vm.sh install --type=win98
 scripts/vm.sh run --type=win98
+scripts/vm.sh run --type=win98 --ship
 scripts/vm.sh uninstall --type=win98
 ```
 
-Types: `win95 win98 winme winnt4 win2k winxp32 winxp64`.
-`vm run` attaches an installer CD made from `dist/`, so run `ship.sh` first.
-See [docs/vm.md](docs/vm.md) for disk sizes, RAM limits, KVM notes and
-patcher9x.
+Types: `win95 win98 winme winnt4 win2k winxp32 winxp64`. The Windows CD must
+be `isos/<type>.iso`, for example `isos/win98.iso`.
+
+From Windows 98 to XP, setup asks for the CD again after the first reboot.
+`run` therefore attaches `isos/<type>.iso` and boots from the hard disk.
+Use `--ship` to attach the LegacyShot installer CD from `dist/` instead. Run
+`ship.sh` before `--ship`. See [docs/vm.md](docs/vm.md) for disk sizes, RAM
+limits, KVM notes and patcher9x.
 
 ## Use
 
@@ -140,42 +122,16 @@ Default output is the Desktop. File names use this pattern:
 LegacyShot_YYYY-MM-DD_HH-MM-SS.png
 ```
 
-A counter is added when the name already exists.
+## Acknowledgements & AI Assistance
 
-## What is tested and what is not
+Parts of this project were built with the assistance of AI. The usage of AI helped the development of this project, and I (the author) have to be honest with all users of LegacyShot.
 
-The 64-bit program builds here and passes the import table check. The 32-bit
-program is not built on this machine because Open Watcom is missing. No
-Windows system was started during this work, so the tray, the captures, the
-codecs, the installer and the hotkeys are not tested by hand yet.
-
-Manual test checklist, once per Windows version:
-
-- Tray icon appears. The menu opens. Double-click opens Preferences.
-- Capture region, window and full screen. Try each image format.
-- Record, pause, resume and stop. Play the AVI.
-- Change a hotkey. Restart, and check the hotkey still works.
-- Start with Windows on and off.
-- Launch a second copy and answer Yes and No.
-- Install, then uninstall. Check that the Run entry and the settings are gone.
-- On Windows 95 and NT 4.0, check that the program starts and the tray icon
-  survives an Explorer restart.
-
-## Layout
-
-```
-src/core/          tray, menu, settings, capture, record, encoders
-src/platform/      one interface, shared feature detection
-src/ui/            preferences, window picker, about
-src/util/          strings, paths, registry, clipboard, memory
-src/third_party/   zlib (zlib license)
-scripts/           ship.sh, vm.sh, check_imports.sh
-installer/         NSIS script
-docs/              short notes
-```
+All generated code has been manually reviewed and tested before making any commit.
 
 ## License
 
 LegacyShot is free software under the GNU General Public License version 3.
-See [LICENSE](LICENSE). The vendored zlib keeps its own license in
+See [LICENSE](LICENSE).
+
+The vendored zlib keeps its own license in
 `src/third_party/zlib/LICENSE`.

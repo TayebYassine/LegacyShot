@@ -18,15 +18,17 @@ LegacyShot VM helper (QEMU, no sudo)
 usage:
   scripts/vm.sh help
   scripts/vm.sh list
-  scripts/vm.sh install --type=<t> --iso=<file> [--force] [--no-kvm]
-  scripts/vm.sh run --type=<t> [--patch9x] [--no-kvm]
+  scripts/vm.sh install --type=<t> [--force] [--no-kvm]
+  scripts/vm.sh run --type=<t> [--patch9x] [--ship] [--no-kvm]
   scripts/vm.sh uninstall --type=<t>
 
 types: win95 win98 winme winnt4 win2k winxp32 winxp64
 
---iso      a file name inside isos/ (not a path)
+Windows ISO: isos/<type>.iso (example: --type=win98 uses isos/win98.iso)
 --patch9x  run only: attach patcher9x.img or patcher9x.ima from isos/
            and boot it (win95, win98 and winme only)
+--ship     run only: attach the LegacyShot installer CD from dist/
+           instead of the Windows ISO
 --force    replace an existing disk on install
 --no-kvm   use pure software emulation
 
@@ -87,22 +89,22 @@ find_patch_image() {
     return 1
 }
 
-check_iso_name() {
-    case "$1" in
-    "" | */* | *..*) die "wrong iso name: '$1' (use a name inside isos/)" ;;
-    esac
-    [ -f "$ISOS/$1" ] || die "missing iso: $ISOS/$1"
+type_iso() {
+    local iso="$ISOS/$1.iso"
+    [ -f "$iso" ] || die "missing iso: $iso (put the install CD there)"
+    echo "$iso"
 }
 
 cmd_install() {
     local type="" iso="" force=0 arg boot disk bin
-    local -a accel=() cpu=() cpu=()
+    local -a accel=() cpu=()
 
     for arg in "$@"; do
         case "$arg" in
         --type=*) type=${arg#*=} ;;
-        --iso=*) iso=${arg#*=} ;;
+        --iso*) die "--iso is gone: put the CD at isos/<type>.iso" ;;
         --patch9x) die "--patch9x is only for 'vm.sh run', not for install" ;;
+        --ship) die "--ship is only for 'vm.sh run', not for install" ;;
         --force) force=1 ;;
         --no-kvm) NO_KVM=1 ;;
         *) die "unknown option: $arg" ;;
@@ -111,8 +113,7 @@ cmd_install() {
 
     [ -n "$type" ] || die "missing --type"
     is_type "$type" || die "unknown type: $type"
-    [ -n "$iso" ] || die "missing --iso"
-    check_iso_name "$iso"
+    iso=$(type_iso "$type")
 
     boot="order=d"
     load_type "$type"
@@ -139,7 +140,7 @@ cmd_install() {
     "$bin" "${accel[@]}" "${cpu[@]}" -M "$MACHINE" -m "$RAM" -vga cirrus \
         -rtc base=localtime \
         -drive "file=$disk,if=ide,format=qcow2" \
-        -drive "file=$ISOS/$iso,media=cdrom" \
+        -drive "file=$iso,media=cdrom" \
         -netdev user,id=net0 -device "$NIC,netdev=net0" \
         -audiodev none,id=snd0 -device "sb16,audiodev=snd0" \
         -boot "$boot"
@@ -166,14 +167,16 @@ build_installer_iso() {
 }
 
 cmd_run() {
-    local type="" arg bin disk installer version suffix iso patch9x=0 boot
+    local type="" arg bin disk installer version suffix iso patch9x=0 ship=0 boot
     local image
     local -a accel=() floppy=() cpu=()
 
     for arg in "$@"; do
         case "$arg" in
         --type=*) type=${arg#*=} ;;
+        --iso*) die "--iso is gone: put the CD at isos/<type>.iso" ;;
         --patch9x) patch9x=1 ;;
+        --ship) ship=1 ;;
         --no-kvm) NO_KVM=1 ;;
         *) die "unknown option: $arg" ;;
         esac
@@ -198,25 +201,30 @@ cmd_run() {
 
     disk="$VMS/$type/disk.qcow2"
     if [ ! -f "$disk" ]; then
-        die "no disk for $type (run: scripts/vm.sh install --type=$type --iso=<file>)"
+        die "no disk for $type (run: scripts/vm.sh install --type=$type)"
     fi
 
     bin=$(qemu_bin)
     command -v "$bin" >/dev/null || die "missing tool: $bin"
 
-    version=$(cat "$ROOT/VERSION")
-    if [ "$type" = "winxp64" ]; then
-        suffix=x86-64
+    if [ "$ship" -eq 1 ]; then
+        version=$(cat "$ROOT/VERSION")
+        if [ "$type" = "winxp64" ]; then
+            suffix=x86-64
+        else
+            suffix=x86-32
+        fi
+        installer="$DIST/LegacyShot-$version-$suffix.exe"
+        if [ ! -f "$installer" ]; then
+            die "installer missing: $installer (run scripts/ship.sh first)"
+        fi
+        iso=$(build_installer_iso "$type" "$installer")
+        echo "installer cd: $iso"
     else
-        suffix=x86-32
+        # Setup needs the CD after the first reboot. Attach it here too.
+        iso=$(type_iso "$type")
+        echo "setup cd: $iso"
     fi
-    installer="$DIST/LegacyShot-$version-$suffix.exe"
-    if [ ! -f "$installer" ]; then
-        die "installer missing: $installer (run scripts/ship.sh first)"
-    fi
-
-    iso=$(build_installer_iso "$type" "$installer")
-    echo "installer cd: $iso"
 
     if [ "$NO_KVM" -eq 0 ] && [ "$KVM_OK" -eq 1 ] && kvm_ok; then
         accel=(-enable-kvm)
