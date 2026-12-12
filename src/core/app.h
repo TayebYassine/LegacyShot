@@ -19,6 +19,8 @@
 #define LS_CMD_RESUME 112
 #define LS_CMD_STOP 113
 #define LS_CMD_PREFS 120
+#define LS_CMD_VIEWER 140
+#define LS_CMD_PLAYER 141
 #define LS_CMD_ABOUT 130
 
 #endif

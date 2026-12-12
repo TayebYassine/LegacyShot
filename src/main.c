@@ -18,11 +18,18 @@
 #include "platform/platform.h"
 #include "ui/about.h"
 #include "ui/cc.h"
+#include "ui/filedlg.h"
+#include "ui/player.h"
 #include "ui/prefs.h"
+#include "ui/viewer.h"
 #include "util/clipboard.h"
 
 static HWND g_hwnd;
 static struct ls_settings g_settings;
+
+static const char g_pic_filter[] =
+    "Pictures\0*.bmp;*.png;*.gif;*.jpg;*.jpeg\0All files\0*.*\0";
+static const char g_avi_filter[] = "AVI video\0*.avi\0All files\0*.*\0";
 
 static void wait_delay(void) {
     if (g_settings.capture_delay > 0) {
@@ -92,6 +99,28 @@ static void cmd_capture_window(void) {
     }
 }
 
+static void cmd_viewer(void) {
+    char path[400];
+
+    path[0] = 0;
+    if (!filedlg_open(g_hwnd, "Open picture", g_settings.output_folder,
+                      g_pic_filter, path, (int)sizeof(path))) {
+        return;
+    }
+    viewer_show(g_hwnd, path);
+}
+
+static void cmd_player(void) {
+    char path[400];
+
+    path[0] = 0;
+    if (!filedlg_open(g_hwnd, "Open AVI video", g_settings.rec_folder,
+                      g_avi_filter, path, (int)sizeof(path))) {
+        return;
+    }
+    player_show(g_hwnd, path);
+}
+
 static void handle_command(HWND hwnd, UINT id) {
     switch (id) {
         case LS_CMD_QUIT:
@@ -109,6 +138,12 @@ static void handle_command(HWND hwnd, UINT id) {
         case LS_CMD_PREFS:
             prefs_show(hwnd, &g_settings);
             capture_set_include_cursor(g_settings.include_cursor);
+            break;
+        case LS_CMD_VIEWER:
+            cmd_viewer();
+            break;
+        case LS_CMD_PLAYER:
+            cmd_player();
             break;
         case LS_CMD_RECORD:
             record_start(hwnd, &g_settings);

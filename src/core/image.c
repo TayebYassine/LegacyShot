@@ -1,6 +1,8 @@
 /* Screen capture into a 24-bit top-down DIB. */
 #include "core/image.h"
 
+#include <string.h>
+
 #include <windows.h>
 
 #define LS_BPP 24
@@ -56,6 +58,17 @@ static int image_alloc(struct ls_image* img, int w, int h) {
     img->width = w;
     img->height = h;
     img->stride = ((w * 3) + 3) & ~3;
+    return 1;
+}
+
+int image_create(struct ls_image* img, int w, int h) {
+    if (w <= 0 || h <= 0) {
+        return 0;
+    }
+    if (!image_alloc(img, w, h)) {
+        return 0;
+    }
+    memset(img->bits, 0, (unsigned long)img->stride * (unsigned long)h);
     return 1;
 }
 

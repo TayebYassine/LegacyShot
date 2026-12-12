@@ -38,6 +38,9 @@ void menu_show(HWND hwnd) {
     add_separator(menu);
     add_item(menu, LS_CMD_PREFS, "Preferences");
     add_separator(menu);
+    add_item(menu, LS_CMD_VIEWER, "Picture viewer...");
+    add_item(menu, LS_CMD_PLAYER, "Video player...");
+    add_separator(menu);
     add_item(menu, LS_CMD_ABOUT, "About");
     add_item(menu, LS_CMD_QUIT, "Quit");
 

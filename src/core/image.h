@@ -13,6 +13,9 @@ struct ls_image {
     int stride;
 };
 
+/* Make an empty 24-bit image. Return 1 on success. */
+int image_create(struct ls_image* img, int w, int h);
+
 /* Copy a screen area into a new image. Return 1 on success. */
 int image_capture(struct ls_image* img, int x, int y, int w, int h,
                   int layered);

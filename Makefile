@@ -29,8 +29,13 @@ SRC_COMMON := src/main.c src/core/tray.c src/core/menu.c src/core/settings.c \
 	src/util/paths.c \
 	src/util/registry.c src/util/buf.c src/util/fileio.c \
 	src/util/zalloc.c src/util/strnum.c src/util/clipboard.c \
+	src/util/filelist.c \
 	src/core/hotkeys.c src/core/cursor.c src/core/record.c \
 	src/core/avi.c src/core/codec.c \
+	src/core/avip.c src/core/decode.c src/core/decode_bmp.c \
+	src/core/decode_gif.c src/core/decode_png.c src/core/decode_jpeg.c \
+	src/core/inflate.c \
+	src/ui/viewer.c src/ui/player.c src/ui/filedlg.c \
 	src/platform/common/feature.c
 SRC64_EXTRA := src/platform/common/entry_win64.c src/util/mem.c
 SRC_ZLIB := src/third_party/zlib/adler32.c src/third_party/zlib/crc32.c \
