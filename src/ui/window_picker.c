@@ -14,6 +14,7 @@ static HWND g_ok;
 static HWND g_chosen;
 static int g_done;
 
+/* Add one window to the list. */
 static BOOL CALLBACK add_window(HWND hwnd, LPARAM lp) {
     char title[200];
     DWORD pid;
@@ -45,6 +46,7 @@ static BOOL CALLBACK add_window(HWND hwnd, LPARAM lp) {
     return TRUE;
 }
 
+/* Close the dialog with an answer. */
 static void finish(void) {
     int index;
 
@@ -57,6 +59,7 @@ static void finish(void) {
     DestroyWindow(g_dlg);
 }
 
+/* Window procedure of the picker dialog. */
 static LRESULT CALLBACK pick_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                   LPARAM lparam) {
     switch (msg) {
@@ -81,6 +84,7 @@ static LRESULT CALLBACK pick_proc(HWND hwnd, UINT msg, WPARAM wparam,
     return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
 
+/* Register the picker window class. */
 static int register_pick_class(HINSTANCE hinst) {
     WNDCLASSA wc;
 
@@ -100,6 +104,7 @@ static int register_pick_class(HINSTANCE hinst) {
     return GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
 }
 
+/* Create one child control of the picker. */
 static HWND make_child(HWND parent, const char* cls, const char* text,
                        DWORD style, int x, int y, int w, int h, int id) {
     HFONT font;
@@ -114,6 +119,7 @@ static HWND make_child(HWND parent, const char* cls, const char* text,
     return child;
 }
 
+/* Put the dialog in the middle of its owner. */
 static void center_on_owner(HWND dlg, HWND owner, int w, int h) {
     RECT rc;
     int x;
@@ -128,6 +134,7 @@ static void center_on_owner(HWND dlg, HWND owner, int w, int h) {
     SetWindowPos(dlg, NULL, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
+/* Show the picker and return the chosen window. */
 int pick_window(HWND owner, HWND* out) {
     HINSTANCE hinst;
     MSG msg;

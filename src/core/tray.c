@@ -54,6 +54,7 @@ static HICON load_app_icon(void) {
     return icon;
 }
 
+/* Fill the icon data for the tray. */
 static void tray_fill(HWND hwnd) {
     if (g_msg_taskbar == 0) {
         g_msg_taskbar = RegisterWindowMessageA("TaskbarCreated");
@@ -84,6 +85,7 @@ void tray_set_recording(HWND hwnd, int on) {
     (void)hwnd;
 }
 
+/* Add the tray icon. */
 void tray_create(HWND hwnd) {
     tray_fill(hwnd);
     if (Shell_NotifyIconA(NIM_ADD, (NOTIFYICONDATAA*)&g_nid)) {
@@ -91,10 +93,12 @@ void tray_create(HWND hwnd) {
     }
 }
 
+/* Return 1 for the TaskbarCreated message. */
 int tray_is_taskbar_message(UINT msg) {
     return g_msg_taskbar != 0 && msg == g_msg_taskbar;
 }
 
+/* Show a balloon tip. */
 void tray_balloon(HWND hwnd, const char* text) {
     struct ls_nid_v2 tip;
 
@@ -113,6 +117,7 @@ void tray_balloon(HWND hwnd, const char* text) {
     Shell_NotifyIconA(NIM_MODIFY, (NOTIFYICONDATAA*)&tip);
 }
 
+/* Remove the tray icon. */
 void tray_destroy(HWND hwnd) {
     if (!g_added) {
         return;

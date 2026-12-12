@@ -40,6 +40,7 @@ static const short inf_dext[30] = {0, 0, 0,  0,  1,  1,  2,  2,  3,  3,
                                    4, 4, 5,  5,  6,  6,  7,  7,  8,  8,
                                    9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
 
+/* Read n bits from the compressed stream. */
 static int inf_bits(struct inf_state* s, int n) {
     unsigned long v;
 
@@ -57,6 +58,7 @@ static int inf_bits(struct inf_state* s, int n) {
     return (int)v;
 }
 
+/* Write one byte to the output. */
 static int inf_put(struct inf_state* s, int byte) {
     unsigned char* grown;
     unsigned long cap;
@@ -79,6 +81,7 @@ static int inf_put(struct inf_state* s, int byte) {
     return 1;
 }
 
+/* Build a Huffman table from code lengths. */
 static void inf_build(struct inf_huff* h, const unsigned char* lens, int n) {
     short offs[LS_INF_MAXBITS + 1];
     int i;
@@ -109,6 +112,7 @@ static void inf_build(struct inf_huff* h, const unsigned char* lens, int n) {
     }
 }
 
+/* Decode one Huffman symbol. */
 static int inf_decode(struct inf_state* s, const struct inf_huff* h) {
     int code;
     int first;
@@ -136,6 +140,7 @@ static int inf_decode(struct inf_state* s, const struct inf_huff* h) {
     return -1;
 }
 
+/* Decode the compressed data of one block. */
 static int inf_block(struct inf_state* s, const struct inf_huff* lc,
                      const struct inf_huff* dc) {
     int symbol;
@@ -184,6 +189,7 @@ static int inf_block(struct inf_state* s, const struct inf_huff* lc,
     }
 }
 
+/* Copy a stored block. */
 static int inf_stored(struct inf_state* s) {
     unsigned long len;
     unsigned long nlen;
@@ -217,6 +223,7 @@ static int inf_stored(struct inf_state* s) {
     return 1;
 }
 
+/* Read the tables of a dynamic block. */
 static int inf_dynamic(struct inf_state* s, struct inf_huff* lc,
                        struct inf_huff* dc) {
     static const short order[19] = {16, 17, 18, 0, 8,  7, 9,  6, 10, 5,
@@ -281,6 +288,7 @@ static int inf_dynamic(struct inf_state* s, struct inf_huff* lc,
     return 1;
 }
 
+/* Decode a block with the fixed tables. */
 static void inf_fixed(struct inf_huff* lc, struct inf_huff* dc) {
     unsigned char lens[288];
     int i;
@@ -304,6 +312,7 @@ static void inf_fixed(struct inf_huff* lc, struct inf_huff* dc) {
     inf_build(dc, lens, 30);
 }
 
+/* Decompress zlib data into a buffer. */
 int ls_inflate(const unsigned char* src, unsigned long src_len,
                unsigned char** out, unsigned long* out_len) {
     struct inf_state s;

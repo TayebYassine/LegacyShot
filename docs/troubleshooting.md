@@ -2,8 +2,7 @@
 
 ## The tray icon does not show
 
-1. Click the small arrow on the left of the clock. Windows XP and 2000 hide
-   new icons there.
+1. Click the small arrow on the left of the clock. Windows XP and 2000 hide new icons there.
 2. Start the program again from the Start menu.
 3. Check that only one copy runs. The program closes a second copy by itself.
 
@@ -18,27 +17,19 @@
 
 ## The program does not show the picture
 
-On Windows 95 and 98, the desktop can be 256 colors. Some pictures have more
-colors. The viewer still opens them, but the colors can look wrong. Change the
-color depth in **Display Properties**, or let the program save in 8-bit.
+On Windows 95 and 98, the desktop can be 256 colors. Some pictures have more colors. The viewer still opens them, but the colors can look wrong. Change the color depth in **Display Properties**, or let the program save in 8-bit.
 
 ## A capture is black
 
-Some old programs draw directly into the screen memory. The standard capture
-code cannot always read that memory. Try **Capture > Window** instead.
+Some old programs draw directly into the screen memory. The standard capture code cannot always read that memory. Try **Capture > Window** instead.
 
 ## The QEMU window stops for a few seconds
 
-On Windows 98 and Windows 2000 the QEMU window can stop for a few seconds. The
-operating system keeps running. This is a problem of the emulated hardware,
-not a LegacyShot problem. Opening the Control Panel is one action that can
-start it.
+On Windows 98 and Windows 2000 the QEMU window can stop for a few seconds. The operating system keeps running. This is a problem of the emulated hardware, not a LegacyShot problem. Opening the Control Panel is one action that can start it.
 
-Check the video card first, because the QEMU window paints what the guest
-draws:
+Check the video card first, because the QEMU window paints what the guest draws:
 
-1. Start the machine with `--vga=cirrus-noblit`. This is the Cirrus card
-   without its 2D engine. Windows still finds the same card.
+1. Start the machine with `--vga=cirrus-noblit`. This is the Cirrus card without its 2D engine. Windows still finds the same card.
 
    ```bash
    scripts/vm.sh run --type=win2k --vga=cirrus-noblit
@@ -50,26 +41,19 @@ draws:
    scripts/vm.sh run --type=win2k --vga=std
    ```
 
-   The standard VGA card gives 640x480 with 16 colors until you install a
-   driver for it. Windows may ask for the video driver at the first start.
+   The standard VGA card gives 640x480 with 16 colors until you install a driver for it. Windows may ask for the video driver at the first start.
 
-3. If the stops are still there, test the network card with `--no-net`, and
-the sound card by leaving `--sound` out.
+3. If the stops are still there, test the network card with `--no-net`, and the sound card by leaving `--sound` out.
 
-The `install` command always adds the sound card, so Windows has the driver
-ready. It also uses the Cirrus card unless you give `--vga`.
+The `install` command always adds the sound card, so Windows has the driver ready. It also uses the Cirrus card unless you give `--vga`.
 
-To see the QEMU messages, start QEMU from a terminal. Lines like
-`main-loop: WARNING: I/O thread spun` or `sb16: warning:` help to find the
-slow part.
+To see the QEMU messages, start QEMU from a terminal. Lines like `main-loop: WARNING: I/O thread spun` or `sb16: warning:` help to find the slow part.
 
 ## No sound in a recording
 
-Check that **Capture sound** is on in the **Record** tab of the
-Preferences window.
+Check that **Capture sound** is on in the **Record** tab of the Preferences window.
 
-The recorder needs a recording input. To record the sound of the computer,
-the input must be **Stereo Mix** (or **What U Hear**). To show it:
+The recorder needs a recording input. To record the sound of the computer, the input must be **Stereo Mix** (or **What U Hear**). To show it:
 
 1. Open **Control Panel > Sounds and Audio Devices**.
 2. Click **Volume** on the **Audio** tab.
@@ -77,32 +61,27 @@ the input must be **Stereo Mix** (or **What U Hear**). To show it:
 4. Tick **Stereo Mix**, then click **OK**.
 5. In the mixer, untick **Mute** under **Stereo Mix**.
 
-On Windows 95, 98 and ME the names and the steps are a little different.
-Look for the mixer in **Start > Programs > Accessories > Multimedia**.
+On Windows 95, 98 and ME the names and the steps are a little different. Look for the mixer in **Start > Programs > Accessories > Multimedia**.
 
-If the recorder shows "The sound device could not be opened.", the computer
-has no free input, or another program holds it.
+If the recorder shows "The sound device could not be opened.", the computer has no free input, or another program holds it.
 
 ## No sound in the video player
 
 Check these points:
 
 1. Is the file an AVI file?
-2. Does the file hold a PCM sound track? The player supports no other sound
-   format, for example no MP3.
+2. Does the file hold a PCM sound track? The player supports no other sound format, for example no MP3.
 3. Is the volume slider greyed out? Then the file has no PCM sound.
 
 Files that LegacyShot records have no sound track.
 
 ## The volume slider does nothing
 
-Move the slider during play. The new level is used at the next sound buffer,
-about a quarter of a second later.
+Move the slider during play. The new level is used at the next sound buffer, about a quarter of a second later.
 
 ## The recorder makes a broken file
 
-Press **Stop** before you quit the program. A running recording is closed when
-you quit, but a power loss leaves a broken file.
+Press **Stop** before you quit the program. A running recording is closed when you quit, but a power loss leaves a broken file.
 
 ## The virtual machine is very slow
 
@@ -112,19 +91,17 @@ you quit, but a power loss leaves a broken file.
 
 ## "missing iso" error
 
-The script reads `isos/<type>.iso`. Rename your CD image to that name.
-Example: `isos/winxp32.iso`.
+The script reads `isos/<type>.iso`. Rename your CD image to that name. Example: `isos/winxp32.iso`.
 
 ## "installer missing" error
 
-Run `make all` and `scripts/ship.sh` first. Then try
-`scripts/vm.sh run --type=<t> --ship` again.
+Run `make all` and `scripts/ship.sh` first. Then try `scripts/vm.sh run --type=<t> --ship` again.
 
 ## Build errors
 
 | Error                                     | Fix                               |
 |-------------------------------------------|-----------------------------------|
-| `missing Open Watcom`                     | Set `WATCOM`, or install Watcom to `/opt/watcom`. |
+| `missing Open Watcom`                     | Set `WATCOM`, or install Watcom to ` opt/watcom`. |
 | `undefined reference to __imp__waveOutOpen@24` | Add `library winmm.lib` to the link file. |
 | `import check failed`                     | A new DLL function is not on the allow list in `scripts/check_imports.sh`. |
 

@@ -20,6 +20,7 @@ static const UINT g_commands[LS_HOTKEY_COUNT] = {LS_CMD_CAPTURE_REGION,
                                                  LS_CMD_RESUME,
                                                  LS_CMD_STOP};
 
+/* Return the menu command of an action. */
 UINT hotkey_command(int index) {
     if (index < 0 || index >= LS_HOTKEY_COUNT) {
         return 0;
@@ -27,6 +28,7 @@ UINT hotkey_command(int index) {
     return g_commands[index];
 }
 
+/* Return the name of an action. */
 const char* hotkey_name(int index) {
     if (index < 0 || index >= LS_HOTKEY_COUNT) {
         return "";
@@ -34,6 +36,7 @@ const char* hotkey_name(int index) {
     return g_names[index];
 }
 
+/* Fill the default keys. */
 void hotkey_defaults(DWORD* keys) {
     int i;
 
@@ -43,6 +46,7 @@ void hotkey_defaults(DWORD* keys) {
     }
 }
 
+/* Build the Windows modifier flags of a key. */
 static UINT key_mods(DWORD key) {
     UINT mods;
     DWORD raw;
@@ -61,6 +65,7 @@ static UINT key_mods(DWORD key) {
     return mods;
 }
 
+/* Register all hotkeys on the window. */
 int hotkeys_register_all(HWND hwnd, const DWORD* keys, DWORD* failed_mask) {
     int i;
     DWORD mask;
@@ -86,6 +91,7 @@ int hotkeys_register_all(HWND hwnd, const DWORD* keys, DWORD* failed_mask) {
     return mask == 0;
 }
 
+/* Remove all hotkeys from the window. */
 void hotkeys_unregister_all(HWND hwnd) {
     int i;
 
@@ -94,6 +100,7 @@ void hotkeys_unregister_all(HWND hwnd) {
     }
 }
 
+/* Write a key as text. */
 void hotkey_text(DWORD key, char* buf, int size) {
     char name[64];
     UINT vk;
@@ -128,6 +135,7 @@ void hotkey_text(DWORD key, char* buf, int size) {
     (void)size;
 }
 
+/* Unpack a hotkey control value. */
 DWORD hotkey_from_control(LPARAM value) {
     UINT vk;
     UINT flags;
@@ -148,6 +156,7 @@ DWORD hotkey_from_control(LPARAM value) {
     return out;
 }
 
+/* Pack a key for the hotkey control. */
 LPARAM hotkey_to_control(DWORD key) {
     LPARAM value;
     DWORD mods;

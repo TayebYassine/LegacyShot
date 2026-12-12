@@ -34,7 +34,6 @@ LegacyShot is being developed on a Linux Mint 22.3 machine (Ubuntu 24.04 base). 
 | Open Watcom v2 (`wcc386`, `wlink`, `wrc`)            | 32-bit build     |
 | `i686-w64-mingw32-gcc`                               | 32-bit fallback  |
 | `x86_64-w64-mingw32-gcc`                             | 64-bit build     |
-| `makensis`                                           | Installers       |
 | `qemu-system-i386`, `qemu-system-x86_64`, `qemu-img` | VMs              |
 | `xorriso` or `genisoimage`                           | Installer CD     |
 | `clang-format`                                       | `make format`    |
@@ -53,7 +52,7 @@ sudo apt install -y \
   binutils \
   git \
   mingw-w64 \
-  nsis \
+  mtools \
   qemu-system-x86 \
   qemu-utils \
   xorriso \
@@ -97,17 +96,19 @@ source ~/.bashrc
 | `make x86-32`    | Build 32-bit only, requires Open Watcom |
 | `make x86-64`    | Build 64-bit only                       |
 | `make format`    | Format the C code                       |
-| `make installer` | Build installers                        |
+| `make setup`     | Build the setup files                   |
+| `make installer` | Build the setup files and the media     |
 | `make clean`     | Delete compiled build artifacts         |
 
 ## Package
 
 ```bash
 make all
+make setup
 scripts/ship.sh
 ```
 
-`ship.sh` makes two ANSI NSIS installers in `dist/`: **LegacyShot-VERSION-setup-x86-32.exe** and **LegacyShot-VERSION-setup-x86-64.exe**.
+`make setup` makes two setup files in `dist/`: **LegacyShot-VERSION-setup-x86-32.exe** and **LegacyShot-VERSION-setup-x86-64.exe**. They are plain Win32 builds made by Watcom, so they also run on a 486. `scripts/ship.sh` makes the floppy and CD images.
 
 ## Usage
 

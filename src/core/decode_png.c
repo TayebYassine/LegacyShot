@@ -7,11 +7,13 @@
 #include "core/inflate.h"
 #include "util/buf.h"
 
+/* Read a 32-bit big-endian value. */
 static unsigned long rd32(const unsigned char* p) {
     return ((unsigned long)p[0] << 24) | ((unsigned long)p[1] << 16) |
            ((unsigned long)p[2] << 8) | (unsigned long)p[3];
 }
 
+/* Return the number of channels of a PNG color type. */
 static int channels_for(int ctype) {
     switch (ctype) {
         case 0:
@@ -29,6 +31,7 @@ static int channels_for(int ctype) {
     }
 }
 
+/* Predict a byte with the PNG Paeth filter. */
 static int paeth(int a, int b, int c) {
     int p;
     int pa;
@@ -51,6 +54,7 @@ static int paeth(int a, int b, int c) {
     return c;
 }
 
+/* Undo the PNG row filters. */
 static void unfilter(unsigned char* raw, int h, unsigned long rowbytes,
                      int bpp) {
     unsigned char* row;
@@ -123,6 +127,7 @@ static int pal_index(const unsigned char* row, int index, int depth) {
            ((1 << depth) - 1);
 }
 
+/* Decode a PNG file into an image. */
 int png_decode(const unsigned char* d, unsigned long len,
                struct ls_image* out) {
     struct ls_buf idat;
@@ -214,6 +219,11 @@ int png_decode(const unsigned char* d, unsigned long len,
         return 0;
     }
     if (ctype != 0 && ctype != 3 && depth < 8) {
+        buf_free(&idat);
+        return 0;
+    }
+    /* A palette has 8 bits at most, so the index shift below is in range. */
+    if (ctype == 3 && depth > 8) {
         buf_free(&idat);
         return 0;
     }

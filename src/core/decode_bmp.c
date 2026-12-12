@@ -3,11 +3,13 @@
 
 #include <windows.h>
 
+/* Read a 32-bit little-endian value. */
 static unsigned long rd32(const unsigned char* p) {
     return (unsigned long)p[0] | ((unsigned long)p[1] << 8) |
            ((unsigned long)p[2] << 16) | ((unsigned long)p[3] << 24);
 }
 
+/* Decode a BMP file into an image. */
 int bmp_decode(const unsigned char* data, unsigned long len,
                struct ls_image* out) {
     const BITMAPINFO* bi;
@@ -47,6 +49,22 @@ int bmp_decode(const unsigned char* data, unsigned long len,
     if (bpp != 1 && bpp != 4 && bpp != 8 && bpp != 16 && bpp != 24 &&
         bpp != 32) {
         return 0;
+    }
+    /* GDI reads 2^bpp palette entries when biClrUsed is 0. Keep them in
+       the file, or the read goes past the buffer. */
+    if (bpp <= 8) {
+        unsigned long used;
+
+        used = hdr->biClrUsed;
+        if (used == 0) {
+            used = 1UL << bpp;
+        }
+        if (used > 256) {
+            used = 256;
+        }
+        if (14UL + 40UL + used * 4UL > len) {
+            return 0;
+        }
     }
     need = ((unsigned long)w * (unsigned long)bpp + 31UL) / 32UL * 4UL *
            (unsigned long)h;

@@ -54,6 +54,7 @@ static ls_ic_get_format g_get_format;
 static ls_ic_get_size g_get_size;
 static ls_ic_compress g_compress;
 
+/* Load msvfw32.dll and find the compressor functions. */
 static int load_lib(void) {
     FARPROC p;
 
@@ -90,11 +91,14 @@ static int load_lib(void) {
     }
     if (g_info == NULL || g_open == NULL || g_close == NULL ||
         g_compress == NULL) {
+        FreeLibrary(g_lib);
+        g_lib = NULL;
         return 0;
     }
     return 1;
 }
 
+/* Copy a wide text into a narrow text. */
 static void copy_wide(char* out, int size, const WCHAR* in) {
     int i;
     wchar_t ch;
@@ -109,6 +113,7 @@ static void copy_wide(char* out, int size, const WCHAR* in) {
     out[i] = 0;
 }
 
+/* Fill the list of installed compressors. */
 static void scan(void) {
     struct ls_icinfo inf;
     int i;
@@ -132,6 +137,7 @@ static void scan(void) {
     }
 }
 
+/* Return the number of compressors. */
 int codec_count(void) {
     if (g_count < 0) {
         scan();
@@ -139,6 +145,7 @@ int codec_count(void) {
     return g_count;
 }
 
+/* Return the name of a compressor. */
 const char* codec_name(int index) {
     if (index < 0 || index >= codec_count()) {
         return "";
@@ -149,6 +156,7 @@ const char* codec_name(int index) {
     return g_list[index].desc;
 }
 
+/* Open the compressor and get its output format. */
 int codec_begin(int index, const BITMAPINFOHEADER* in, void* out_fmt,
                 DWORD* out_size, void** hic) {
     BITMAPINFOHEADER* out;
@@ -184,6 +192,7 @@ int codec_begin(int index, const BITMAPINFOHEADER* in, void* out_fmt,
     return 1;
 }
 
+/* Compress one frame. */
 int codec_frame(void* hic, const void* bits, int frame, int keyframe,
                 BITMAPINFOHEADER* fmt, void* out, DWORD out_cap, DWORD* out_len,
                 DWORD* flags, DWORD quality) {
@@ -205,6 +214,7 @@ int codec_frame(void* hic, const void* bits, int frame, int keyframe,
     return 1;
 }
 
+/* Close the compressor. */
 void codec_end(void* hic) {
     if (hic != NULL && g_close != NULL) {
         g_close(hic);

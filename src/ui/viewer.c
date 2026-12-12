@@ -54,6 +54,7 @@ static int area_h(void) {
     return g_ch - VW_BTN_H - VW_MARGIN * 2;
 }
 
+/* Show the file name and the zoom in the title. */
 static void update_title(void) {
     char title[500];
     const char* name;
@@ -76,6 +77,7 @@ static void update_title(void) {
     SetWindowTextA(g_wnd, title);
 }
 
+/* Enable or disable the move buttons. */
 static void update_buttons(void) {
     if (g_prev != NULL) {
         EnableWindow(g_prev, g_list.cur > 0);
@@ -172,6 +174,7 @@ static void layout(void) {
     }
 }
 
+/* Return the zoom that shows the whole picture. */
 static int fit_percent(void) {
     int fw;
     int fh;
@@ -192,6 +195,7 @@ static int fit_percent(void) {
     return fit;
 }
 
+/* Set the zoom and resize the window. */
 static void set_zoom(int percent) {
     g_zoom = percent;
     update_title();
@@ -199,6 +203,7 @@ static void set_zoom(int percent) {
     InvalidateRect(g_wnd, NULL, FALSE);
 }
 
+/* Load the current file of the folder list. */
 static void load_current(void) {
     struct ls_image img;
     int fit;
@@ -230,6 +235,7 @@ static void load_current(void) {
     InvalidateRect(g_wnd, NULL, FALSE);
 }
 
+/* Show the next or previous picture. */
 static void move_file(int forward) {
     if (forward) {
         if (g_list.cur >= g_list.count - 1) {
@@ -245,6 +251,7 @@ static void move_file(int forward) {
     load_current();
 }
 
+/* Zoom in or out by one step. */
 static void zoom_step(int forward) {
     int next;
 
@@ -259,6 +266,7 @@ static void zoom_step(int forward) {
     set_zoom(g_steps[g_step]);
 }
 
+/* Paint the picture with scroll bars. */
 static void paint_area(HDC hdc) {
     RECT rc;
     HBRUSH back;
@@ -310,6 +318,7 @@ static void paint_area(HDC hdc) {
     RestoreDC(hdc, -1);
 }
 
+/* Scroll the picture. */
 static void scroll_by(HWND bar, int code) {
     SCROLLINFO si;
     int pos;
@@ -375,6 +384,7 @@ static void scroll_by(HWND bar, int code) {
     InvalidateRect(g_wnd, NULL, FALSE);
 }
 
+/* Create one viewer button. */
 static void make_button(const char* text, int x, int id) {
     HWND ctl;
 
@@ -388,6 +398,7 @@ static void make_button(const char* text, int x, int id) {
     }
 }
 
+/* Window procedure of the viewer. */
 static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                     LPARAM lparam) {
     switch (msg) {
@@ -433,6 +444,9 @@ static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
             EndPaint(hwnd, &ps);
             return 0;
         }
+        case WM_MOUSEWHEEL:
+            zoom_step(GET_WHEEL_DELTA_WPARAM(wparam) > 0 ? 1 : 0);
+            return 0;
         case WM_KEYDOWN:
             if (wparam == VK_LEFT) {
                 move_file(0);
@@ -455,6 +469,7 @@ static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
     return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
 
+/* Register the viewer window class. */
 static int register_class(HINSTANCE hinst) {
     WNDCLASSA wc;
 
@@ -474,6 +489,7 @@ static int register_class(HINSTANCE hinst) {
     return GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
 }
 
+/* Open the viewer window. */
 void viewer_show(HWND owner, const char* path) {
     HINSTANCE hinst;
     MSG msg;

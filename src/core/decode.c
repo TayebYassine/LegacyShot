@@ -6,6 +6,7 @@
 
 #include "util/fileio.h"
 
+/* Pick a decoder by the file ending and decode the file. */
 int decode_image_file(const char* path, struct ls_image* out) {
     unsigned char* data;
     unsigned long long size;

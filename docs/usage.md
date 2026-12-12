@@ -17,13 +17,18 @@ If the icon is hidden, click the small arrow on the left of the clock.
 2. Pick **Capture**.
 3. Pick one of these:
 
-| Item          | What it captures                     |
-|---------------|--------------------------------------|
-| Full screen   | The whole screen                     |
-| Window        | One window that you click            |
-| Region        | A box that you drag with the mouse   |
+| Item               | What it captures                     |
+|--------------------|--------------------------------------|
+| Full screen        | The whole screen                     |
+| Window             | One window that you click            |
+| Region             | A box that you drag with the mouse   |
+| Repeat last capture| The same region or window as last time|
 
 After the capture, the program saves the file and shows a short message.
+
+**Repeat last capture** takes the same region or the same window again. It
+does not ask you to drag a box or pick a window. The capture delay still
+applies. If the window is closed, the item is greyed out.
 
 ## Record a video
 

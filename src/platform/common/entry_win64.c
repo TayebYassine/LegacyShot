@@ -3,6 +3,7 @@
 
 int ls_app_run(HINSTANCE hinst);
 
+/* 64-bit entry point without the C runtime. */
 void ls_startup(void) {
     HINSTANCE hinst;
     int code;

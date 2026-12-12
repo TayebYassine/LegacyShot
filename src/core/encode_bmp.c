@@ -5,6 +5,7 @@
 #include "core/encode.h"
 #include "util/buf.h"
 
+/* Write a 32-bit little-endian value. */
 static void put_u32le(struct ls_buf* out, unsigned long v) {
     unsigned char t[4];
 
@@ -15,6 +16,7 @@ static void put_u32le(struct ls_buf* out, unsigned long v) {
     buf_put(out, t, 4);
 }
 
+/* Write a 16-bit little-endian value. */
 static void put_u16le(struct ls_buf* out, unsigned int v) {
     unsigned char t[2];
 
@@ -23,6 +25,7 @@ static void put_u16le(struct ls_buf* out, unsigned int v) {
     buf_put(out, t, 2);
 }
 
+/* Write the BMP file and info headers. */
 static int put_header(struct ls_buf* out, int w, int h, int depth,
                       int pal_count, unsigned long image_size) {
     unsigned long offset;
@@ -51,6 +54,7 @@ static int put_header(struct ls_buf* out, int w, int h, int depth,
     return 1;
 }
 
+/* Write a 1, 4 or 8 bit BMP with a palette. */
 static int write_packed(struct ls_buf* out, const unsigned char* idx, int w,
                         int h, int depth) {
     int stride;
@@ -97,6 +101,7 @@ static int write_packed(struct ls_buf* out, const unsigned char* idx, int w,
     return ok;
 }
 
+/* Encode a BMP in memory. */
 int bmp_encode(struct ls_buf* out, const struct ls_image* img, int depth,
                const unsigned char* idx, const unsigned char* pal,
                int pal_count) {

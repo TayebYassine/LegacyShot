@@ -21,11 +21,13 @@ static ls_dd_open g_open;
 static ls_dd_close g_close;
 static ls_dd_draw g_draw;
 
+/* Read a 32-bit little-endian value. */
 static DWORD le32(const unsigned char* p) {
     return (DWORD)p[0] | ((DWORD)p[1] << 8) | ((DWORD)p[2] << 16) |
            ((DWORD)p[3] << 24);
 }
 
+/* Load the video for Windows library. Return 1 on success. */
 static int vfw_ready(void) {
     FARPROC proc;
 
@@ -60,6 +62,7 @@ static int vfw_ready(void) {
     return 1;
 }
 
+/* Read bytes at a file position. */
 static int rd_at(HANDLE file, DWORD pos, void* buf, DWORD len) {
     DWORD got;
 
@@ -74,6 +77,7 @@ static int rd_at(HANDLE file, DWORD pos, void* buf, DWORD len) {
     return 1;
 }
 
+/* Add one frame to the index. */
 static int add_frame(struct ls_avip* a, DWORD off, DWORD size) {
     struct ls_avip_frame* grown;
     int cap;
@@ -99,6 +103,7 @@ static int add_frame(struct ls_avip* a, DWORD off, DWORD size) {
     return 1;
 }
 
+/* Read one stream list and keep the video stream. */
 static void parse_strl(struct ls_avip* a, DWORD from, DWORD to) {
     unsigned char buf[1096];
     DWORD pos;
@@ -123,7 +128,8 @@ static void parse_strl(struct ls_avip* a, DWORD from, DWORD to) {
                     a->fps = (int)((rate + scale / 2) / scale);
                 }
             }
-        } else if (memcmp(buf, "strf", 4) == 0 && size >= 40 && size <= 1096) {
+        } else if (memcmp(buf, "strf", 4) == 0 && size >= 40 &&
+                   size <= sizeof(a->fmt)) {
             if (rd_at(a->file, pos + 8, a->fmt, size)) {
                 a->fmt_size = size;
             }
@@ -132,6 +138,7 @@ static void parse_strl(struct ls_avip* a, DWORD from, DWORD to) {
     }
 }
 
+/* Walk the header and count the streams. */
 static void parse_hdrl(struct ls_avip* a, DWORD from, DWORD to) {
     unsigned char buf[1096];
     DWORD pos;
@@ -166,6 +173,7 @@ static void parse_hdrl(struct ls_avip* a, DWORD from, DWORD to) {
     }
 }
 
+/* Open an AVI file and read its index. */
 int avip_open(struct ls_avip* a, const char* path) {
     unsigned char buf[64];
     BITMAPINFOHEADER* fmt;
@@ -291,6 +299,7 @@ int avip_open(struct ls_avip* a, const char* path) {
     return 1;
 }
 
+/* Close the file and free the memory. */
 void avip_close(struct ls_avip* a) {
     if (a->file != NULL) {
         CloseHandle(a->file);
@@ -309,6 +318,7 @@ void avip_close(struct ls_avip* a) {
     a->data_cap = 0;
 }
 
+/* Read one frame into the frame buffer. */
 int avip_read(struct ls_avip* a, int frame) {
     DWORD got;
 
@@ -334,6 +344,7 @@ int avip_read(struct ls_avip* a, int frame) {
     return got > 0;
 }
 
+/* Decompress and draw the frame into a device context. */
 int avip_draw(struct ls_avip* a, HDC hdc, int x, int y, int w, int h) {
     BITMAPINFOHEADER* fmt;
 

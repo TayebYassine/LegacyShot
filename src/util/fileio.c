@@ -5,6 +5,7 @@
 
 #include <windows.h>
 
+/* Read a whole file into new memory. */
 unsigned char* file_read_all(const char* path, unsigned long long* size) {
     HANDLE file;
     DWORD low;
@@ -53,6 +54,7 @@ unsigned char* file_read_all(const char* path, unsigned long long* size) {
     return data;
 }
 
+/* Write a whole file. */
 int file_write_all(const char* path, const void* data,
                    unsigned long long size) {
     HANDLE file;

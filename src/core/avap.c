@@ -12,11 +12,13 @@
 /* How far the sound may get from the picture before it jumps back. */
 #define LS_AVAP_SLACK 400
 
+/* Read a 32-bit little-endian value. */
 static DWORD le32(const unsigned char* p) {
     return (DWORD)p[0] | ((DWORD)p[1] << 8) | ((DWORD)p[2] << 16) |
            ((DWORD)p[3] << 24);
 }
 
+/* Read bytes at a file position. */
 static int rd_at(HANDLE file, DWORD pos, void* buf, DWORD len) {
     DWORD got;
 
@@ -31,6 +33,7 @@ static int rd_at(HANDLE file, DWORD pos, void* buf, DWORD len) {
     return 1;
 }
 
+/* Add one sound chunk to the list. */
 static int add_chunk(struct ls_avap* a, DWORD off, DWORD size) {
     struct ls_avap_chunk* grown;
     int cap;
@@ -164,6 +167,7 @@ static void parse_movi(struct ls_avap* a, DWORD from, DWORD to) {
     }
 }
 
+/* Find the sound format and the sound chunks in the file. */
 static void scan_file(struct ls_avap* a) {
     unsigned char buf[12];
     DWORD pos;
@@ -220,6 +224,7 @@ static void release_buffers(struct ls_avap* a) {
     a->queued = 0;
 }
 
+/* Open waveOut and make the playback buffers. */
 static int open_device(struct ls_avap* a) {
     int i;
     int bytes;
@@ -251,6 +256,7 @@ static int open_device(struct ls_avap* a) {
     return 1;
 }
 
+/* Open a file and find its PCM sound stream. */
 int avap_open(struct ls_avap* a, const char* path) {
     DWORD got;
 
@@ -278,6 +284,7 @@ int avap_open(struct ls_avap* a, const char* path) {
     return 1;
 }
 
+/* Stop playback and drop the queued buffers. */
 void avap_stop(struct ls_avap* a) {
     if (a->out != NULL) {
         waveOutReset(a->out);
@@ -288,6 +295,7 @@ void avap_stop(struct ls_avap* a) {
     a->fed = 0;
 }
 
+/* Stop, close the device and free all memory. */
 void avap_close(struct ls_avap* a) {
     int i;
 
@@ -311,6 +319,7 @@ void avap_close(struct ls_avap* a) {
     a->has_audio = 0;
 }
 
+/* Set the volume from 0 to 100. */
 void avap_volume(struct ls_avap* a, int percent) {
     DWORD value;
 
@@ -382,6 +391,7 @@ static int fill(struct ls_avap* a, unsigned char* dst, int len) {
     return got;
 }
 
+/* Start playback at a position in milliseconds. */
 void avap_start(struct ls_avap* a, int ms) {
     if (!a->has_audio || a->out == NULL) {
         return;
@@ -410,6 +420,7 @@ static void clear_done(struct ls_avap* a) {
     }
 }
 
+/* Keep the sound queue near the video time. */
 void avap_pump(struct ls_avap* a, int video_ms) {
     int ahead;
     int clock;

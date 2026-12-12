@@ -3,6 +3,7 @@
 
 #include <windows.h>
 
+/* Parse an int, or return the fallback. */
 int str_to_int(const char* text, int fallback) {
     int value;
     int negative;
@@ -34,6 +35,7 @@ int str_to_int(const char* text, int fallback) {
     return negative ? -value : value;
 }
 
+/* Write an int as text. */
 void int_to_str(int value, char* buf, int size) {
     wsprintfA(buf, "%d", value);
     if (size > 0) {

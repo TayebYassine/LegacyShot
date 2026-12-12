@@ -11,6 +11,7 @@ static int shell_is_new(void) {
     return g_os.major > 4 || (g_os.major == 4 && g_os.minor >= 10);
 }
 
+/* Read the OS version once. */
 void platform_init(void) {
     OSVERSIONINFOA vi;
 
@@ -25,18 +26,22 @@ void platform_init(void) {
     g_os.is_nt = (vi.dwPlatformId == VER_PLATFORM_WIN32_NT);
 }
 
+/* Return the cached OS info. */
 const struct ls_os_info* platform_os(void) {
     return &g_os;
 }
 
+/* Return 1 when the OS has multi monitor metrics. */
 int platform_has_virtual_screen(void) {
     return shell_is_new();
 }
 
+/* Return 1 when CAPTUREBLT works. */
 int platform_has_captureblt(void) {
     return shell_is_new();
 }
 
+/* Return 1 when balloon tips exist. */
 int platform_has_balloon(void) {
     if (g_os.is_nt) {
         return g_os.major >= 5;

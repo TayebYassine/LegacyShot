@@ -8,6 +8,7 @@
 
 typedef BOOL(WINAPI* ls_get_open_name)(OPENFILENAMEA*);
 
+/* Show the open dialog with comdlg32 loaded at run time. */
 int filedlg_open(HWND owner, const char* title, const char* dir,
                  const char* filter, char* out, int size) {
     OPENFILENAMEA ofn;
@@ -21,6 +22,7 @@ int filedlg_open(HWND owner, const char* title, const char* dir,
     }
     proc = GetProcAddress(lib, "GetOpenFileNameA");
     if (proc == NULL) {
+        FreeLibrary(lib);
         return 0;
     }
     fn = NULL;
@@ -40,7 +42,9 @@ int filedlg_open(HWND owner, const char* title, const char* dir,
         OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY;
 
     if (!fn(&ofn)) {
+        FreeLibrary(lib);
         return 0;
     }
+    FreeLibrary(lib);
     return 1;
 }

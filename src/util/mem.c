@@ -3,6 +3,7 @@
 
 #include <windows.h>
 
+/* Fill a memory area with one byte value. */
 void* memset(void* dst, int value, unsigned long long count) {
     unsigned char* p;
     unsigned char* end;
@@ -16,6 +17,7 @@ void* memset(void* dst, int value, unsigned long long count) {
     return dst;
 }
 
+/* Copy a memory area that does not overlap. */
 void* memcpy(void* dst, const void* src, unsigned long long count) {
     unsigned char* d;
     const unsigned char* s;
@@ -31,6 +33,7 @@ void* memcpy(void* dst, const void* src, unsigned long long count) {
     return dst;
 }
 
+/* Copy a memory area that may overlap. */
 void* memmove(void* dst, const void* src, unsigned long long count) {
     unsigned char* d;
     const unsigned char* s;
@@ -47,6 +50,7 @@ void* memmove(void* dst, const void* src, unsigned long long count) {
     return dst;
 }
 
+/* Compare two memory areas. */
 int memcmp(const void* a, const void* b, unsigned long long count) {
     const unsigned char* p;
     const unsigned char* q;
@@ -62,6 +66,7 @@ int memcmp(const void* a, const void* b, unsigned long long count) {
     return 0;
 }
 
+/* Return the length of a text. */
 unsigned long long strlen(const char* text) {
     unsigned long long len;
 
@@ -72,15 +77,18 @@ unsigned long long strlen(const char* text) {
     return len;
 }
 
+/* Allocate memory with HeapAlloc. */
 void* malloc(unsigned long long size) {
     return HeapAlloc(GetProcessHeap(), 0, (SIZE_T)size);
 }
 
+/* Allocate cleared memory. */
 void* calloc(unsigned long long count, unsigned long long size) {
     return HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
                      (SIZE_T)(count * size));
 }
 
+/* Free memory from malloc or calloc. */
 void free(void* ptr) {
     if (ptr != NULL) {
         HeapFree(GetProcessHeap(), 0, ptr);

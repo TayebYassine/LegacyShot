@@ -7,6 +7,7 @@
 
 #define LS_BPP 24
 
+/* Make a 24-bit DIB and its device context. */
 static int image_alloc(struct ls_image* img, int w, int h) {
     BITMAPINFO bi;
     HDC screen;
@@ -61,6 +62,7 @@ static int image_alloc(struct ls_image* img, int w, int h) {
     return 1;
 }
 
+/* Make an empty image. */
 int image_create(struct ls_image* img, int w, int h) {
     if (w <= 0 || h <= 0) {
         return 0;
@@ -72,6 +74,7 @@ int image_create(struct ls_image* img, int w, int h) {
     return 1;
 }
 
+/* Copy a screen area into an image. */
 int image_capture(struct ls_image* img, int x, int y, int w, int h,
                   int layered) {
     HDC screen;
@@ -97,6 +100,7 @@ int image_capture(struct ls_image* img, int x, int y, int w, int h,
     return 1;
 }
 
+/* Copy a part of an image into another image. */
 int image_crop(const struct ls_image* src, struct ls_image* dst, int x, int y,
                int w, int h) {
     if (w <= 0 || h <= 0) {
@@ -109,6 +113,7 @@ int image_crop(const struct ls_image* src, struct ls_image* dst, int x, int y,
     return 1;
 }
 
+/* Free the bitmap and the device context. */
 void image_free(struct ls_image* img) {
     if (img->dc != NULL) {
         DeleteDC(img->dc);

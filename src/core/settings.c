@@ -9,6 +9,7 @@
 
 #define LS_KEY "Software\\LegacyShot"
 
+/* Read a number from the registry. */
 static int read_int(const char* name, int fallback) {
     DWORD value;
 
@@ -18,10 +19,12 @@ static int read_int(const char* name, int fallback) {
     return fallback;
 }
 
+/* Write a number to the registry. */
 static void write_int(const char* name, int value) {
     reg_write_dword(HKEY_CURRENT_USER, LS_KEY, name, (DWORD)value);
 }
 
+/* Fill all settings with their default values. */
 void settings_defaults(struct ls_settings* s) {
     s->start_with_windows = 1;
     hotkey_defaults(s->hotkeys);
@@ -60,6 +63,7 @@ void settings_defaults(struct ls_settings* s) {
     s->rec_hide_balloon = 0;
 }
 
+/* Read the settings. Return 0 on the first run. */
 int settings_load(struct ls_settings* s) {
     char name[32];
     int i;
@@ -110,6 +114,7 @@ int settings_load(struct ls_settings* s) {
     return 1;
 }
 
+/* Write all settings. */
 void settings_save(const struct ls_settings* s) {
     char name[32];
     int i;

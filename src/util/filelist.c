@@ -7,6 +7,7 @@
 
 #include "util/paths.h"
 
+/* Return 1 if the name has one of the endings. */
 static int has_ext(const char* name, const char* const* exts, int count) {
     int len;
     int i;
@@ -23,6 +24,7 @@ static int has_ext(const char* name, const char* const* exts, int count) {
     return 0;
 }
 
+/* Sort the names in simple order. */
 static void sort_names(struct ls_filelist* l) {
     int i;
     int j;
@@ -64,6 +66,7 @@ static void split_path(const char* path, char* folder, int folder_size,
     lstrcpynA(name, path + cut + 1, name_size);
 }
 
+/* Add one name when there is room. */
 static void add_name(struct ls_filelist* l, const char* name) {
     if (l->count >= LS_FILELIST_MAX) {
         return;
@@ -72,6 +75,7 @@ static void add_name(struct ls_filelist* l, const char* name) {
     ++l->count;
 }
 
+/* Read the folder and keep the files with the endings. */
 int filelist_open(struct ls_filelist* l, const char* path,
                   const char* const* exts, int ext_count) {
     WIN32_FIND_DATAA fd;
@@ -128,6 +132,7 @@ int filelist_open(struct ls_filelist* l, const char* path,
     return 1;
 }
 
+/* Build the full path of the current file. */
 int filelist_path(const struct ls_filelist* l, char* out, int size) {
     if (l->count <= 0) {
         return 0;
@@ -135,6 +140,7 @@ int filelist_path(const struct ls_filelist* l, char* out, int size) {
     return paths_join(out, size, l->folder, l->names[l->cur]);
 }
 
+/* Move to the next file, with wrap. */
 void filelist_next(struct ls_filelist* l) {
     if (l->count <= 0) {
         return;
@@ -142,6 +148,7 @@ void filelist_next(struct ls_filelist* l) {
     l->cur = (l->cur + 1) % l->count;
 }
 
+/* Move to the previous file, with wrap. */
 void filelist_prev(struct ls_filelist* l) {
     if (l->count <= 0) {
         return;

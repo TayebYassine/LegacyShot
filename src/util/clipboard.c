@@ -5,6 +5,7 @@
 
 #include "core/image.h"
 
+/* Put ANSI text on the clipboard. */
 int clipboard_set_text(HWND owner, const char* text) {
     int len;
     HGLOBAL mem;
@@ -37,6 +38,7 @@ int clipboard_set_text(HWND owner, const char* text) {
     return ok;
 }
 
+/* Put the image on the clipboard as a DIB. */
 int clipboard_set_dib(HWND owner, const struct ls_image* img) {
     BITMAPINFOHEADER* hdr;
     HGLOBAL mem;

@@ -49,6 +49,7 @@ static unsigned char* g_out;
 static unsigned char* g_frame_buf;
 static DWORD g_frame_cap;
 
+/* Read the width and height of the screen. */
 static void screen_size(int* w, int* h) {
     if (platform_has_virtual_screen()) {
         *w = GetSystemMetrics(78);
@@ -59,6 +60,7 @@ static void screen_size(int* w, int* h) {
     }
 }
 
+/* Make a DIB section for a scaled frame. */
 static int alloc_dib(struct ls_image* img, int w, int h) {
     BITMAPINFO bi;
     HDC screen;
@@ -139,6 +141,7 @@ static unsigned char* flip_frame(const struct ls_image* img, DWORD* len) {
     return g_frame_buf;
 }
 
+/* Build the file name from the date and time. */
 static void build_name(void) {
     SYSTEMTIME st;
 
@@ -148,6 +151,7 @@ static void build_name(void) {
               (int)st.wSecond);
 }
 
+/* Create the next AVI file. */
 static int open_file(void) {
     char name[LS_REC_NAME + 16];
     char path[LS_REC_PATH];
@@ -174,10 +178,12 @@ static int open_file(void) {
     return 1;
 }
 
+/* Close the AVI file and write its index. */
 static void close_file(void) {
     avi_close(&g_avi);
 }
 
+/* Free the frame and output buffers. */
 static void free_buffers(void) {
     if (g_out != NULL) {
         free(g_out);
@@ -190,6 +196,7 @@ static void free_buffers(void) {
     g_frame_cap = 0;
 }
 
+/* Open the video codec and set the frame format. */
 static int start_codec(void) {
     BITMAPINFOHEADER in;
     BITMAPINFOHEADER* fmt;
@@ -235,10 +242,12 @@ static int start_codec(void) {
     return 1;
 }
 
+/* Show a message box with our title. */
 static void report(const char* text, UINT icon) {
     MessageBoxA(g_owner, text, "LegacyShot", MB_OK | icon);
 }
 
+/* Start a recording. */
 int record_start(HWND owner, struct ls_settings* s) {
     int ok;
 
@@ -326,6 +335,7 @@ int record_start(HWND owner, struct ls_settings* s) {
     return 1;
 }
 
+/* Pause the recording. */
 void record_pause(void) {
     if (!g_active || g_paused) {
         return;
@@ -334,6 +344,7 @@ void record_pause(void) {
     state_get()->paused = 1;
 }
 
+/* Resume the recording. */
 void record_resume(void) {
     if (!g_active || !g_paused) {
         return;
@@ -344,6 +355,7 @@ void record_resume(void) {
     audio_flush();
 }
 
+/* Stop the recording and save the file. */
 void record_stop(void) {
     char text[300];
 
@@ -372,6 +384,7 @@ void record_stop(void) {
     }
 }
 
+/* Count a bad frame, and stop after many. */
 static void frame_failed(void) {
     ++g_bad_frames;
     if (g_bad_frames > 30) {
@@ -381,6 +394,7 @@ static void frame_failed(void) {
     }
 }
 
+/* Compress and write one video frame. */
 static void write_frame(const struct ls_image* shot) {
     unsigned char* bits;
     unsigned char* data;
@@ -465,6 +479,7 @@ static void write_audio(void) {
     free(buf);
 }
 
+/* Grab and write one frame on the timer. */
 void record_tick(void) {
     struct ls_image shot;
     struct ls_image scaled;
@@ -515,6 +530,7 @@ void record_tick(void) {
     image_free(&shot);
 }
 
+/* Return 1 while a recording is open. */
 int record_active(void) {
     return g_active;
 }

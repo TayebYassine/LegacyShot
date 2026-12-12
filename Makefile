@@ -19,6 +19,9 @@ DIST := dist
 
 EXE32 := $(DIST)/LegacyShot-$(VERSION)-x86-32.exe
 EXE64 := $(DIST)/LegacyShot-$(VERSION)-x86-64.exe
+SETUP32 := $(DIST)/LegacyShot-$(VERSION)-setup-x86-32.exe
+SETUP64 := $(DIST)/LegacyShot-$(VERSION)-setup-x86-64.exe
+SETUP_C := installer/setup.c
 
 SRC_COMMON := src/main.c src/core/tray.c src/core/menu.c src/core/settings.c \
 	src/core/autostart.c src/core/single.c src/core/state.c \
@@ -56,6 +59,52 @@ RES64 := $(BUILD)/x86-64/resources.res.o
 RES_DEPS := resources.rc src/resource.h assets/camera.ico \
 	assets/app.manifest
 
+# Setup exe: a Watcom 386 build with the program in a resource. It runs
+# on 486 and Pentium CPUs, unlike the NSIS setup it replaces.
+$(BUILD)/x86-32/installer/setup.obj: $(SETUP_C) $(VERSION_H)
+	@mkdir -p $(dir $@)
+	$(WCC) $(CFLAGS32) -fo=$@ $<
+
+$(BUILD)/x86-32/setup32.res: $(EXE32) assets/camera.ico
+	@mkdir -p $(dir $@)
+	@printf '1 RCDATA "%s"\n1 ICON "assets/camera.ico"\n' \
+		"$(abspath $(EXE32))" > $(BUILD)/x86-32/setup32.rc
+	$(WRC) -bt=nt -q -r -fo=$@ $(BUILD)/x86-32/setup32.rc
+
+$(BUILD)/x86-32/setup64.res: $(EXE64) assets/camera.ico
+	@mkdir -p $(dir $@)
+	@printf '1 RCDATA "%s"\n1 ICON "assets/camera.ico"\n' \
+		"$(abspath $(EXE64))" > $(BUILD)/x86-32/setup64.rc
+	$(WRC) -bt=nt -q -r -fo=$@ $(BUILD)/x86-32/setup64.rc
+
+$(SETUP32): $(BUILD)/x86-32/installer/setup.obj $(BUILD)/x86-32/setup32.res
+	@mkdir -p $(DIST)
+	$(file >$(BUILD)/x86-32/setup.lnk,system nt_win)
+	$(file >>$(BUILD)/x86-32/setup.lnk,option osversion=4.0)
+	$(file >>$(BUILD)/x86-32/setup.lnk,option quiet)
+	$(file >>$(BUILD)/x86-32/setup.lnk,name $(BUILD)/x86-32/setup.exe)
+	$(file >>$(BUILD)/x86-32/setup.lnk,file $(BUILD)/x86-32/installer/setup.obj)
+	$(file >>$(BUILD)/x86-32/setup.lnk,option resource=$(BUILD)/x86-32/setup32.res)
+	$(file >>$(BUILD)/x86-32/setup.lnk,library ole32.lib)
+	$(file >>$(BUILD)/x86-32/setup.lnk,library shell32.lib)
+	$(WLINK) @$(BUILD)/x86-32/setup.lnk
+	cp $(BUILD)/x86-32/setup.exe $@
+
+$(SETUP64): $(BUILD)/x86-32/installer/setup.obj $(BUILD)/x86-32/setup64.res
+	@mkdir -p $(DIST)
+	$(file >$(BUILD)/x86-32/setup64.lnk,system nt_win)
+	$(file >>$(BUILD)/x86-32/setup64.lnk,option osversion=4.0)
+	$(file >>$(BUILD)/x86-32/setup64.lnk,option quiet)
+	$(file >>$(BUILD)/x86-32/setup64.lnk,name $(BUILD)/x86-32/setup64.exe)
+	$(file >>$(BUILD)/x86-32/setup64.lnk,file $(BUILD)/x86-32/installer/setup.obj)
+	$(file >>$(BUILD)/x86-32/setup64.lnk,option resource=$(BUILD)/x86-32/setup64.res)
+	$(file >>$(BUILD)/x86-32/setup64.lnk,library ole32.lib)
+	$(file >>$(BUILD)/x86-32/setup64.lnk,library shell32.lib)
+	$(WLINK) @$(BUILD)/x86-32/setup64.lnk
+	cp $(BUILD)/x86-32/setup64.exe $@
+
+setup: $(SETUP32) $(SETUP64)
+
 # Version string for the About box. Made from the VERSION file.
 VERSION_H := $(BUILD)/version.h
 
@@ -72,7 +121,7 @@ LDFLAGS64 := -nostdlib -Wl,--subsystem,windows:5.02 \
 	-Wl,-e,ls_startup
 LIBS64 := -lkernel32 -luser32 -lshell32 -lgdi32 -ladvapi32 -lole32 -lwinmm
 
-.PHONY: all x86-32 x86-64 installer format format-check lint imports \
+.PHONY: all x86-32 x86-64 setup installer format format-check lint imports \
 	check clean watcom-check
 
 all: x86-32 x86-64
@@ -140,19 +189,21 @@ $(EXE64): $(OBJ64) $(RES64)
 	$(CC64) $(CFLAGS64) $(LDFLAGS64) $(OBJ64) $(RES64) $(LIBS64) -o $@
 
 format:
-	clang-format -i $(OUR_C) $(OUR_H)
+	clang-format -i $(OUR_C) $(OUR_H) $(SETUP_C)
 
 format-check:
-	clang-format --dry-run --Werror $(OUR_C) $(OUR_H)
+	clang-format --dry-run --Werror $(OUR_C) $(OUR_H) $(SETUP_C)
 
 lint:
 	shellcheck scripts/*.sh
 
-imports: $(EXE32) $(EXE64)
+imports: $(EXE32) $(EXE64) $(SETUP32) $(SETUP64)
 	scripts/check_imports.sh $(EXE32) 32
 	scripts/check_imports.sh $(EXE64) 64
+	scripts/check_imports.sh $(SETUP32) 32
+	scripts/check_imports.sh $(SETUP64) 32
 
-installer: $(EXE32) $(EXE64)
+installer: setup
 	scripts/ship.sh
 
 check: format-check lint imports

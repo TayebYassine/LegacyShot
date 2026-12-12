@@ -18,4 +18,10 @@ int capture_region(struct ls_image* img);
 /* Pick a window, then capture its rectangle. Return 1 on success. */
 int capture_window(HWND owner, struct ls_image* img);
 
+/* Repeat the last capture. Return 1 on success. */
+int capture_last(struct ls_image* img);
+
+/* Return 1 when there is a capture to repeat. */
+int capture_has_last(void);
+
 #endif

@@ -18,16 +18,19 @@ static int bin_of(const unsigned char* p) {
     return ((p[2] >> 3) << 10) | ((p[1] >> 3) << 5) | (p[0] >> 3);
 }
 
+/* Find the color bin of one pixel. */
 static void bin_rgb(int bin, int* r, int* g, int* b) {
     *r = (bin >> 10) & 31;
     *g = (bin >> 5) & 31;
     *b = bin & 31;
 }
 
+/* Reduce a color to 8 bits for the bin. */
 static int to8(int v5) {
     return (v5 * 255 + 15) / 31;
 }
 
+/* Count and choose the colors of the image. */
 int quantize_build(const struct ls_image* img, int max_colors,
                    struct ls_palette* pal) {
     unsigned int* counts;
@@ -263,6 +266,7 @@ static void build_lut(const struct ls_palette* pal, unsigned char* lut) {
     }
 }
 
+/* Limit a value to 0 to 255. */
 static int clamp255(int v) {
     if (v < 0) {
         return 0;
@@ -273,6 +277,7 @@ static int clamp255(int v) {
     return v;
 }
 
+/* Map the pixels to the chosen palette. */
 int quantize_map(const struct ls_image* img, const struct ls_palette* pal,
                  int dither, unsigned char* out) {
     unsigned char* lut;

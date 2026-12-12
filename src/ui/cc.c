@@ -5,6 +5,7 @@
 
 #include <windows.h>
 
+/* Load comctl32 and register its classes. */
 void ls_init_common_controls(void) {
     HMODULE lib;
     void(WINAPI * fn)(void);

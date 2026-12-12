@@ -8,6 +8,7 @@
 
 static HANDLE g_mutex;
 
+/* Return 1 if another instance holds the mutex. */
 int single_check_other(void) {
     DWORD err;
 
@@ -19,6 +20,7 @@ int single_check_other(void) {
     return 0;
 }
 
+/* Ask if the old instance may stop. */
 static int ask_user(void) {
     int rc;
 
@@ -45,6 +47,7 @@ static HWND find_old_window(void) {
     return NULL;
 }
 
+/* Ask the old instance to exit. */
 static void stop_old(void) {
     HWND hwnd;
     DWORD pid;
@@ -88,6 +91,7 @@ static void wait_for_mutex(void) {
     }
 }
 
+/* Stop the old instance and take the mutex. */
 int single_reclaim(void) {
     if (!ask_user()) {
         return 0;

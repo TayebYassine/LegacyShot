@@ -12,6 +12,7 @@
 #define LS_AVI_KEYFRAME 0x10
 #define LS_AVI_INDEX_START 4096
 
+/* Write a 32-bit value in little-endian order. */
 static void put32(unsigned char* p, DWORD v) {
     p[0] = (unsigned char)(v & 0xFF);
     p[1] = (unsigned char)((v >> 8) & 0xFF);
@@ -19,11 +20,13 @@ static void put32(unsigned char* p, DWORD v) {
     p[3] = (unsigned char)((v >> 24) & 0xFF);
 }
 
+/* Write a 16-bit value in little-endian order. */
 static void put16(unsigned char* p, unsigned int v) {
     p[0] = (unsigned char)(v & 0xFF);
     p[1] = (unsigned char)((v >> 8) & 0xFF);
 }
 
+/* Write bytes to the file. Mark the file as failed on error. */
 static int wr(struct ls_avi* a, const void* data, DWORD len) {
     DWORD done;
 
@@ -38,10 +41,12 @@ static int wr(struct ls_avi* a, const void* data, DWORD len) {
     return 1;
 }
 
+/* Write a four character chunk tag. */
 static int wr_tag(struct ls_avi* a, const char* tag) {
     return wr(a, tag, 4);
 }
 
+/* Write a 32-bit value. */
 static int wr_u32(struct ls_avi* a, DWORD value) {
     unsigned char b[4];
 
@@ -49,10 +54,12 @@ static int wr_u32(struct ls_avi* a, DWORD value) {
     return wr(a, b, 4);
 }
 
+/* Return the current file position. */
 static DWORD here(struct ls_avi* a) {
     return (DWORD)SetFilePointer(a->file, 0, NULL, FILE_CURRENT);
 }
 
+/* Write a 32-bit value at an earlier position. */
 static int patch_u32(struct ls_avi* a, DWORD pos, DWORD value) {
     unsigned char b[4];
     DWORD back;
@@ -74,6 +81,7 @@ static int patch_u32(struct ls_avi* a, DWORD pos, DWORD value) {
     return 1;
 }
 
+/* Write bytes at an earlier position. */
 static int write_at(struct ls_avi* a, DWORD pos, const void* data, DWORD len) {
     DWORD back;
 
@@ -93,6 +101,7 @@ static int write_at(struct ls_avi* a, DWORD pos, const void* data, DWORD len) {
     return 1;
 }
 
+/* Add one entry to the index. */
 static int index_add(struct ls_avi* a, const char* tag, DWORD offset, DWORD len,
                      int keyframe) {
     unsigned char* grown;
@@ -126,6 +135,7 @@ static int index_add(struct ls_avi* a, const char* tag, DWORD offset, DWORD len,
     return 1;
 }
 
+/* Create a file and write its headers. */
 int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
              DWORD fourcc, const BITMAPINFOHEADER* fmt, const void* pal,
              int pal_bytes, DWORD split_bytes, const WAVEFORMATEX* wf) {
@@ -148,16 +158,16 @@ int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
                           FILE_ATTRIBUTE_NORMAL, NULL);
     if (a->file == INVALID_HANDLE_VALUE) {
         a->file = NULL;
-        return 0;
+        goto fail;
     }
 
     if (!wr_tag(a, "RIFF") || !wr_u32(a, 0) || !wr_tag(a, "AVI ")) {
-        return 0;
+        goto fail;
     }
     a->riff_pos = here(a) - 8;
 
     if (!wr_tag(a, "LIST") || !wr_u32(a, 0) || !wr_tag(a, "hdrl")) {
-        return 0;
+        goto fail;
     }
     a->hdrl_pos = here(a) - 8;
 
@@ -167,15 +177,15 @@ int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
     put32(head + 32, (DWORD)w);
     put32(head + 36, (DWORD)h);
     if (!wr_tag(a, "avih") || !wr_u32(a, LS_AVI_HEAD)) {
-        return 0;
+        goto fail;
     }
     a->avih_pos = here(a);
     if (!wr(a, head, LS_AVI_HEAD)) {
-        return 0;
+        goto fail;
     }
 
     if (!wr_tag(a, "LIST") || !wr_u32(a, 0) || !wr_tag(a, "strl")) {
-        return 0;
+        goto fail;
     }
     a->strl_pos = here(a) - 8;
 
@@ -192,17 +202,17 @@ int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
     put16(head + 52, (unsigned int)(w & 0xFFFF));
     put16(head + 54, (unsigned int)(h & 0xFFFF));
     if (!wr_tag(a, "strh") || !wr_u32(a, LS_AVI_HEAD)) {
-        return 0;
+        goto fail;
     }
     a->strh_pos = here(a);
     if (!wr(a, head, LS_AVI_HEAD)) {
-        return 0;
+        goto fail;
     }
 
     strf_len = (int)sizeof(BITMAPINFOHEADER) + pal_bytes;
     strf = (unsigned char*)malloc((unsigned long long)strf_len);
     if (strf == NULL) {
-        return 0;
+        goto fail;
     }
     memcpy(strf, fmt, sizeof(BITMAPINFOHEADER));
     if (pal_bytes > 0 && pal != NULL) {
@@ -211,14 +221,14 @@ int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
     if (!wr_tag(a, "strf") || !wr_u32(a, (DWORD)strf_len) ||
         !wr(a, strf, (DWORD)strf_len)) {
         free(strf);
-        return 0;
+        goto fail;
     }
     free(strf);
 
     /* Second stream: the sound. */
     if (wf != NULL) {
         if (!wr_tag(a, "LIST") || !wr_u32(a, 0) || !wr_tag(a, "strl")) {
-            return 0;
+            goto fail;
         }
         a->astrl_pos = here(a) - 8;
 
@@ -231,25 +241,39 @@ int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
         put32(head + 40, 0xFFFFFFFFUL);
         put32(head + 44, (DWORD)wf->nBlockAlign);
         if (!wr_tag(a, "strh") || !wr_u32(a, LS_AVI_HEAD)) {
-            return 0;
+            goto fail;
         }
         a->astrh_pos = here(a);
         if (!wr(a, head, LS_AVI_HEAD)) {
-            return 0;
+            goto fail;
         }
         if (!wr_tag(a, "strf") || !wr_u32(a, 18) || !wr(a, wf, 18)) {
-            return 0;
+            goto fail;
         }
     }
 
     if (!wr_tag(a, "LIST") || !wr_u32(a, 0) || !wr_tag(a, "movi")) {
-        return 0;
+        goto fail;
     }
     a->movi_pos = here(a) - 8;
     a->movi_start = a->movi_pos + 4;
     return 1;
+
+fail:
+    if (a->index != NULL) {
+        free(a->index);
+        a->index = NULL;
+        a->index_len = 0;
+        a->index_cap = 0;
+    }
+    if (a->file != NULL) {
+        CloseHandle(a->file);
+        a->file = NULL;
+    }
+    return 0;
 }
 
+/* Write one video frame. Return 1 when the file must be split. */
 int avi_frame(struct ls_avi* a, const void* data, DWORD len, int keyframe) {
     const char* tag;
     DWORD pad;
@@ -288,6 +312,7 @@ int avi_frame(struct ls_avi* a, const void* data, DWORD len, int keyframe) {
     return 0;
 }
 
+/* Write one sound chunk. */
 int avi_audio(struct ls_avi* a, const void* data, DWORD len) {
     DWORD pad;
     DWORD pos;
@@ -322,6 +347,7 @@ int avi_audio(struct ls_avi* a, const void* data, DWORD len) {
     return 0;
 }
 
+/* Write the index and the final sizes. */
 int avi_close(struct ls_avi* a) {
     unsigned char head[LS_AVI_HEAD];
     DWORD end;

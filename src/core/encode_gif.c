@@ -7,6 +7,7 @@
 #define LS_GIF_MAX_CODE 4096
 #define LS_HASH_SIZE 8192
 
+/* Write a 16-bit little-endian value. */
 static int put_u16(struct ls_buf* out, int v) {
     return buf_put_u16le(out, (unsigned int)v);
 }
@@ -17,6 +18,7 @@ struct ls_lzw {
     int hash[LS_HASH_SIZE];
 };
 
+/* Compress the pixels with the GIF LZW method. */
 static int gif_lzw(struct ls_buf* out, const unsigned char* idx, int w, int h,
                    int min_code_size) {
     struct ls_lzw* st;
@@ -138,6 +140,7 @@ static int gif_lzw(struct ls_buf* out, const unsigned char* idx, int w, int h,
     return ok;
 }
 
+/* Encode a GIF in memory. */
 int gif_encode(struct ls_buf* out, const unsigned char* idx, int w, int h,
                const unsigned char* pal, int pal_count) {
     int bits;

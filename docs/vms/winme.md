@@ -1,7 +1,6 @@
 # Windows ME
 
-This tutorial installs Windows Millennium Edition in a QEMU machine and then
-installs LegacyShot.
+This tutorial installs [Windows Millennium Edition](https://betawiki.net/wiki/Windows_Me) in a QEMU machine and then installs LegacyShot.
 
 ## Machine
 
@@ -11,8 +10,8 @@ installs LegacyShot.
 | RAM    | 128 MB                      |
 | Disk   | 6 GB, FAT32                 |
 | CPU    | `pentium`                   |
-| Video  | Cirrus                     |
-| Sound  | Sound Blaster 16           |
+| Video  | Cirrus                      |
+| Sound  | Sound Blaster 16            |
 | KVM    | off                         |
 | ISO    | `isos/winme.iso`            |
 
@@ -20,91 +19,60 @@ Do not raise the RAM above 512 MB. ME setup can fail on a bigger machine.
 
 ## 1. Get the ISO
 
-Use a Windows ME CD image that can boot.
+Use a Windows ME CD image that can boot, and rename the ISO image file to **winme.iso** and place it under the `isos/` folder.
 
-```
-isos/winme.iso
-```
-
-## 2. Make the disk and start
+## 2. Install Windows
 
 ```bash
 scripts/vm.sh install --type=winme
 ```
 
-With a bootable CD you see a menu with two items:
+This command will create a new disk and boot from CD. If you've installed Windows ME before, don't reinstall it unless the operating system broke itself.
 
-```
-1. Boot from Hard Disk
-2. Boot from CD-ROM
-```
+The Windows setup will guide you to install the operating system, and follow every step without skipping.
 
-Pick **2**. A second menu starts the setup:
+## 3. Install the CPU patch
 
-```
-1. Help
-2. Start Windows ME Setup
-3. Start Windows ME without CD-ROM support
-```
+On a host machine, the CPU might be too new for Windows ME, so you will have to apply patches on the system files using the [patcher9x](https://github.com/JHRobotics/patcher9x) tool.
 
-Pick **2**.
+1. Get patcher9x floppy image from [https://github.com/JHRobotics/patcher9x/releases](https://github.com/JHRobotics/patcher9x/releases).
+2. Put **patcher9x.img** or **patcher9x.ima** in `isos/` folder.
+3. Run:
 
-## 3. Install Windows ME
+   ```bash
+   scripts/vm.sh run --type=winme --patch9x
+   ```
 
-1. The setup checks the disk and asks about a partition. Let it create one.
-2. Windows restarts. Let it.
-3. Format the C: drive as FAT32.
-4. The setup copies the files and restarts.
-5. Type your product key.
-6. Pick your country, keyboard and time zone.
-7. Skip the startup disk.
-8. Wait for the desktop. The first start is slow.
+4. Run the `patch9x` command and follow the menu.
+5. Once the patches applied, restart the machine without the `--patch9x` flag from the run command.
 
-ME has no real DOS mode. Some old tools do not run on it. LegacyShot does.
+## 4. Start Windows
 
-## 4. Install the CPU patch
-
-ME can also stop with a blue screen on a fast CPU:
-
-```bash
-scripts/vm.sh run --type=winme --patch9x
-```
-
-Apply the patch, then restart with a normal `run`.
-
-## 5. Run Windows again
+Once Windows setup is done copying the files from the CD and the patcher9x patches applied, boot it through the hard disk, not from the CD.
 
 ```bash
 scripts/vm.sh run --type=winme
 ```
 
-## 6. Install LegacyShot
+Finish every remaining setup, and once Windows lets you through the Desktop, you can shut down the system safely.
+
+## 5. Install LegacyShot
 
 ```bash
 make all
 scripts/ship.sh
+```
+
+Then start the machine with the installer CD:
+
+```bash
 scripts/vm.sh run --type=winme --ship
 ```
 
-In Windows ME:
+Once Windows is ready:
 
 1. Open **My Computer**.
 2. Open the CD drive.
 3. Double-click `LEGACYSHOT.EXE`.
 4. Follow the setup.
-5. Look for the camera icon in the tray.
-
-## 7. Try it
-
-1. Right-click the camera icon.
-2. Pick **Record > Start**.
-3. Wait 10 seconds.
-4. Pick **Record > Stop**.
-5. Open the AVI file from the Desktop menu.
-
-## Limits of this machine
-
-- No host sound.
-- No shared folder.
-- ME restores the system from time to time. This can delete the program
-  settings. It is a normal ME feature.
+5. Restart the machine (optional but recommended).

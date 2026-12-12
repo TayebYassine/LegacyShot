@@ -6,6 +6,7 @@
 #include "core/encode.h"
 #include "util/buf.h"
 
+/* Write one PNG chunk with its CRC. */
 static int put_chunk(struct ls_buf* out, const char* type,
                      const unsigned char* data, unsigned long len) {
     unsigned long crc;
@@ -32,6 +33,7 @@ static int put_chunk(struct ls_buf* out, const char* type,
     return buf_put(out, t, 4);
 }
 
+/* Compress the filtered rows with zlib. */
 static int deflate_rows(const unsigned char* raw, unsigned long long raw_len,
                         int level, struct ls_buf* out) {
     z_stream zs;
@@ -65,6 +67,7 @@ static int deflate_rows(const unsigned char* raw, unsigned long long raw_len,
     return ok;
 }
 
+/* Predict a byte with the PNG Paeth filter. */
 static int paeth(int a, int b, int c) {
     int p;
     int pa;
@@ -87,6 +90,7 @@ static int paeth(int a, int b, int c) {
     return c;
 }
 
+/* Score one filter type for a row. */
 static long filter_score(const unsigned char* row, int len) {
     long score;
     int i;
@@ -155,6 +159,7 @@ static void filter_row(const unsigned char* row, const unsigned char* prev,
     free(work);
 }
 
+/* Write a true color PNG. */
 static int write_png(struct ls_buf* out, int w, int h, int color_type,
                      const unsigned char* pal, int pal_count, int level,
                      const unsigned char* raw, unsigned long long raw_len) {
@@ -199,6 +204,7 @@ static int write_png(struct ls_buf* out, int w, int h, int color_type,
     return put_chunk(out, "IEND", NULL, 0);
 }
 
+/* Encode a 24-bit image as PNG. */
 int png_encode(struct ls_buf* out, const unsigned char* rgb, int w, int h,
                int stride, int level) {
     unsigned char* raw;
@@ -248,6 +254,7 @@ int png_encode(struct ls_buf* out, const unsigned char* rgb, int w, int h,
     return ok;
 }
 
+/* Encode a palette image as PNG. */
 int png_encode_pal(struct ls_buf* out, const unsigned char* idx, int w, int h,
                    const unsigned char* pal, int pal_count, int level) {
     unsigned char* raw;

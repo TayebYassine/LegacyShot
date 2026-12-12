@@ -15,12 +15,14 @@ z_const char* const z_errmsg[10] = {"need dictionary",
                                     "incompatible version",
                                     ""};
 
+/* Allocate cleared memory for zlib. */
 voidpf zcalloc(voidpf opaque, unsigned items, unsigned size) {
     (void)opaque;
     return HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
                      (SIZE_T)items * (SIZE_T)size);
 }
 
+/* Free memory for zlib. */
 void zcfree(voidpf opaque, voidpf ptr) {
     (void)opaque;
     if (ptr != NULL) {

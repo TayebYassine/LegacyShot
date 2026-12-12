@@ -9,6 +9,7 @@
 #define LS_NAME_MAX 300
 #define LS_PATH_MAX 400
 
+/* Build the file name from the pattern. */
 static void make_base_name(const struct ls_settings* s, char* buf, int size) {
     SYSTEMTIME st;
 
@@ -19,6 +20,7 @@ static void make_base_name(const struct ls_settings* s, char* buf, int size) {
     buf[size - 1] = 0;
 }
 
+/* Encode the image and write it to the output folder. */
 int save_screenshot(const struct ls_image* img, const struct ls_settings* s,
                     char* out_path, int out_size) {
     char base[LS_NAME_MAX];

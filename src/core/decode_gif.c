@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Read a 16-bit little-endian value. */
 static unsigned int rd16(const unsigned char* p) {
     return (unsigned int)p[0] | ((unsigned int)p[1] << 8);
 }
@@ -27,6 +28,7 @@ static int lzw_bits(const unsigned char* in, unsigned long in_len,
     return v;
 }
 
+/* Decode the LZW data of one GIF image. */
 static int lzw_decode(const unsigned char* in, unsigned long in_len,
                       int min_size, unsigned char* out, unsigned long out_len) {
     short prefix[4096];
@@ -136,6 +138,7 @@ static int lzw_decode(const unsigned char* in, unsigned long in_len,
     return 1;
 }
 
+/* Skip the data blocks of a GIF file. */
 static unsigned long skip_blocks(const unsigned char* d, unsigned long len,
                                  unsigned long pos) {
     while (pos < len) {
@@ -155,7 +158,7 @@ static unsigned long skip_blocks(const unsigned char* d, unsigned long len,
 
 /* Copy one decoded index row into the picture. Unknown pixels stay black. */
 static void put_row(const unsigned char* idx, int iw, int dx, int dy,
-                    const unsigned char* pal, int transparent,
+                    const unsigned char* pal, int pal_count, int transparent,
                     struct ls_image* out) {
     unsigned char* dst;
     int x;
@@ -173,6 +176,9 @@ static void put_row(const unsigned char* idx, int iw, int dx, int dy,
             continue;
         }
         i = idx[x];
+        if (i >= pal_count) {
+            continue;
+        }
         if (i == transparent) {
             continue;
         }
@@ -182,6 +188,7 @@ static void put_row(const unsigned char* idx, int iw, int dx, int dy,
     }
 }
 
+/* Decode a GIF file into an image. */
 int gif_decode(const unsigned char* d, unsigned long len,
                struct ls_image* out) {
     unsigned char* idx;
@@ -194,6 +201,7 @@ int gif_decode(const unsigned char* d, unsigned long len,
     int w;
     int h;
     int gct_size;
+    int pal_count;
     int transparent;
     int ok;
     int iw;
@@ -225,6 +233,7 @@ int gif_decode(const unsigned char* d, unsigned long len,
         gct = d + pos;
         pos += (unsigned long)gct_size * 3;
     }
+    pal_count = gct_size;
     transparent = -1;
 
     while (pos < len) {
@@ -276,6 +285,7 @@ int gif_decode(const unsigned char* d, unsigned long len,
                 return 0;
             }
             act = d + pos;
+            pal_count = n;
             pos += (unsigned long)n * 3;
         } else if (gct == NULL) {
             return 0;
@@ -367,14 +377,14 @@ int gif_decode(const unsigned char* d, unsigned long len,
                         break;
                     }
                     put_row(idx + (unsigned long)row * iw, iw, il, it + y, act,
-                            transparent, out);
+                            pal_count, transparent, out);
                     ++row;
                 }
             }
         } else {
             for (y = 0; y < ih; ++y) {
                 put_row(idx + (unsigned long)y * iw, iw, il, it + y, act,
-                        transparent, out);
+                        pal_count, transparent, out);
             }
         }
         free(idx);

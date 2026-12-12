@@ -109,6 +109,7 @@ static void tab_classic_theme(HWND tab) {
     /* The library stays loaded while the control exists. */
 }
 
+/* Create one child control and keep it in the page list. */
 static HWND mk(int page, const char* cls, const char* text, DWORD style, int x,
                int y, int w, int h, int id) {
     HWND ctl;
@@ -128,6 +129,7 @@ static HWND mk(int page, const char* cls, const char* text, DWORD style, int x,
     return ctl;
 }
 
+/* Create a static label. */
 static HWND mk_label(int page, const char* text, int x, int y, int w) {
     return mk(page, "STATIC", text, SS_LEFT, x, y, w, 16, 0);
 }
@@ -137,25 +139,30 @@ static HWND mk_row_label(int page, const char* text, int y) {
     return mk_label(page, text, COL_LABEL, y + 2, COL_LABEL_W);
 }
 
+/* Create an edit field. */
 static HWND mk_edit(int page, int x, int y, int w, int id) {
     return mk(page, "EDIT", "", WS_BORDER | ES_AUTOHSCROLL | WS_TABSTOP, x, y,
               w, 20, id);
 }
 
+/* Create a check box. */
 static HWND mk_check(int page, const char* text, int x, int y, int w, int id) {
     return mk(page, "BUTTON", text, BS_AUTOCHECKBOX | WS_TABSTOP, x, y, w, 18,
               id);
 }
 
+/* Create a drop-down list. */
 static HWND mk_combo(int page, int x, int y, int w, int h, int id) {
     return mk(page, "COMBOBOX", "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP,
               x, y, w, h, id);
 }
 
+/* Add one item to a drop-down list. */
 static void combo_add(HWND combo, const char* text) {
     SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)text);
 }
 
+/* Create the controls of the General tab. */
 static void create_general(void) {
     int i;
     HWND hk;
@@ -176,6 +183,7 @@ static void create_general(void) {
     g_status = mk(0, "STATIC", "", SS_LEFT, 20, 240, 420, 32, ID_STATUS);
 }
 
+/* Create the controls of the Screenshot tab. */
 static void create_screenshot(void) {
     HWND combo;
     int y;
@@ -244,6 +252,7 @@ static void create_screenshot(void) {
              ID_OPENFOLDER);
 }
 
+/* Add the installed codecs to a list. */
 static void codec_add_all(HWND combo) {
     int i;
 
@@ -252,6 +261,7 @@ static void codec_add_all(HWND combo) {
     }
 }
 
+/* Create the controls of the Record tab. */
 static void create_record(void) {
     HWND combo;
     int y;
@@ -304,6 +314,7 @@ static void create_record(void) {
     mk_check(2, "Hide tray balloon", COL_CHECK, y, COL_CHECK_W, ID_RBALLOON);
 }
 
+/* Show the controls of one tab. */
 static void show_page(int page) {
     int p;
     int i;
@@ -316,6 +327,7 @@ static void show_page(int page) {
     g_page = page;
 }
 
+/* Set the state of a check box. */
 static void set_check(HWND dlg, int id, int value) {
     HWND ctl;
 
@@ -325,6 +337,7 @@ static void set_check(HWND dlg, int id, int value) {
     }
 }
 
+/* Read the state of a check box. */
 static int get_check(HWND dlg, int id) {
     HWND ctl;
 
@@ -335,10 +348,12 @@ static int get_check(HWND dlg, int id) {
     return SendMessageA(ctl, BM_GETCHECK, 0, 0) == BST_CHECKED;
 }
 
+/* Set the text of a control. */
 static void set_text(HWND dlg, int id, const char* text) {
     SetDlgItemTextA(dlg, id, text);
 }
 
+/* Write a number into a control. */
 static void set_int(HWND dlg, int id, int value) {
     char buf[32];
 
@@ -346,6 +361,7 @@ static void set_int(HWND dlg, int id, int value) {
     SetDlgItemTextA(dlg, id, buf);
 }
 
+/* Read a number from a control and keep it in range. */
 static int get_int(HWND dlg, int id, int fallback, int low, int high) {
     char buf[32];
     int value;
@@ -362,6 +378,7 @@ static int get_int(HWND dlg, int id, int fallback, int low, int high) {
     return value;
 }
 
+/* Fill the General tab from the settings. */
 static void load_general(const struct ls_settings* s) {
     int i;
     HWND hk;
@@ -376,6 +393,7 @@ static void load_general(const struct ls_settings* s) {
     }
 }
 
+/* Fill the Screenshot tab from the settings. */
 static void load_screenshot(const struct ls_settings* s) {
     int i;
 
@@ -403,6 +421,7 @@ static void load_screenshot(const struct ls_settings* s) {
     set_check(g_dlg, ID_OPENFOLDER, s->open_folder);
 }
 
+/* Fill the Record tab from the settings. */
 static void load_record(const struct ls_settings* s) {
     int sel;
 
@@ -427,6 +446,7 @@ static void load_record(const struct ls_settings* s) {
     set_check(g_dlg, ID_RBALLOON, s->rec_hide_balloon);
 }
 
+/* Read the General tab into the settings. */
 static void read_general(struct ls_settings* s) {
     int i;
     HWND hk;
@@ -443,6 +463,7 @@ static void read_general(struct ls_settings* s) {
     }
 }
 
+/* Read the Screenshot tab into the settings. */
 static void read_screenshot(struct ls_settings* s) {
     int index;
 
@@ -470,6 +491,7 @@ static void read_screenshot(struct ls_settings* s) {
     s->open_folder = get_check(g_dlg, ID_OPENFOLDER);
 }
 
+/* Read the Record tab into the settings. */
 static void read_record(struct ls_settings* s) {
     int index;
 
@@ -491,6 +513,7 @@ static void read_record(struct ls_settings* s) {
     s->rec_hide_balloon = get_check(g_dlg, ID_RBALLOON);
 }
 
+/* Show which hotkey failed to register. */
 static void show_hotkey_status(DWORD mask) {
     char buf[300];
     char key[80];
@@ -509,6 +532,7 @@ static void show_hotkey_status(DWORD mask) {
     SetWindowTextA(g_status, "");
 }
 
+/* Save the settings and apply them. */
 static void do_apply(void) {
     DWORD mask;
 
@@ -527,6 +551,7 @@ static void do_apply(void) {
     show_hotkey_status(mask);
 }
 
+/* Reset the current tab to the defaults. */
 static void do_default(void) {
     struct ls_settings d;
 
@@ -545,6 +570,7 @@ static void do_default(void) {
     SetWindowTextA(g_status, "Defaults are not saved yet. Press Apply.");
 }
 
+/* Ask for a folder and put it in a field. */
 static void browse_folder(int id) {
     BROWSEINFOA bi;
     LPITEMIDLIST pidl;
@@ -570,6 +596,7 @@ static void browse_folder(int id) {
     CoTaskMemFree(pidl);
 }
 
+/* Window procedure of the Preferences window. */
 static LRESULT CALLBACK prefs_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                    LPARAM lparam) {
     NMHDR* nm;
@@ -616,6 +643,7 @@ static LRESULT CALLBACK prefs_proc(HWND hwnd, UINT msg, WPARAM wparam,
     return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
 
+/* Register the Preferences window class. */
 static int register_class(HINSTANCE hinst) {
     WNDCLASSA wc;
 
@@ -635,6 +663,7 @@ static int register_class(HINSTANCE hinst) {
     return GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
 }
 
+/* Add one tab page. */
 static void add_tab(int index, const char* text) {
     LS_TCITEMA item;
 
@@ -674,6 +703,7 @@ static void center_window(HWND hwnd) {
     SetWindowPos(hwnd, NULL, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
+/* Open the Preferences window. */
 void prefs_show(HWND owner, struct ls_settings* s) {
     HINSTANCE hinst;
     MSG msg;

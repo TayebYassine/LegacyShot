@@ -1,6 +1,7 @@
 /* Registry helpers. */
 #include "util/registry.h"
 
+/* Open a key for reading or writing. */
 static int reg_open(HKEY root, const char* subkey, REGSAM access, HKEY* out) {
     HKEY key;
 
@@ -11,6 +12,7 @@ static int reg_open(HKEY root, const char* subkey, REGSAM access, HKEY* out) {
     return 1;
 }
 
+/* Return 1 if the key exists. */
 int reg_key_exists(HKEY root, const char* subkey) {
     HKEY key;
 
@@ -21,6 +23,7 @@ int reg_key_exists(HKEY root, const char* subkey) {
     return 1;
 }
 
+/* Read a number value. */
 int reg_read_dword(HKEY root, const char* subkey, const char* name,
                    DWORD* out) {
     HKEY key;
@@ -43,6 +46,7 @@ int reg_read_dword(HKEY root, const char* subkey, const char* name,
     return 1;
 }
 
+/* Read a string value. */
 int reg_read_string(HKEY root, const char* subkey, const char* name, char* buf,
                     DWORD size) {
     HKEY key;
@@ -64,6 +68,7 @@ int reg_read_string(HKEY root, const char* subkey, const char* name, char* buf,
     return 1;
 }
 
+/* Write a number value. */
 int reg_write_dword(HKEY root, const char* subkey, const char* name,
                     DWORD value) {
     HKEY key;
@@ -80,6 +85,7 @@ int reg_write_dword(HKEY root, const char* subkey, const char* name,
     return rc == ERROR_SUCCESS;
 }
 
+/* Write a string value. */
 int reg_write_string(HKEY root, const char* subkey, const char* name,
                      const char* value) {
     HKEY key;
@@ -97,6 +103,7 @@ int reg_write_string(HKEY root, const char* subkey, const char* name,
     return rc == ERROR_SUCCESS;
 }
 
+/* Delete one value. */
 int reg_delete_value(HKEY root, const char* subkey, const char* name) {
     HKEY key;
     LONG rc;

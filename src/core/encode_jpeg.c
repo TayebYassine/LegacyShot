@@ -118,6 +118,7 @@ struct ls_jpeg {
     unsigned char q_c[64];
 };
 
+/* Build a Huffman table from its code lengths. */
 static void build_huff(struct ls_huff* h, const unsigned char* bits,
                        const unsigned char* vals) {
     int len;
@@ -138,6 +139,7 @@ static void build_huff(struct ls_huff* h, const unsigned char* bits,
     }
 }
 
+/* Write bits into the JPEG byte stream. */
 static void put_bits(struct ls_jpeg* j, unsigned int code, int len) {
     int i;
 
@@ -161,12 +163,14 @@ static void put_bits(struct ls_jpeg* j, unsigned int code, int len) {
     }
 }
 
+/* Write the bits that still wait. */
 static void flush_bits(struct ls_jpeg* j) {
     while (j->nbits != 0) {
         put_bits(j, 1, 1);
     }
 }
 
+/* Return the number of bits needed for a value. */
 static int category(int v) {
     int a;
     int c;
@@ -180,6 +184,7 @@ static int category(int v) {
     return c;
 }
 
+/* Write the value bits of a coefficient. */
 static void put_value(struct ls_jpeg* j, int v, int cat) {
     if (cat == 0) {
         return;
@@ -190,6 +195,7 @@ static void put_value(struct ls_jpeg* j, int v, int cat) {
     put_bits(j, (unsigned int)v, cat);
 }
 
+/* Transform and encode one 8 by 8 block. */
 static void encode_block(struct ls_jpeg* j, const int* zz, int* prev_dc,
                          const struct ls_huff* dc, const struct ls_huff* ac) {
     int diff;
@@ -223,6 +229,7 @@ static void encode_block(struct ls_jpeg* j, const int* zz, int* prev_dc,
     }
 }
 
+/* Scale a quantization table for the quality. */
 static void scale_qt(unsigned char* out, const unsigned char* base,
                      int quality) {
     int i;
@@ -253,6 +260,7 @@ static void scale_qt(unsigned char* out, const unsigned char* base,
     }
 }
 
+/* Limit a value to 0 to 255. */
 static int ls_clamp(int v) {
     if (v < 0) {
         return 0;
@@ -263,6 +271,7 @@ static int ls_clamp(int v) {
     return v;
 }
 
+/* Transform a block and quantize it. */
 static void dct_quant(const unsigned char* block, const unsigned char* qt,
                       int* zz) {
     float s[64];
@@ -312,15 +321,18 @@ static void dct_quant(const unsigned char* block, const unsigned char* qt,
     }
 }
 
+/* Write a JPEG marker. */
 static void marker(struct ls_buf* out, int m) {
     buf_put_u8(out, 0xFF);
     buf_put_u8(out, m);
 }
 
+/* Write the length of a segment. */
 static void put_seg_len(struct ls_buf* out, int len) {
     buf_put_u16be(out, (unsigned int)(len + 2));
 }
 
+/* Write the quantization table. */
 static void write_dqt(struct ls_buf* out, int id, const unsigned char* qt) {
     int i;
 
@@ -332,6 +344,7 @@ static void write_dqt(struct ls_buf* out, int id, const unsigned char* qt) {
     }
 }
 
+/* Write the Huffman tables. */
 static void write_dht(struct ls_buf* out, int cls, int id,
                       const unsigned char* bits, const unsigned char* vals,
                       int nvals) {
@@ -346,6 +359,7 @@ static void write_dht(struct ls_buf* out, int cls, int id,
     buf_put(out, vals, (unsigned long long)nvals);
 }
 
+/* Encode a JPEG in memory. */
 int jpeg_encode(struct ls_buf* out, const unsigned char* rgb,
                 const unsigned char* gray, int w, int h, int stride,
                 int quality, int use_gray) {

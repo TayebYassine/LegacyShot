@@ -155,6 +155,7 @@ static int arg_path(char* out, int size) {
     return n > 0;
 }
 
+/* Open the output folder in Explorer. */
 static void open_output_folder(void) {
     if (g_settings.output_folder[0] == 0) {
         return;
@@ -163,6 +164,7 @@ static void open_output_folder(void) {
                   SW_SHOWNORMAL);
 }
 
+/* Save a screenshot and tell the user. */
 static void finish_capture(struct ls_image* img) {
     char path[400];
     int ok;
@@ -190,6 +192,7 @@ static void finish_capture(struct ls_image* img) {
     }
 }
 
+/* Capture the whole screen after the delay. */
 static void cmd_capture_screen(void) {
     struct ls_image img;
 
@@ -199,6 +202,7 @@ static void cmd_capture_screen(void) {
     }
 }
 
+/* Capture a dragged region after the delay. */
 static void cmd_capture_region(void) {
     struct ls_image img;
 
@@ -208,6 +212,7 @@ static void cmd_capture_region(void) {
     }
 }
 
+/* Pick a window and capture it after the delay. */
 static void cmd_capture_window(void) {
     struct ls_image img;
 
@@ -217,6 +222,17 @@ static void cmd_capture_window(void) {
     }
 }
 
+/* Repeat the last capture after the delay. */
+static void cmd_repeat_capture(void) {
+    struct ls_image img;
+
+    wait_delay(0);
+    if (capture_last(&img)) {
+        finish_capture(&img);
+    }
+}
+
+/* Open the picture viewer. */
 static void cmd_viewer(void) {
     char path[400];
 
@@ -228,6 +244,7 @@ static void cmd_viewer(void) {
     viewer_show(g_hwnd, path);
 }
 
+/* Open the AVI player. */
 static void cmd_player(void) {
     char path[400];
 
@@ -239,6 +256,7 @@ static void cmd_player(void) {
     player_show(g_hwnd, path);
 }
 
+/* Run one menu command. */
 static void handle_command(HWND hwnd, UINT id) {
     /* A command that needs the delay first must not start twice. */
     if (g_busy) {
@@ -256,6 +274,9 @@ static void handle_command(HWND hwnd, UINT id) {
             break;
         case LS_CMD_CAPTURE_WINDOW:
             cmd_capture_window();
+            break;
+        case LS_CMD_REPEAT:
+            cmd_repeat_capture();
             break;
         case LS_CMD_PREFS:
             prefs_show(hwnd, &g_settings);
@@ -288,6 +309,7 @@ static void handle_command(HWND hwnd, UINT id) {
     }
 }
 
+/* Main window procedure. */
 static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                  LPARAM lparam) {
     if (tray_is_taskbar_message(msg)) {
@@ -383,6 +405,7 @@ static int has_quit_switch(void) {
     return 0;
 }
 
+/* Create the main window and run the message loop. */
 int ls_app_run(HINSTANCE hinst) {
     WNDCLASSA wc;
     MSG msg;
@@ -449,6 +472,7 @@ int ls_app_run(HINSTANCE hinst) {
     return 0;
 }
 
+/* Program entry point. */
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
                    LPSTR lpCmdLine, int nShowCmd) {
     (void)hPrevInstance;

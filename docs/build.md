@@ -1,7 +1,6 @@
 # Build from Linux
 
-You can build LegacyShot on Linux. You cannot build it on Windows without
-extra work.
+You can build LegacyShot on Linux. You cannot build it on Windows without extra work.
 
 The build makes two exe files:
 
@@ -14,9 +13,9 @@ The build makes two exe files:
 |----------------------------------------|-------------------|
 | Open Watcom v2 (`wcc386`, `wlink`, `wrc`) | 32-bit build   |
 | `x86_64-w64-mingw32-gcc`               | 64-bit build      |
-| `makensis`                             | Setup files       |
+| `mformat`, `mcopy` (mtools)            | Floppy images     |
+| `xorriso` or `genisoimage`             | CD image          |
 | `qemu-system-i386`, `qemu-system-x86_64`, `qemu-img` | Virtual machines |
-| `xorriso` or `genisoimage`             | Installer CD      |
 | `clang-format`                         | `make format`     |
 | `shellcheck`                           | `make lint`       |
 | `wine`                                 | Quick tests       |
@@ -28,7 +27,7 @@ The test machine was Linux Mint 22.3 (Ubuntu 24.04 base).
 ```bash
 sudo apt update
 sudo apt install -y \
-  build-essential binutils git mingw-w64 nsis \
+  build-essential binutils git mingw-w64 mtools \
   qemu-system-x86 qemu-utils xorriso \
   clang-format shellcheck wine wget xz-utils
 ```
@@ -56,8 +55,7 @@ fi
 source ~/.bashrc
 ```
 
-The Makefile finds Watcom in `~/opt/watcom` or `/opt/watcom`. To use another
-folder, run `make WATCOM=/your/watcom`.
+The Makefile finds Watcom in `~/opt/watcom` or `/opt/watcom`. To use another folder, run `make WATCOM=/your/watcom`.
 
 ## Make targets
 
@@ -70,7 +68,7 @@ folder, run `make WATCOM=/your/watcom`.
 | `make format-check` | Check the format, change no file      |
 | `make lint`      | Check the shell scripts                  |
 | `make imports`   | Check the imported DLL functions         |
-| `make installer` | Build the two setup files                |
+| `make installer` | Build the setup files and the install media |
 | `make check`     | Run format-check, lint and imports       |
 | `make clean`     | Delete the build and dist folders        |
 
@@ -82,19 +80,47 @@ scripts/ship.sh
 ```
 
 `make all` writes the exe files to `dist/`.
-`scripts/ship.sh` writes two setup files to `dist/`:
+`scripts/ship.sh` writes the setup files and the install media to `dist/`:
 
 ```
 dist/LegacyShot-<ver>-setup-x86-32.exe
 dist/LegacyShot-<ver>-setup-x86-64.exe
+dist/LegacyShot-<ver>-floppy-x86-32.ima
+dist/LegacyShot-<ver>-floppy-x86-32.img
+dist/LegacyShot-<ver>-floppy-x86-64.ima
+dist/LegacyShot-<ver>-floppy-x86-64.img
+dist/LegacyShot-<ver>-cd.iso
 ```
+
+### The install media
+
+Old Windows systems cannot reach the internet, and Windows 95 and 98 cannot read a USB stick. The media files give these systems a way in:
+
+| File | Use |
+|------|-----|
+| `.ima` and `.img` | One 1.44 MB floppy. The two files are the same. Write one to a floppy disk with a program such as `dd`, Win32DiskImager or Rufus. |
+| `.iso` | One CD. Burn it as a normal data CD. |
+
+The floppy and the CD use short 8.3 names, because Windows 95 and NT 4 0 do not read long names from a CD. `README.TXT` on each medium says which file to run.
+
+Each medium holds these files:
+
+| File | What it is |
+|------|------------|
+| `SETUP.EXE` | Setup for 32-bit Windows |
+| `SETUP64.EXE` | Setup for XP x64 (CD only) |
+| `RUN32.EXE` | The 32-bit program, with no setup |
+| `RUN64.EXE` | The 64-bit program, with no setup (CD only) |
+
+`SETUP.EXE` is a Watcom 386 build with the program inside it as a resource. It copies the program, writes the registry entries and makes the Start menu shortcuts. It holds no CMOV or SSE instructions, so it runs on a 486 and on every newer CPU. The setup file for XP x64 is also a 32-bit exe, because XP x64 can run 32-bit programs.
+
+`RUN32.EXE` and `RUN64.EXE` are the bare program. They are on the media for users who want no setup.
 
 ## Rules that the build keeps
 
 The build fails if the code breaks one of these rules:
 
-- No C runtime library (`msvcrt.dll`). The 64-bit build has its own start
-  code and its own memory functions.
+- No C runtime library (`msvcrt.dll`). The 64-bit build has its own start code and its own memory functions.
 - Only the DLLs on the allow list in `scripts/check_imports.sh`.
 - PE OS version 4.0 for the 32-bit exe, 5.2 for the 64-bit exe.
 - C89 code that builds with `-Wall -Wextra -Werror`.
@@ -112,5 +138,4 @@ pip install -r requirements-docs.txt
 mkdocs serve
 ```
 
-Open <http://127.0.0.1:8000>. The GitHub workflow `Docs` publishes the site
-when a push changes a file in `docs/`.
+Open <http://127.0.0.1:8000>. The GitHub workflow `Docs` publishes the site when a push changes a file in `docs/`.

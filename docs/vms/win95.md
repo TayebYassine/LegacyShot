@@ -1,109 +1,63 @@
 # Windows 95
 
-This tutorial installs Windows 95 in a QEMU machine and then installs
+This tutorial installs [Windows 95](https://betawiki.net/wiki/Windows_95) in a QEMU machine and then installs
 LegacyShot.
 
 ## Machine
 
-| Item   | Value                        |
-|--------|------------------------------|
-| Type   | `win95`                      |
-| RAM    | 64 MB                        |
-| Disk   | 2 GB, FAT16                  |
-| CPU    | `pentium`                    |
-| Video  | Cirrus                      |
-| Sound  | Sound Blaster 16            |
-| KVM    | off, because Win95 is not stable with it |
-| ISO    | `isos/win95.iso`             |
+| Item   | Value            |
+|--------|------------------|
+| Type   | `win95`          |
+| RAM    | 64 MB            |
+| Disk   | 2 GB, FAT16      |
+| CPU    | `pentium`        |
+| Video  | Cirrus           |
+| Sound  | Sound Blaster 16 |
+| KVM    | Off              |
+| ISO    | `isos/win95.iso` |
 
-2 GB is the limit for a FAT16 disk with the default cluster size. Windows 95
-setup cannot use a bigger disk without extra work.
+2 GB is the limit for a FAT16 disk with the default cluster size. Windows 95 setup cannot use a bigger disk without extra work.
 
 ## 1. Get the ISO
 
-Use a Windows 95 OSR2 or OSR2.5 CD image that can boot. A retail CD that
-cannot boot needs a boot floppy, and this script has no floppy option for
-`install`.
+Use a Windows 95 OSR2 CD image that can boot, and rename the ISO image file to **win95.iso** and place it under the `isos/` folder.
 
-Put the file here:
-
-```
-isos/win95.iso
-```
-
-## 2. Check the tools
-
-```bash
-scripts/vm.sh list
-```
-
-The list shows `win95` with `installed: no`. If QEMU is missing, install it as
-shown in [Build from Linux](../build.md).
-
-## 3. Make the disk and start
+## 2. Install Windows
 
 ```bash
 scripts/vm.sh install --type=win95
 ```
 
-The command makes `vms/win95/disk.qcow2` and starts the machine from the CD.
-The first screen is black for a few seconds. Then you see:
+This command will create a new disk and boot from CD. If you've installed Windows 95 before, don't reinstall it unless the operating system broke itself.
 
-```
-Starting Windows 95...
-```
+The Windows setup will guide you to install the operating system, and follow every step without skipping.
 
-Press a key if the CD asks you to boot from it.
+## 3. Install the CPU patch
 
-## 4. Install Windows 95
+On a host machine, the CPU might be too new for Windows 95, so you will have to apply patches on the system files using the [patcher9x](https://github.com/JHRobotics/patcher9x) tool.
 
-1. The setup asks to create a partition. Choose **Yes**.
-2. Windows restarts. Let it.
-3. The setup asks to format the disk. Choose **Yes**.
-4. Windows restarts again. Let it.
-5. The setup shows a welcome screen. Click **Continue**.
-6. Read the license and click **Yes**.
-7. Type your product key. Click **Next**.
-8. Type a user name and a company name. Click **Next**.
-9. Pick **Typical**. Click **Next**.
-10. Type a computer name and a workgroup name. Click **Next**.
-11. Pick your country and your keyboard. Click **Next**.
-12. Pick the time zone. Click **Next**.
-13. When the setup asks for a startup disk, click **Cancel**. A floppy is not
-    needed.
-14. Click **Finish**. Windows copies the files and restarts.
-
-The first Windows 95 desktop can take a minute. Windows also looks for the
-video card and installs a driver for the Cirrus card.
-
-## 5. Install the CPU patch
-
-On a fast host the machine can crash with a blue screen. To stop this:
-
-1. Put `patcher9x.img` or `patcher9x.ima` in `isos/`.
-2. Run:
+1. Get patcher9x floppy image from [https://github.com/JHRobotics/patcher9x/releases](https://github.com/JHRobotics/patcher9x/releases).
+2. Put **patcher9x.img** or **patcher9x.ima** in `isos/` folder.
+3. Run:
 
    ```bash
    scripts/vm.sh run --type=win95 --patch9x
    ```
 
-3. Apply the patch from the menu.
-4. Restart with a normal `run`.
+4. Run the `patch9x` command and follow the menu.
+5. Once the patches applied, restart the machine without the `--patch9x` flag from the run command.
 
-Skip this step if the machine runs well.
+## 4. Start Windows
 
-## 6. Run Windows again
+Once Windows setup is done copying the files from the CD and the patcher9x patches applied, boot it through the hard disk, not from the CD.
 
 ```bash
 scripts/vm.sh run --type=win95
 ```
 
-Keep `isos/win95.iso` in place. Windows 95 asks for the CD when you add a
-program or a driver.
+Finish every remaining setup, and once Windows lets you through the Desktop, you can shut down the system safely.
 
-## 7. Install LegacyShot
-
-On the Linux side:
+## 5. Install LegacyShot
 
 ```bash
 make all
@@ -116,26 +70,10 @@ Then start the machine with the installer CD:
 scripts/vm.sh run --type=win95 --ship
 ```
 
-Inside Windows 95:
+Once Windows is ready:
 
-1. Double-click **My Computer**.
-2. Double-click the CD drive icon.
-3. You see one file, `LEGACYSHOT.EXE`. Long names do not exist on this CD.
-4. Double-click it and follow the setup.
-5. Look for the camera icon near the clock.
-
-## 8. Try it
-
-1. Right-click the camera icon.
-2. Pick **Capture > Full screen**.
-3. Open **My Computer > Desktop**. The picture is there.
-
-Windows 95 runs with 256 colors after setup. This is a good test for the
-8-bit display code.
-
-## Limits of this machine
-
-- There is no host audio, so you cannot hear the video player.
-- There is no shared folder. To move a file out, use a second CD image or the
-  network later.
-- 64 MB of RAM is enough for the program, but not for big AVI files.
+1. Open **My Computer**.
+2. Open the CD drive.
+3. Double-click `LEGACYSHOT.EXE`.
+4. Follow the setup.
+5. Restart the machine (optional but recommended).

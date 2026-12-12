@@ -9,6 +9,7 @@
 #define CSIDL_DESKTOPDIRECTORY 0x0010
 #endif
 
+/* Return the Desktop folder of the user. */
 int paths_desktop(char* buf, int size) {
     LPITEMIDLIST pidl;
     char path[260];
@@ -31,6 +32,7 @@ int paths_desktop(char* buf, int size) {
     return 1;
 }
 
+/* Join a folder and a name with a backslash. */
 int paths_join(char* out, int size, const char* dir, const char* name) {
     int len;
 
@@ -54,6 +56,7 @@ int paths_join(char* out, int size, const char* dir, const char* name) {
     return 1;
 }
 
+/* Return 1 if the path exists. */
 int paths_exists(const char* path) {
     DWORD attr;
 

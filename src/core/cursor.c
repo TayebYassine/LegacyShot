@@ -17,6 +17,7 @@ struct ls_cursor_info {
 
 typedef BOOL(WINAPI* ls_get_cursor_info)(struct ls_cursor_info*);
 
+/* Draw one cursor icon at a point. */
 static void draw_icon(HDC dc, HICON icon, int x, int y) {
     ICONINFO ii;
 
@@ -34,6 +35,7 @@ static void draw_icon(HDC dc, HICON icon, int x, int y) {
     DrawIconEx(dc, x, y, icon, 0, 0, 0, NULL, DI_NORMAL);
 }
 
+/* Draw the mouse cursor into an image. */
 void cursor_draw(struct ls_image* img, int x, int y) {
     HMODULE user;
     ls_get_cursor_info fn;

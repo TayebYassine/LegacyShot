@@ -9,6 +9,7 @@
 #define LS_RUN_VALUE "LegacyShot"
 #define LS_PATH_MAX 260
 
+/* Write the command line for the Run key. */
 static int build_run_text(char* buf, int size) {
     char path[LS_PATH_MAX];
     DWORD len;
@@ -26,6 +27,7 @@ static int build_run_text(char* buf, int size) {
     return 1;
 }
 
+/* Return 1 if the Run key holds our command. */
 int autostart_is_enabled(void) {
     char text[LS_PATH_MAX + 2];
 
@@ -33,6 +35,7 @@ int autostart_is_enabled(void) {
                            (DWORD)sizeof(text));
 }
 
+/* Write our command into the Run key. */
 int autostart_enable(void) {
     char text[LS_PATH_MAX + 2];
 
@@ -42,6 +45,7 @@ int autostart_enable(void) {
     return reg_write_string(HKEY_CURRENT_USER, LS_RUN_KEY, LS_RUN_VALUE, text);
 }
 
+/* Remove our command from the Run key. */
 int autostart_disable(void) {
     return reg_delete_value(HKEY_CURRENT_USER, LS_RUN_KEY, LS_RUN_VALUE);
 }

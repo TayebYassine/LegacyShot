@@ -73,10 +73,12 @@ struct jpeg_reader {
     struct jpeg_comp comp[LS_JPEG_MAXCOMPS];
 };
 
+/* Read a 16-bit big-endian value. */
 static unsigned int rd16(const unsigned char* p) {
     return ((unsigned int)p[0] << 8) | (unsigned int)p[1];
 }
 
+/* Read one bit from the compressed stream. */
 static int jget_bit(struct jpeg_reader* f) {
     if (f->nbits == 0) {
         if (f->pos >= f->len) {
@@ -104,6 +106,7 @@ static int jget_bit(struct jpeg_reader* f) {
     return (int)((f->bits >> f->nbits) & 1UL);
 }
 
+/* Read n bits from the compressed stream. */
 static int jget_bits(struct jpeg_reader* f, int n) {
     int v;
 
@@ -117,6 +120,7 @@ static int jget_bits(struct jpeg_reader* f, int n) {
     return v;
 }
 
+/* Decode one Huffman code. */
 static int jhuff(struct jpeg_reader* f, const struct jpeg_huff* h) {
     int code;
     int len;
@@ -135,6 +139,7 @@ static int jhuff(struct jpeg_reader* f, const struct jpeg_huff* h) {
     return 0;
 }
 
+/* Sign-extend a value of n bits. */
 static int jextend(int v, int t) {
     if (v < (1 << (t - 1))) {
         v -= (1 << t) - 1;
@@ -142,6 +147,7 @@ static int jextend(int v, int t) {
     return v;
 }
 
+/* Build a Huffman table from its code lengths. */
 static void jbuild(struct jpeg_huff* h, const unsigned char* counts,
                    const unsigned char* vals, int total) {
     int code;
@@ -163,6 +169,7 @@ static void jbuild(struct jpeg_huff* h, const unsigned char* counts,
     h->maxcode[17] = 0x7FFF;
 }
 
+/* Change one 8 by 8 block from the DCT to pixels. */
 static void idct(const int* in, unsigned char* out) {
     double tmp[64];
     int u;
@@ -201,6 +208,7 @@ static void idct(const int* in, unsigned char* out) {
     }
 }
 
+/* Decode one 8 by 8 block. */
 static void jblock(struct jpeg_reader* f, struct jpeg_comp* c,
                    const struct jpeg_huff* dct, const struct jpeg_huff* act,
                    const int* q, unsigned char* plane, int px, int py) {
@@ -271,6 +279,7 @@ static void jblock(struct jpeg_reader* f, struct jpeg_comp* c,
     }
 }
 
+/* Reset the bit stream at a restart marker. */
 static int jrestart(struct jpeg_reader* f) {
     int b;
 
@@ -293,6 +302,7 @@ static int jrestart(struct jpeg_reader* f) {
     return 1;
 }
 
+/* Decode one scan of the picture. */
 static int jscan(struct jpeg_reader* f, struct ls_image* out) {
     unsigned char* planes[LS_JPEG_MAXCOMPS];
     int mcux;
@@ -437,6 +447,7 @@ done:
     return ok;
 }
 
+/* Decode a JPEG file into an image. */
 int jpeg_decode(const unsigned char* d, unsigned long len,
                 struct ls_image* out) {
     struct jpeg_reader f;
@@ -491,11 +502,17 @@ int jpeg_decode(const unsigned char* d, unsigned long len,
                 if (f.ncomp != 0) {
                     break;
                 }
+                if (seg < 8) {
+                    return 0;
+                }
                 precision = d[pos + 2];
                 f.height = (int)rd16(d + pos + 3);
                 f.width = (int)rd16(d + pos + 5);
                 nc = d[pos + 7];
                 if (precision != 8 || nc < 1 || nc > LS_JPEG_MAXCOMPS) {
+                    return 0;
+                }
+                if (seg < 8 + (unsigned long)nc * 3) {
                     return 0;
                 }
                 f.ncomp = nc;
@@ -571,6 +588,9 @@ int jpeg_decode(const unsigned char* d, unsigned long len,
 
                     pq = d[p] >> 4;
                     tq = d[p] & 15;
+                    if (pq > 1) {
+                        break;
+                    }
                     ++p;
                     if (tq > 3 || p + (pq ? 128UL : 64UL) > end) {
                         break;
@@ -595,6 +615,9 @@ int jpeg_decode(const unsigned char* d, unsigned long len,
 
                 ns = d[pos + 2];
                 if (ns < 1 || ns > f.ncomp) {
+                    return 0;
+                }
+                if (seg < 3 + (unsigned long)ns * 2) {
                     return 0;
                 }
                 for (i = 0; i < ns; ++i) {

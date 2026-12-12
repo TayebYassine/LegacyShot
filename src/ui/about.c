@@ -5,6 +5,7 @@
 
 #include "version.h"
 
+/* Show the About window. */
 void about_show(HWND owner) {
     char text[600];
 

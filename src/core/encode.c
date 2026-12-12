@@ -7,6 +7,7 @@
 #include "util/buf.h"
 #include "util/fileio.h"
 
+/* Return the file ending for a format. */
 const char* encode_extension(int format) {
     switch (format) {
         case LS_FORMAT_PNG:
@@ -20,6 +21,7 @@ const char* encode_extension(int format) {
     }
 }
 
+/* Quantize the image and write a GIF or a palette BMP. */
 static int write_palette_image(struct ls_buf* buf, const struct ls_image* img,
                                const struct ls_settings* s, int format,
                                int bmp_depth) {
@@ -58,6 +60,7 @@ static int write_palette_image(struct ls_buf* buf, const struct ls_image* img,
     return ok;
 }
 
+/* Encode the image and write the file. */
 int encode_image(const struct ls_image* img, const struct ls_settings* s,
                  const char* path) {
     struct ls_buf buf;

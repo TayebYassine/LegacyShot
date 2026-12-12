@@ -17,6 +17,7 @@ static HWND g_wnd;
 static HFONT g_font;
 static char g_text[128];
 
+/* Draw the notice text. */
 static void paint(HDC hdc, int w, int h) {
     RECT rc;
     HGDIOBJ old;
@@ -37,6 +38,7 @@ static void paint(HDC hdc, int w, int h) {
     SelectObject(hdc, old);
 }
 
+/* Window procedure of the notice window. */
 static LRESULT CALLBACK notice_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                     LPARAM lparam) {
     switch (msg) {
@@ -58,6 +60,7 @@ static LRESULT CALLBACK notice_proc(HWND hwnd, UINT msg, WPARAM wparam,
     return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
 
+/* Try to make the window transparent. */
 static void add_transparency(HWND hwnd) {
     HMODULE user;
     set_alpha_fn set_alpha;
@@ -78,6 +81,7 @@ static void add_transparency(HWND hwnd) {
                  SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 }
 
+/* Show the notice in the middle of the screen. */
 void notice_show(const char* text) {
     HINSTANCE hinst;
     WNDCLASSA wc;
@@ -119,6 +123,7 @@ void notice_show(const char* text) {
     add_transparency(g_wnd);
 }
 
+/* Close the notice window. */
 void notice_hide(void) {
     if (g_wnd != NULL) {
         DestroyWindow(g_wnd);

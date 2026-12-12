@@ -60,6 +60,8 @@ static int name_has(const char* text, const char* part) {
     return 0;
 }
 
+/* Find the input that carries the system sound. Fall back to the default input.
+ */
 static UINT pick_device(void) {
     WAVEINCAPSA caps;
     UINT count;
@@ -80,6 +82,7 @@ static UINT pick_device(void) {
     return WAVE_MAPPER;
 }
 
+/* Add bytes to the ring buffer. Old bytes are dropped when it is full. */
 static void ring_put(const unsigned char* p, DWORD n) {
     DWORD first;
 
@@ -109,6 +112,7 @@ static void ring_put(const unsigned char* p, DWORD n) {
     g_ring_len += n;
 }
 
+/* Take bytes from the ring buffer. */
 static DWORD ring_get(unsigned char* dst, DWORD want) {
     DWORD first;
 
@@ -161,6 +165,7 @@ static void collect(void) {
     }
 }
 
+/* Reset the device, free the buffers and the ring. */
 static void close_device(void) {
     int i;
 
@@ -193,6 +198,7 @@ static void close_device(void) {
     g_open = 0;
 }
 
+/* Open the sound input and start capture. Return 1 on success. */
 int audio_start(void) {
     HWAVEIN in;
     UINT dev;
@@ -261,14 +267,17 @@ int audio_start(void) {
     return 1;
 }
 
+/* Stop capture and free the device. */
 void audio_stop(void) {
     close_device();
 }
 
+/* Return 1 while the sound device is open. */
 int audio_on(void) {
     return g_open;
 }
 
+/* Return the sound format in use, or NULL. */
 const WAVEFORMATEX* audio_format(void) {
     if (!g_open) {
         return NULL;
@@ -276,11 +285,13 @@ const WAVEFORMATEX* audio_format(void) {
     return &g_wfx;
 }
 
+/* Count the sound bytes that wait to be taken. */
 int audio_pending(void) {
     collect();
     return (int)g_ring_len;
 }
 
+/* Copy up to len bytes of sound into dst. */
 int audio_read(void* dst, int len) {
     if (!g_open || dst == NULL || len <= 0) {
         return 0;
@@ -289,6 +300,7 @@ int audio_read(void* dst, int len) {
     return (int)ring_get((unsigned char*)dst, (DWORD)len);
 }
 
+/* Drop the sound that waits. */
 void audio_flush(void) {
     collect();
     g_ring_head = 0;

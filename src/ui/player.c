@@ -63,6 +63,7 @@ static int g_paused;
 static int g_loop;
 static int g_volume = 100;
 
+/* Show the file name and the state in the title. */
 static void update_title(void) {
     char title[520];
     const char* name;
@@ -99,6 +100,7 @@ static void update_time(void) {
     }
 }
 
+/* Update the position slider and the time text. */
 static void update_pos(void) {
     if (g_bar != NULL) {
         SendMessageA(g_bar, LS_PBM_SETPOS, (WPARAM)g_av.cur, 0);
@@ -115,6 +117,7 @@ static void update_states(void) {
     EnableWindow(g_next, g_list.count > 0 && g_list.cur < g_list.count - 1);
 }
 
+/* Compute where the picture goes in the window. */
 static void video_rect(RECT* rc) {
     rc->left = 0;
     rc->top = 0;
@@ -122,6 +125,7 @@ static void video_rect(RECT* rc) {
     rc->bottom = PL_AREA;
 }
 
+/* Draw the current frame with letterbox. */
 static void draw_video(HDC hdc) {
     int w;
     int h;
@@ -164,6 +168,7 @@ static void redraw_video(void) {
     ReleaseDC(g_wnd, dc);
 }
 
+/* Stop the sound and the frame timer. */
 static void stop_playback(void) {
     KillTimer(g_wnd, PL_TIMER);
     avap_stop(&g_ap);
@@ -175,6 +180,7 @@ static void stop_playback(void) {
     update_states();
 }
 
+/* Open an AVI and show its first frame. */
 static void load_file(const char* path) {
     stop_playback();
     avip_close(&g_av);
@@ -207,6 +213,7 @@ static void load_file(const char* path) {
     redraw_video();
 }
 
+/* Load the next or previous file in the folder. */
 static void move_file(int forward) {
     if (forward) {
         if (g_list.cur >= g_list.count - 1) {
@@ -224,6 +231,7 @@ static void move_file(int forward) {
     }
 }
 
+/* Start the frame timer at the file rate. */
 static void start_timer(void) {
     int interval;
 
@@ -234,6 +242,7 @@ static void start_timer(void) {
     SetTimer(g_wnd, PL_TIMER, (UINT)interval, NULL);
 }
 
+/* Start or continue playback. */
 static void do_play(void) {
     if (!g_loaded || g_playing) {
         return;
@@ -252,6 +261,7 @@ static void do_play(void) {
     update_states();
 }
 
+/* Pause playback. */
 static void do_pause(void) {
     if (!g_loaded || !g_playing) {
         return;
@@ -270,6 +280,7 @@ static void do_pause(void) {
     update_states();
 }
 
+/* Go back to the first frame. */
 static void do_stop(void) {
     stop_playback();
     if (g_loaded && avip_read(&g_av, 0)) {
@@ -278,6 +289,7 @@ static void do_stop(void) {
     }
 }
 
+/* Move to the frame of a slider position. */
 static void seek_frames(int delta) {
     int target;
 
@@ -300,6 +312,7 @@ static void seek_frames(int delta) {
     }
 }
 
+/* Advance one frame and draw it. */
 static void on_timer(void) {
     int next;
 
@@ -325,6 +338,7 @@ static void on_timer(void) {
     redraw_video();
 }
 
+/* Paint the picture area. */
 static void paint_area(HDC hdc) {
     RECT rc;
     HBRUSH back;
@@ -353,6 +367,7 @@ static void paint_area(HDC hdc) {
     draw_video(hdc);
 }
 
+/* Create one player button. */
 static void make_button(const char* text, int x, int w, int id) {
     HWND ctl;
 
@@ -365,6 +380,7 @@ static void make_button(const char* text, int x, int w, int id) {
     }
 }
 
+/* Window procedure of the player. */
 static LRESULT CALLBACK player_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                     LPARAM lparam) {
     switch (msg) {
@@ -448,6 +464,7 @@ static LRESULT CALLBACK player_proc(HWND hwnd, UINT msg, WPARAM wparam,
     return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
 
+/* Register the player window class. */
 static int register_class(HINSTANCE hinst) {
     WNDCLASSA wc;
 
@@ -467,6 +484,7 @@ static int register_class(HINSTANCE hinst) {
     return GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
 }
 
+/* Open the player window. */
 void player_show(HWND owner, const char* path) {
     HINSTANCE hinst;
     MSG msg;

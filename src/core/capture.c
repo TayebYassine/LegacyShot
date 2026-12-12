@@ -18,15 +18,25 @@
 #define LS_OVERLAY_CLASS "LegacyShotOverlay"
 #define LS_MIN_SIZE 2
 
+/* What the last capture took, for the repeat command. */
+#define LS_LAST_NONE 0
+#define LS_LAST_SCREEN 1
+#define LS_LAST_REGION 2
+#define LS_LAST_WINDOW 3
+
 static HWND g_overlay;
 static int g_include_cursor;
 static const struct ls_image* g_shot;
+static int g_last_kind;
+static RECT g_last_rect;
+static HWND g_last_window;
 static int g_dragging;
 static int g_have_sel;
 static POINT g_start;
 static POINT g_end;
 static RECT g_sel;
 
+/* Fill the rectangle of the whole screen, or of the virtual screen. */
 static void screen_rect(RECT* r) {
     if (platform_has_virtual_screen()) {
         r->left = GetSystemMetrics(SM_XVIRTUALSCREEN);
@@ -41,11 +51,13 @@ static void screen_rect(RECT* r) {
     }
 }
 
+/* Set if the mouse cursor is drawn into the images. */
 void capture_set_include_cursor(int on) {
     g_include_cursor = on;
 }
 
-int capture_full_screen(struct ls_image* img) {
+/* Copy the whole screen into a new image. */
+static int grab_screen(struct ls_image* img) {
     RECT r;
     int layered;
     int ok;
@@ -60,6 +72,15 @@ int capture_full_screen(struct ls_image* img) {
     return ok;
 }
 
+/* Copy the whole screen and remember it as the last capture. */
+int capture_full_screen(struct ls_image* img) {
+    if (!grab_screen(img)) {
+        return 0;
+    }
+    g_last_kind = LS_LAST_SCREEN;
+    return 1;
+}
+
 /* Overlay: frozen screenshot plus a focus rectangle. */
 static void sel_rect(RECT* out) {
     out->left = g_start.x < g_end.x ? g_start.x : g_end.x;
@@ -68,6 +89,7 @@ static void sel_rect(RECT* out) {
     out->bottom = g_start.y < g_end.y ? g_end.y : g_start.y;
 }
 
+/* Window procedure of the region selection overlay. */
 static LRESULT CALLBACK overlay_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                      LPARAM lparam) {
     HDC dc;
@@ -136,6 +158,7 @@ static LRESULT CALLBACK overlay_proc(HWND hwnd, UINT msg, WPARAM wparam,
     return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
 
+/* Register the overlay window class. Return 1 on success. */
 static int register_overlay(HINSTANCE hinst) {
     WNDCLASSA wc;
 
@@ -155,6 +178,7 @@ static int register_overlay(HINSTANCE hinst) {
     return GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
 }
 
+/* Let the user drag a box, then copy it. */
 int capture_region(struct ls_image* img) {
     HINSTANCE hinst;
     struct ls_image full;
@@ -170,7 +194,7 @@ int capture_region(struct ls_image* img) {
     }
 
     /* Take the shot before the overlay shows. */
-    if (!capture_full_screen(&full)) {
+    if (!grab_screen(&full)) {
         return 0;
     }
     screen_rect(&r);
@@ -205,20 +229,20 @@ int capture_region(struct ls_image* img) {
     ok = image_crop(&full, img, g_sel.left, g_sel.top, g_sel.right - g_sel.left,
                     g_sel.bottom - g_sel.top);
     image_free(&full);
+    if (ok) {
+        g_last_kind = LS_LAST_REGION;
+        g_last_rect = g_sel;
+    }
     return ok;
 }
 
-int capture_window(HWND owner, struct ls_image* img) {
-    HWND target;
+/* Copy the rectangle of one window. Return 1 on success. */
+static int window_shot(HWND target, struct ls_image* img) {
     RECT r;
     int w;
     int h;
     int layered;
 
-    target = NULL;
-    if (!pick_window(owner, &target)) {
-        return 0;
-    }
     if (IsIconic(target)) {
         ShowWindow(target, SW_RESTORE);
         Sleep(250);
@@ -243,4 +267,57 @@ int capture_window(HWND owner, struct ls_image* img) {
         cursor_draw(img, r.left, r.top);
     }
     return 1;
+}
+
+/* Let the user pick a window, then copy its rectangle. */
+int capture_window(HWND owner, struct ls_image* img) {
+    HWND target;
+
+    target = NULL;
+    if (!pick_window(owner, &target)) {
+        return 0;
+    }
+    if (!window_shot(target, img)) {
+        return 0;
+    }
+    g_last_kind = LS_LAST_WINDOW;
+    g_last_window = target;
+    return 1;
+}
+
+/* Return 1 when there is a capture to repeat. */
+int capture_has_last(void) {
+    if (g_last_kind == LS_LAST_WINDOW) {
+        return IsWindow(g_last_window) ? 1 : 0;
+    }
+    return g_last_kind != LS_LAST_NONE;
+}
+
+/* Repeat the last capture. */
+int capture_last(struct ls_image* img) {
+    RECT r;
+    int layered;
+    int ok;
+
+    switch (g_last_kind) {
+        case LS_LAST_SCREEN:
+            return grab_screen(img);
+        case LS_LAST_REGION:
+            r = g_last_rect;
+            layered = platform_has_captureblt();
+            ok = image_capture(img, r.left, r.top, r.right - r.left,
+                               r.bottom - r.top, layered);
+            if (ok && g_include_cursor) {
+                cursor_draw(img, r.left, r.top);
+            }
+            return ok;
+        case LS_LAST_WINDOW:
+            if (!IsWindow(g_last_window)) {
+                return 0;
+            }
+            return window_shot(g_last_window, img);
+        default:
+            break;
+    }
+    return 0;
 }
