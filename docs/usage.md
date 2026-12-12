@@ -35,6 +35,23 @@ After the capture, the program saves the file and shows a short message.
 The video is saved as an AVI file. The recorder uses Video for Windows, so
 it can use any installed VfW codec, or no compression.
 
+### Sound
+
+To record sound with the video, open the Preferences window, go to the
+**Record** tab and tick **Capture sound**. Then click **OK**.
+
+The recorder looks for an input named **Stereo Mix**, **What U Hear** or
+**Wave Out**. These inputs take the sound that the computer plays, so they
+record the system sound. If there is no such input, the recorder uses the
+default recording device, for example a microphone.
+
+The sound is saved in the AVI file as PCM sound. The video player and
+other players can play it.
+
+Some computers hide the Stereo Mix input. You can show it in the sound
+settings of Windows. See [Problems](troubleshooting.md) if the recording
+has no sound.
+
 ## Delay
 
 The Preferences window has two delay fields:
@@ -53,7 +70,7 @@ Double-click the tray icon.
 | Tab      | Settings                                                  |
 |----------|-----------------------------------------------------------|
 | Capture  | Folder, file type, color depth, quality, delay, hotkeys    |
-| Record   | Folder, codec, frame rate, delay                          |
+| Record   | Folder, codec, frame rate, delay, sound                   |
 | General  | Start with Windows, tray messages                         |
 
 Click **OK** to keep the changes. Click **Cancel** to drop them.
@@ -99,8 +116,7 @@ Each file opens in its own window, so you can look at many files at once.
 The player plays sound only from AVI files that hold PCM sound. For other
 files the volume slider is greyed out.
 
-Files that LegacyShot records have no sound track. So the slider stays greyed
-out for them.
+Files that LegacyShot records have sound only when **Capture sound** was on.
 
 ## Output files
 

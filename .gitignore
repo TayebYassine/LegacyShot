@@ -3,6 +3,7 @@ build/
 dist/
 isos/
 vms/
+!docs/vms/
 *.o
 *.obj
 *.exe

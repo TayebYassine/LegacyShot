@@ -6,6 +6,7 @@
 
 #include <windows.h>
 
+#include "core/audio.h"
 #include "core/avi.h"
 #include "core/capture.h"
 #include "core/codec.h"
@@ -166,7 +167,8 @@ static int open_file(void) {
     lstrcpynA(g_last_path, path, LS_REC_PATH);
     if (!avi_open(&g_avi, path, g_width, g_height, g_s->rec_fps, fourcc, fmt,
                   g_fmt + sizeof(BITMAPINFOHEADER), (int)g_fmt_pal,
-                  (DWORD)g_s->rec_split_mb * 1024UL * 1024UL)) {
+                  (DWORD)g_s->rec_split_mb * 1024UL * 1024UL,
+                  audio_on() ? audio_format() : NULL)) {
         return 0;
     }
     return 1;
@@ -284,6 +286,15 @@ int record_start(HWND owner, struct ls_settings* s) {
         return 0;
     }
 
+    if (s->rec_sound) {
+        if (!audio_start()) {
+            report(
+                "The sound device could not be opened. The recording will "
+                "have no sound.",
+                MB_ICONWARNING);
+        }
+    }
+
     g_part = 1;
     g_frame = 0;
     g_saved_frames = 0;
@@ -297,6 +308,7 @@ int record_start(HWND owner, struct ls_settings* s) {
         codec_end(g_hic);
         g_hic = NULL;
         free_buffers();
+        audio_stop();
         capture_set_include_cursor(s->include_cursor);
         return 0;
     }
@@ -329,6 +341,7 @@ void record_resume(void) {
     g_paused = 0;
     g_next = GetTickCount();
     state_get()->paused = 0;
+    audio_flush();
 }
 
 void record_stop(void) {
@@ -340,6 +353,7 @@ void record_stop(void) {
     g_active = 0;
     g_paused = 0;
     KillTimer(g_owner, LS_REC_TIMER);
+    audio_stop();
     close_file();
     if (g_hic != NULL) {
         codec_end(g_hic);
@@ -426,6 +440,31 @@ static void write_frame(const struct ls_image* shot) {
     g_bad_frames = 0;
 }
 
+/* One sound chunk per video frame keeps the two streams in step. */
+static void write_audio(void) {
+    unsigned char* buf;
+    int len;
+
+    len = audio_pending();
+    if (len <= 0) {
+        return;
+    }
+    buf = (unsigned char*)malloc((unsigned long)len);
+    if (buf == NULL) {
+        audio_flush();
+        return;
+    }
+    len = audio_read(buf, len);
+    if (len > 0 && avi_audio(&g_avi, buf, (DWORD)len) < 0) {
+        free(buf);
+        record_stop();
+        report("Recording stopped: the file could not be written.",
+               MB_ICONWARNING);
+        return;
+    }
+    free(buf);
+}
+
 void record_tick(void) {
     struct ls_image shot;
     struct ls_image scaled;
@@ -467,6 +506,9 @@ void record_tick(void) {
         }
     }
     write_frame(src);
+    if (g_active) {
+        write_audio();
+    }
     if (scaled.bmp != NULL) {
         image_free(&scaled);
     }

@@ -32,7 +32,7 @@ SRC_COMMON := src/main.c src/core/tray.c src/core/menu.c src/core/settings.c \
 	src/util/zalloc.c src/util/strnum.c src/util/clipboard.c \
 	src/util/filelist.c \
 	src/core/hotkeys.c src/core/cursor.c src/core/record.c \
-	src/core/avi.c src/core/codec.c \
+	src/core/avi.c src/core/audio.c src/core/codec.c \
 	src/core/avip.c src/core/avap.c src/core/decode.c src/core/decode_bmp.c \
 	src/core/decode_gif.c src/core/decode_png.c src/core/decode_jpeg.c \
 	src/core/inflate.c \

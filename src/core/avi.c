@@ -128,7 +128,7 @@ static int index_add(struct ls_avi* a, const char* tag, DWORD offset, DWORD len,
 
 int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
              DWORD fourcc, const BITMAPINFOHEADER* fmt, const void* pal,
-             int pal_bytes, DWORD split_bytes) {
+             int pal_bytes, DWORD split_bytes, const WAVEFORMATEX* wf) {
     unsigned char head[LS_AVI_HEAD];
     unsigned char* strf;
     int strf_len;
@@ -139,6 +139,10 @@ int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
     a->fps = fps;
     a->fourcc = fourcc;
     a->split_bytes = split_bytes;
+    if (wf != NULL) {
+        a->has_audio = 1;
+        a->wfx = *wf;
+    }
 
     a->file = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
                           FILE_ATTRIBUTE_NORMAL, NULL);
@@ -159,7 +163,7 @@ int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
 
     memset(head, 0, sizeof(head));
     put32(head + 0, (DWORD)(1000000L / (fps > 0 ? fps : 10)));
-    put32(head + 24, 1);
+    put32(head + 24, wf != NULL ? 2 : 1);
     put32(head + 32, (DWORD)w);
     put32(head + 36, (DWORD)h);
     if (!wr_tag(a, "avih") || !wr_u32(a, LS_AVI_HEAD)) {
@@ -211,6 +215,33 @@ int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
     }
     free(strf);
 
+    /* Second stream: the sound. */
+    if (wf != NULL) {
+        if (!wr_tag(a, "LIST") || !wr_u32(a, 0) || !wr_tag(a, "strl")) {
+            return 0;
+        }
+        a->astrl_pos = here(a) - 8;
+
+        memset(head, 0, sizeof(head));
+        memcpy(head, "auds", 4);
+        put16(head + 12, 0);
+        put16(head + 14, 0);
+        put32(head + 20, (DWORD)wf->nBlockAlign);
+        put32(head + 24, (DWORD)wf->nAvgBytesPerSec);
+        put32(head + 40, 0xFFFFFFFFUL);
+        put32(head + 44, (DWORD)wf->nBlockAlign);
+        if (!wr_tag(a, "strh") || !wr_u32(a, LS_AVI_HEAD)) {
+            return 0;
+        }
+        a->astrh_pos = here(a);
+        if (!wr(a, head, LS_AVI_HEAD)) {
+            return 0;
+        }
+        if (!wr_tag(a, "strf") || !wr_u32(a, 18) || !wr(a, wf, 18)) {
+            return 0;
+        }
+    }
+
     if (!wr_tag(a, "LIST") || !wr_u32(a, 0) || !wr_tag(a, "movi")) {
         return 0;
     }
@@ -257,6 +288,40 @@ int avi_frame(struct ls_avi* a, const void* data, DWORD len, int keyframe) {
     return 0;
 }
 
+int avi_audio(struct ls_avi* a, const void* data, DWORD len) {
+    DWORD pad;
+    DWORD pos;
+    unsigned char zero;
+
+    if (a->failed) {
+        return -1;
+    }
+    if (!a->has_audio || data == NULL || len == 0) {
+        return 0;
+    }
+    pad = len & 1;
+    pos = here(a);
+    if (!wr_tag(a, "01wb") || !wr_u32(a, len) || !wr(a, data, len)) {
+        return -1;
+    }
+    if (pad != 0) {
+        zero = 0;
+        if (!wr(a, &zero, 1)) {
+            return -1;
+        }
+    }
+    if (!index_add(a, "01wb", pos - a->movi_start, len, 0)) {
+        a->failed = 1;
+        return -1;
+    }
+    a->movi_bytes += 8 + len + pad;
+    a->audio_bytes += len;
+    if (len > a->max_audio_chunk) {
+        a->max_audio_chunk = len;
+    }
+    return 0;
+}
+
 int avi_close(struct ls_avi* a) {
     unsigned char head[LS_AVI_HEAD];
     DWORD end;
@@ -287,8 +352,9 @@ int avi_close(struct ls_avi* a) {
     }
     put32(head + 12, LS_AVI_HASINDEX);
     put32(head + 16, (DWORD)a->frames);
-    put32(head + 24, 1);
-    put32(head + 28, a->max_chunk);
+    put32(head + 24, a->has_audio ? 2 : 1);
+    put32(head + 28, a->max_audio_chunk > a->max_chunk ? a->max_audio_chunk
+                                                       : a->max_chunk);
     put32(head + 32, (DWORD)a->width);
     put32(head + 36, (DWORD)a->height);
     if (!write_at(a, a->avih_pos, head, LS_AVI_HEAD)) {
@@ -307,6 +373,23 @@ int avi_close(struct ls_avi* a) {
     put16(head + 54, (unsigned int)(a->height & 0xFFFF));
     if (!write_at(a, a->strh_pos, head, LS_AVI_HEAD)) {
         ok = 0;
+    }
+
+    if (a->has_audio) {
+        memset(head, 0, sizeof(head));
+        memcpy(head, "auds", 4);
+        put32(head + 20, (DWORD)a->wfx.nBlockAlign);
+        put32(head + 24, (DWORD)a->wfx.nAvgBytesPerSec);
+        put32(head + 32, a->audio_bytes / (DWORD)a->wfx.nBlockAlign);
+        put32(head + 36, a->max_audio_chunk);
+        put32(head + 40, 0xFFFFFFFFUL);
+        put32(head + 44, (DWORD)a->wfx.nBlockAlign);
+        if (!write_at(a, a->astrh_pos, head, LS_AVI_HEAD)) {
+            ok = 0;
+        }
+        if (!patch_u32(a, a->astrl_pos, a->movi_pos - a->astrl_pos - 8)) {
+            ok = 0;
+        }
     }
 
     if (!patch_u32(a, a->movi_pos, 4 + a->movi_bytes)) {

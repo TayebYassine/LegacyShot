@@ -44,6 +44,7 @@ struct ls_settings {
     int rec_split_mb;
     int rec_delay;
     int rec_cursor;
+    int rec_sound;
     int rec_hide_balloon;
 };
 

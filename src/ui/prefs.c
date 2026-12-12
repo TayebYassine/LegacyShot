@@ -54,6 +54,7 @@
 #define ID_RCURSOR 508
 #define ID_RBALLOON 509
 #define ID_RDELAY 510
+#define ID_RSND 511
 
 #define PP_WIDTH 470
 #define PP_HEIGHT 360
@@ -298,6 +299,8 @@ static void create_record(void) {
     y = ROW_TOP + 5 * ROW_STEP;
     mk_check(2, "Include mouse cursor", COL_CHECK, y, COL_CHECK_W, ID_RCURSOR);
     y += ROW_STEP;
+    mk_check(2, "Capture sound", COL_CHECK, y, COL_CHECK_W, ID_RSND);
+    y += ROW_STEP;
     mk_check(2, "Hide tray balloon", COL_CHECK, y, COL_CHECK_W, ID_RBALLOON);
 }
 
@@ -420,6 +423,7 @@ static void load_record(const struct ls_settings* s) {
     set_int(g_dlg, ID_RSPLIT, s->rec_split_mb);
     set_int(g_dlg, ID_RDELAY, s->rec_delay);
     set_check(g_dlg, ID_RCURSOR, s->rec_cursor);
+    set_check(g_dlg, ID_RSND, s->rec_sound);
     set_check(g_dlg, ID_RBALLOON, s->rec_hide_balloon);
 }
 
@@ -483,6 +487,7 @@ static void read_record(struct ls_settings* s) {
     s->rec_split_mb = get_int(g_dlg, ID_RSPLIT, s->rec_split_mb, 1, 1800);
     s->rec_delay = get_int(g_dlg, ID_RDELAY, s->rec_delay, 0, 10);
     s->rec_cursor = get_check(g_dlg, ID_RCURSOR);
+    s->rec_sound = get_check(g_dlg, ID_RSND);
     s->rec_hide_balloon = get_check(g_dlg, ID_RBALLOON);
 }
 

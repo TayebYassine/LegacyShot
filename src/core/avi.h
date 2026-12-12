@@ -26,6 +26,14 @@ struct ls_avi {
     DWORD split_bytes;
     int frames;
 
+    /* Sound stream. Only when the file has one. */
+    int has_audio;
+    WAVEFORMATEX wfx;
+    DWORD astrl_pos;
+    DWORD astrh_pos;
+    DWORD audio_bytes;
+    DWORD max_audio_chunk;
+
     unsigned char* index;
     DWORD index_len;
     DWORD index_cap;
@@ -36,11 +44,14 @@ struct ls_avi {
    file; 0 means no limit. Return 1 on success. */
 int avi_open(struct ls_avi* a, const char* path, int w, int h, int fps,
              DWORD fourcc, const BITMAPINFOHEADER* fmt, const void* pal,
-             int pal_bytes, DWORD split_bytes);
+             int pal_bytes, DWORD split_bytes, const WAVEFORMATEX* wf);
 
 /* Add one frame. Return 0 on success, 1 when the file must be split
    first, and -1 on error. */
 int avi_frame(struct ls_avi* a, const void* data, DWORD len, int keyframe);
+
+/* Add one piece of sound. Return 0 on success and -1 on error. */
+int avi_audio(struct ls_avi* a, const void* data, DWORD len);
 
 /* Write the index and patch the header sizes. Return 1 on success. */
 int avi_close(struct ls_avi* a);

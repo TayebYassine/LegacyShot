@@ -27,6 +27,26 @@ color depth in **Display Properties**, or let the program save in 8-bit.
 Some old programs draw directly into the screen memory. The standard capture
 code cannot always read that memory. Try **Capture > Window** instead.
 
+## No sound in a recording
+
+Check that **Capture sound** is on in the **Record** tab of the
+Preferences window.
+
+The recorder needs a recording input. To record the sound of the computer,
+the input must be **Stereo Mix** (or **What U Hear**). To show it:
+
+1. Open **Control Panel > Sounds and Audio Devices**.
+2. Click **Volume** on the **Audio** tab.
+3. Open **Options > Properties**.
+4. Tick **Stereo Mix**, then click **OK**.
+5. In the mixer, untick **Mute** under **Stereo Mix**.
+
+On Windows 95, 98 and ME the names and the steps are a little different.
+Look for the mixer in **Start > Programs > Accessories > Multimedia**.
+
+If the recorder shows "The sound device could not be opened.", the computer
+has no free input, or another program holds it.
+
 ## No sound in the video player
 
 Check these points:
