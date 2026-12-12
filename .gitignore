@@ -7,3 +7,4 @@ vms/
 *.obj
 *.exe
 site/
+.venv/
