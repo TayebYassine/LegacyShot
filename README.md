@@ -4,6 +4,8 @@ LegacyShot is a free screenshot and screen recorder for Windows 95, 98, ME, NT 4
 
 The program lives in the system tray. You can take screenshots and record AVI videos from the tray menu or with global hotkeys.
 
+<img src="./assets/screenshot-winxp32.png" />
+
 ## Features
 
 - Capture region, window, or full screen.
@@ -117,33 +119,9 @@ scripts/ship.sh
 3. Pick a capture command or a record command.
 4. Quit from the menu. A running recording is closed first.
 
-The record tab has its own delay field. With a capture or record delay set, a
-small borderless window shows the countdown in the
-middle of the screen. The screenshot or the recording starts half a second
-after that window closes.
-
-### Open files
-
-The setup adds LegacyShot to the "Open With" list for BMP, PNG, GIF, JPEG
-and AVI. Right-click a file, pick "Open With...", then LegacyShot. Pictures
-open in the picture viewer, AVI files in the video player. A different file
-type shows "Unsupported file format, cannot open the file."
-
-Each file opens in its own window, so you can view many files at once.
-
-The video player plays the sound of AVI files that hold PCM sound. The volume
-slider next to the Loop box sets the level. It is greyed out when the file has
-no sound.
-
-Settings are stored in `HKCU\Software\LegacyShot`. The program does not use
-INI files or `%APPDATA%`, because Windows 95 has no `%APPDATA%`.
-
-Default output is the Desktop, and the file names use this pattern: `LegacyShot_YYYY-MM-DD_HH-MM-SS.png`
-
 ## Documentation
 
-The docs are in `docs/` and use MkDocs with the Material theme. Each Windows
-version from 95 to XP has its own VM tutorial.
+The docs are in `docs/` and use MkDocs with the Material theme. Each Windows version from 95 to XP has its own VM tutorial.
 
 ```bash
 python3 -m venv .venv-docs
@@ -152,8 +130,7 @@ pip install -r requirements-docs.txt
 mkdocs serve
 ```
 
-The `Docs` workflow publishes the site to GitHub Pages when a push changes a
-file in `docs/`.
+The `Docs` workflow publishes the site to GitHub Pages when a push changes a file in `docs/`.
 
 ## Acknowledgements & AI Assistance
 
