@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://tayebyassine.github.io/LegacyShot/troubleshooting/">
       
       
-        <link rel="prev" href="../vm/">
+        <link rel="prev" href="../vms/winxp64/">
       
       
       
@@ -450,7 +450,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/win95.md" class="md-nav__link">
+      <a href="../vms/win95/" class="md-nav__link">
         
   
   
@@ -478,7 +478,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/win98.md" class="md-nav__link">
+      <a href="../vms/win98/" class="md-nav__link">
         
   
   
@@ -506,7 +506,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/winme.md" class="md-nav__link">
+      <a href="../vms/winme/" class="md-nav__link">
         
   
   
@@ -534,7 +534,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/winnt4.md" class="md-nav__link">
+      <a href="../vms/winnt4/" class="md-nav__link">
         
   
   
@@ -562,7 +562,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/win2k.md" class="md-nav__link">
+      <a href="../vms/win2k/" class="md-nav__link">
         
   
   
@@ -590,7 +590,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/winxp32.md" class="md-nav__link">
+      <a href="../vms/winxp32/" class="md-nav__link">
         
   
   
@@ -618,7 +618,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/winxp64.md" class="md-nav__link">
+      <a href="../vms/winxp64/" class="md-nav__link">
         
   
   
@@ -750,6 +750,17 @@
     <span class="md-ellipsis">
       
         A capture is black
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-sound-in-a-recording" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No sound in a recording
       
     </span>
   </a>
@@ -923,6 +934,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#no-sound-in-a-recording" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No sound in a recording
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#no-sound-in-the-video-player" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1072,6 +1094,22 @@ color depth in <strong>Display Properties</strong>, or let the program save in 8
 <h2 id="a-capture-is-black">A capture is black<a class="headerlink" href="#a-capture-is-black" title="Permanent link">&para;</a></h2>
 <p>Some old programs draw directly into the screen memory. The standard capture
 code cannot always read that memory. Try <strong>Capture &gt; Window</strong> instead.</p>
+<h2 id="no-sound-in-a-recording">No sound in a recording<a class="headerlink" href="#no-sound-in-a-recording" title="Permanent link">&para;</a></h2>
+<p>Check that <strong>Capture sound</strong> is on in the <strong>Record</strong> tab of the
+Preferences window.</p>
+<p>The recorder needs a recording input. To record the sound of the computer,
+the input must be <strong>Stereo Mix</strong> (or <strong>What U Hear</strong>). To show it:</p>
+<ol>
+<li>Open <strong>Control Panel &gt; Sounds and Audio Devices</strong>.</li>
+<li>Click <strong>Volume</strong> on the <strong>Audio</strong> tab.</li>
+<li>Open <strong>Options &gt; Properties</strong>.</li>
+<li>Tick <strong>Stereo Mix</strong>, then click <strong>OK</strong>.</li>
+<li>In the mixer, untick <strong>Mute</strong> under <strong>Stereo Mix</strong>.</li>
+</ol>
+<p>On Windows 95, 98 and ME the names and the steps are a little different.
+Look for the mixer in <strong>Start &gt; Programs &gt; Accessories &gt; Multimedia</strong>.</p>
+<p>If the recorder shows "The sound device could not be opened.", the computer
+has no free input, or another program holds it.</p>
 <h2 id="no-sound-in-the-video-player">No sound in the video player<a class="headerlink" href="#no-sound-in-the-video-player" title="Permanent link">&para;</a></h2>
 <p>Check these points:</p>
 <ol>
@@ -1164,7 +1202,7 @@ mkdocs<span class="w"> </span>build
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../vm/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
+          <a href="../vms/winxp64/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Windows XP x64">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1174,7 +1212,7 @@ mkdocs<span class="w"> </span>build
                 Previous
               </span>
               <div class="md-ellipsis">
-                Overview
+                Windows XP x64
               </div>
             </div>
           </a>

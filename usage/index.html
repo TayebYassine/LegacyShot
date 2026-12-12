@@ -408,6 +408,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Record a video">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sound" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sound
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -620,7 +637,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/win95.md" class="md-nav__link">
+      <a href="../vms/win95/" class="md-nav__link">
         
   
   
@@ -648,7 +665,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/win98.md" class="md-nav__link">
+      <a href="../vms/win98/" class="md-nav__link">
         
   
   
@@ -676,7 +693,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/winme.md" class="md-nav__link">
+      <a href="../vms/winme/" class="md-nav__link">
         
   
   
@@ -704,7 +721,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/winnt4.md" class="md-nav__link">
+      <a href="../vms/winnt4/" class="md-nav__link">
         
   
   
@@ -732,7 +749,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/win2k.md" class="md-nav__link">
+      <a href="../vms/win2k/" class="md-nav__link">
         
   
   
@@ -760,7 +777,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/winxp32.md" class="md-nav__link">
+      <a href="../vms/winxp32/" class="md-nav__link">
         
   
   
@@ -788,7 +805,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../vms/winxp64.md" class="md-nav__link">
+      <a href="../vms/winxp64/" class="md-nav__link">
         
   
   
@@ -899,6 +916,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Record a video">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sound" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sound
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1070,6 +1104,18 @@
 </ol>
 <p>The video is saved as an AVI file. The recorder uses Video for Windows, so
 it can use any installed VfW codec, or no compression.</p>
+<h3 id="sound">Sound<a class="headerlink" href="#sound" title="Permanent link">&para;</a></h3>
+<p>To record sound with the video, open the Preferences window, go to the
+<strong>Record</strong> tab and tick <strong>Capture sound</strong>. Then click <strong>OK</strong>.</p>
+<p>The recorder looks for an input named <strong>Stereo Mix</strong>, <strong>What U Hear</strong> or
+<strong>Wave Out</strong>. These inputs take the sound that the computer plays, so they
+record the system sound. If there is no such input, the recorder uses the
+default recording device, for example a microphone.</p>
+<p>The sound is saved in the AVI file as PCM sound. The video player and
+other players can play it.</p>
+<p>Some computers hide the Stereo Mix input. You can show it in the sound
+settings of Windows. See <a href="../troubleshooting/">Problems</a> if the recording
+has no sound.</p>
 <h2 id="delay">Delay<a class="headerlink" href="#delay" title="Permanent link">&para;</a></h2>
 <p>The Preferences window has two delay fields:</p>
 <ul>
@@ -1095,7 +1141,7 @@ the recording starts half a second after that window closes.</p>
 </tr>
 <tr>
 <td>Record</td>
-<td>Folder, codec, frame rate, delay</td>
+<td>Folder, codec, frame rate, delay, sound</td>
 </tr>
 <tr>
 <td>General</td>
@@ -1180,8 +1226,7 @@ the recording starts half a second after that window closes.</p>
 </table>
 <p>The player plays sound only from AVI files that hold PCM sound. For other
 files the volume slider is greyed out.</p>
-<p>Files that LegacyShot records have no sound track. So the slider stays greyed
-out for them.</p>
+<p>Files that LegacyShot records have sound only when <strong>Capture sound</strong> was on.</p>
 <h2 id="output-files">Output files<a class="headerlink" href="#output-files" title="Permanent link">&para;</a></h2>
 <p>The default folder is the Desktop. The name pattern is:</p>
 <div class="highlight"><pre><span></span><code>LegacyShot_YYYY-MM-DD_HH-MM-SS.png
