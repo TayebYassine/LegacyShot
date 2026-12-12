@@ -446,6 +446,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Build and package">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-install-media" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The install media
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -856,6 +873,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Build and package">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-install-media" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The install media
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -901,8 +935,7 @@
 
 
 <h1 id="build-from-linux">Build from Linux<a class="headerlink" href="#build-from-linux" title="Permanent link">&para;</a></h1>
-<p>You can build LegacyShot on Linux. You cannot build it on Windows without
-extra work.</p>
+<p>You can build LegacyShot on Linux. You cannot build it on Windows without extra work.</p>
 <p>The build makes two exe files:</p>
 <ul>
 <li>A 32-bit exe for Windows 95, 98, ME, NT 4.0, 2000 and XP.</li>
@@ -926,16 +959,16 @@ extra work.</p>
 <td>64-bit build</td>
 </tr>
 <tr>
-<td><code>makensis</code></td>
-<td>Setup files</td>
+<td><code>mformat</code>, <code>mcopy</code> (mtools)</td>
+<td>Floppy images</td>
+</tr>
+<tr>
+<td><code>xorriso</code> or <code>genisoimage</code></td>
+<td>CD image</td>
 </tr>
 <tr>
 <td><code>qemu-system-i386</code>, <code>qemu-system-x86_64</code>, <code>qemu-img</code></td>
 <td>Virtual machines</td>
-</tr>
-<tr>
-<td><code>xorriso</code> or <code>genisoimage</code></td>
-<td>Installer CD</td>
 </tr>
 <tr>
 <td><code>clang-format</code></td>
@@ -955,7 +988,7 @@ extra work.</p>
 <p>The test machine was Linux Mint 22.3 (Ubuntu 24.04 base).</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update
 sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>build-essential<span class="w"> </span>binutils<span class="w"> </span>git<span class="w"> </span>mingw-w64<span class="w"> </span>nsis<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>build-essential<span class="w"> </span>binutils<span class="w"> </span>git<span class="w"> </span>mingw-w64<span class="w"> </span>mtools<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>qemu-system-x86<span class="w"> </span>qemu-utils<span class="w"> </span>xorriso<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>clang-format<span class="w"> </span>shellcheck<span class="w"> </span>wine<span class="w"> </span>wget<span class="w"> </span>xz-utils
 </code></pre></div>
@@ -979,8 +1012,7 @@ rm<span class="w"> </span>/tmp/ow-snapshot.tar.xz
 
 <span class="nb">source</span><span class="w"> </span>~/.bashrc
 </code></pre></div>
-<p>The Makefile finds Watcom in <code>~/opt/watcom</code> or <code>/opt/watcom</code>. To use another
-folder, run <code>make WATCOM=/your/watcom</code>.</p>
+<p>The Makefile finds Watcom in <code>~/opt/watcom</code> or <code>/opt/watcom</code>. To use another folder, run <code>make WATCOM=/your/watcom</code>.</p>
 <h2 id="make-targets">Make targets<a class="headerlink" href="#make-targets" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1020,7 +1052,7 @@ folder, run <code>make WATCOM=/your/watcom</code>.</p>
 </tr>
 <tr>
 <td><code>make installer</code></td>
-<td>Build the two setup files</td>
+<td>Build the setup files and the install media</td>
 </tr>
 <tr>
 <td><code>make check</code></td>
@@ -1037,15 +1069,69 @@ folder, run <code>make WATCOM=/your/watcom</code>.</p>
 scripts/ship.sh
 </code></pre></div>
 <p><code>make all</code> writes the exe files to <code>dist/</code>.
-<code>scripts/ship.sh</code> writes two setup files to <code>dist/</code>:</p>
+<code>scripts/ship.sh</code> writes the setup files and the install media to <code>dist/</code>:</p>
 <div class="highlight"><pre><span></span><code>dist/LegacyShot-&lt;ver&gt;-setup-x86-32.exe
 dist/LegacyShot-&lt;ver&gt;-setup-x86-64.exe
+dist/LegacyShot-&lt;ver&gt;-floppy-x86-32.ima
+dist/LegacyShot-&lt;ver&gt;-floppy-x86-32.img
+dist/LegacyShot-&lt;ver&gt;-floppy-x86-64.ima
+dist/LegacyShot-&lt;ver&gt;-floppy-x86-64.img
+dist/LegacyShot-&lt;ver&gt;-cd.iso
 </code></pre></div>
+<h3 id="the-install-media">The install media<a class="headerlink" href="#the-install-media" title="Permanent link">&para;</a></h3>
+<p>Old Windows systems cannot reach the internet, and Windows 95 and 98 cannot read a USB stick. The media files give these systems a way in:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.ima</code> and <code>.img</code></td>
+<td>One 1.44 MB floppy. The two files are the same. Write one to a floppy disk with a program such as <code>dd</code>, Win32DiskImager or Rufus.</td>
+</tr>
+<tr>
+<td><code>.iso</code></td>
+<td>One CD. Burn it as a normal data CD.</td>
+</tr>
+</tbody>
+</table>
+<p>The floppy and the CD use short 8.3 names, because Windows 95 and NT 4 0 do not read long names from a CD. <code>README.TXT</code> on each medium says which file to run.</p>
+<p>Each medium holds these files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SETUP.EXE</code></td>
+<td>Setup for 32-bit Windows</td>
+</tr>
+<tr>
+<td><code>SETUP64.EXE</code></td>
+<td>Setup for XP x64 (CD only)</td>
+</tr>
+<tr>
+<td><code>RUN32.EXE</code></td>
+<td>The 32-bit program, with no setup</td>
+</tr>
+<tr>
+<td><code>RUN64.EXE</code></td>
+<td>The 64-bit program, with no setup (CD only)</td>
+</tr>
+</tbody>
+</table>
+<p><code>SETUP.EXE</code> is a Watcom 386 build with the program inside it as a resource. It copies the program, writes the registry entries and makes the Start menu shortcuts. It holds no CMOV or SSE instructions, so it runs on a 486 and on every newer CPU. The setup file for XP x64 is also a 32-bit exe, because XP x64 can run 32-bit programs.</p>
+<p><code>RUN32.EXE</code> and <code>RUN64.EXE</code> are the bare program. They are on the media for users who want no setup.</p>
 <h2 id="rules-that-the-build-keeps">Rules that the build keeps<a class="headerlink" href="#rules-that-the-build-keeps" title="Permanent link">&para;</a></h2>
 <p>The build fails if the code breaks one of these rules:</p>
 <ul>
-<li>No C runtime library (<code>msvcrt.dll</code>). The 64-bit build has its own start
-  code and its own memory functions.</li>
+<li>No C runtime library (<code>msvcrt.dll</code>). The 64-bit build has its own start code and its own memory functions.</li>
 <li>Only the DLLs on the allow list in <code>scripts/check_imports.sh</code>.</li>
 <li>PE OS version 4.0 for the 32-bit exe, 5.2 for the 64-bit exe.</li>
 <li>C89 code that builds with <code>-Wall -Wextra -Werror</code>.</li>
@@ -1058,8 +1144,7 @@ dist/LegacyShot-&lt;ver&gt;-setup-x86-64.exe
 pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-docs.txt
 mkdocs<span class="w"> </span>serve
 </code></pre></div>
-<p>Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>. The GitHub workflow <code>Docs</code> publishes the site
-when a push changes a file in <code>docs/</code>.</p>
+<p>Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>. The GitHub workflow <code>Docs</code> publishes the site when a push changes a file in <code>docs/</code>.</p>
 
 
 

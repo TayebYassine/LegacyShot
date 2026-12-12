@@ -370,6 +370,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="2. Copy the setup file to the machine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#install-without-the-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install without the setup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -856,6 +873,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="2. Copy the setup file to the machine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#install-without-the-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install without the setup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -948,6 +982,7 @@
 <p>This page shows how to install LegacyShot on a real machine or in a virtual
 machine.</p>
 <h2 id="1-pick-the-setup-file">1. Pick the setup file<a class="headerlink" href="#1-pick-the-setup-file" title="Permanent link">&para;</a></h2>
+<p>Download the setups file <a href="https://github.com/TayebYassine/LegacyShot/releases">here</a>.</p>
 <p>There are two setup files. They hold the same program, but for different
 systems.</p>
 <table>
@@ -971,15 +1006,65 @@ systems.</p>
 <p>To see which system you have, open <strong>Start &gt; Run</strong>, type <code>winver</code>, and press
 Enter. The window shows the Windows version.</p>
 <h2 id="2-copy-the-setup-file-to-the-machine">2. Copy the setup file to the machine<a class="headerlink" href="#2-copy-the-setup-file-to-the-machine" title="Permanent link">&para;</a></h2>
-<p>The setup file is small. You can move it in three ways:</p>
+<p>The setup file is small. You can move it in four ways:</p>
 <ul>
 <li>Copy it to a CD or a USB stick.</li>
 <li>Copy it over the network.</li>
 <li>Copy it with a virtual CD. See <a href="../vm/">Virtual machines</a>.</li>
+<li>Use the floppy image or the CD image from <code>dist/</code>. This is the easy way for Windows 95, 98 and NT 4.0, because they cannot read a USB stick and their internet browser is too old to download the file.</li>
 </ul>
-<p>On Windows 95 and NT 4.0, a long file name shows as a short name.
-For example, <code>LegacyShot-1.0.0-setup-x86-32.exe</code> can show as
-<code>LEGACY~1.EXE</code>. This is normal.</p>
+<p>The media files in <code>dist/</code> are ready to write:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Write it to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LegacyShot-&lt;ver&gt;-floppy-x86-32.ima</code> or <code>.img</code></td>
+<td>One 1.44 MB floppy disk</td>
+</tr>
+<tr>
+<td><code>LegacyShot-&lt;ver&gt;-floppy-x86-64.ima</code> or <code>.img</code></td>
+<td>One 1.44 MB floppy disk, for XP x64</td>
+</tr>
+<tr>
+<td><code>LegacyShot-&lt;ver&gt;-cd.iso</code></td>
+<td>One CD</td>
+</tr>
+</tbody>
+</table>
+<p>Write the floppy image with a program such as <a href="https://sourceforge.net/projects/win32diskimager/">Win32DiskImager</a> or <a href="https://rufus.ie/en/">Rufus</a>, then put the disk in the old computer. On the CD, run <code>SETUP.EXE</code> for a 32-bit Windows, or <code>SETUP64.EXE</code> for XP x64.</p>
+<h3 id="install-without-the-setup">Install without the setup<a class="headerlink" href="#install-without-the-setup" title="Permanent link">&para;</a></h3>
+<p>Every medium also holds the program itself, without the setup:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Use on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RUN32.EXE</code></td>
+<td>Windows 95, 98, ME, NT 4.0, 2000, XP</td>
+</tr>
+<tr>
+<td><code>RUN64.EXE</code></td>
+<td>Windows XP x64 Edition</td>
+</tr>
+</tbody>
+</table>
+<p>To install without the setup:</p>
+<ol>
+<li>Copy <code>RUN32.EXE</code> (or <code>RUN64.EXE</code>) to a folder on the hard disk.</li>
+<li>Rename the copy to <code>LegacyShot.exe</code>.</li>
+<li>Run it.</li>
+</ol>
+<p>The program then works as normal. It saves its settings in <code>HKCU\Software\LegacyShot</code> and adds itself to the Run key, so it starts with Windows. It does not add Start menu shortcuts or file types. To remove it, close it, delete the folder, and delete the <code>HKCU\Software\LegacyShot</code> key.</p>
+<p>On Windows 95 and NT 4.0, a long file name shows as a short name. For example, <code>LegacyShot-1.0.0-setup-x86-32.exe</code> can show as <code>LEGACY~1.EXE</code>. This is normal.</p>
 <h2 id="3-run-the-setup-file">3. Run the setup file<a class="headerlink" href="#3-run-the-setup-file" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Double-click the setup file.</li>
@@ -996,7 +1081,6 @@ For example, <code>LegacyShot-1.0.0-setup-x86-32.exe</code> can show as
 <li>An entry in <strong>Add or Remove Programs</strong>.</li>
 <li>LegacyShot in the <strong>Open With</strong> list for BMP, PNG, GIF, JPEG and AVI files.</li>
 </ul>
-<p>You do not need to restart the machine.</p>
 <h2 id="4-check-that-it-runs">4. Check that it runs<a class="headerlink" href="#4-check-that-it-runs" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Look for the camera icon near the clock. This is the tray icon.</li>
@@ -1008,8 +1092,7 @@ For example, <code>LegacyShot-1.0.0-setup-x86-32.exe</code> can show as
 <ol>
 <li>Right-click the tray icon.</li>
 <li>Pick <strong>Capture &gt; Full screen</strong>.</li>
-<li>The file is saved on the Desktop. The name looks like
-   <code>LegacyShot_2026-12-12_15-30-00.png</code>.</li>
+<li>The file is saved on the Desktop. The name looks like <code>LegacyShot_2026-12-12_15-30-00.png</code>.</li>
 </ol>
 <h2 id="remove-the-program">Remove the program<a class="headerlink" href="#remove-the-program" title="Permanent link">&para;</a></h2>
 <ol>
@@ -1022,12 +1105,10 @@ Your saved pictures and videos stay on the disk.</p>
 <p>To remove the settings too, run <code>regedit</code> and delete the key
 <code>HKCU\Software\LegacyShot</code>.</p>
 <h2 id="note-for-windows-nt-40">Note for Windows NT 4.0<a class="headerlink" href="#note-for-windows-nt-40" title="Permanent link">&para;</a></h2>
-<p>Windows NT 4.0 must have Service Pack 6a, or the program may not start.
-To check, open <strong>Start &gt; Run</strong>, type <code>winver</code>, and press Enter.</p>
+<p>Windows NT 4.0 must have <strong>Service Pack 6a</strong>, or the program may not start.</p>
+<p>To check, open <strong>Start &gt; Run</strong>, type <code>winver</code>, and press Enter.</p>
 <h2 id="note-for-windows-95">Note for Windows 95<a class="headerlink" href="#note-for-windows-95" title="Permanent link">&para;</a></h2>
-<p>Windows 95 must be OSR2 or later. The first release (95a) has no USB support
-and some DLLs are too old. If the setup stops with a missing file error,
-check the Windows version.</p>
+<p>Windows 95 must be <strong>OSR2 or later</strong>. The first release (95a) has no USB support and some DLLs are too old. If the setup stops with a missing file error, check the Windows version.</p>
 
 
 

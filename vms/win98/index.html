@@ -564,10 +564,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-make-the-disk-and-start" class="md-nav__link">
+  <a href="#2-install-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Make the disk and start
+        2. Install Windows
       
     </span>
   </a>
@@ -575,10 +575,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-install-windows-98" class="md-nav__link">
+  <a href="#3-install-the-cpu-patch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Install Windows 98
+        3. Install the CPU patch
       
     </span>
   </a>
@@ -586,10 +586,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-install-the-cpu-patch" class="md-nav__link">
+  <a href="#4-start-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Install the CPU patch
+        4. Start Windows
       
     </span>
   </a>
@@ -597,43 +597,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-run-windows-again" class="md-nav__link">
+  <a href="#5-install-legacyshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Run Windows again
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-install-legacyshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Install LegacyShot
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-try-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. Try it
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#limits-of-this-machine" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Limits of this machine
+        5. Install LegacyShot
       
     </span>
   </a>
@@ -872,10 +839,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-make-the-disk-and-start" class="md-nav__link">
+  <a href="#2-install-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Make the disk and start
+        2. Install Windows
       
     </span>
   </a>
@@ -883,10 +850,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-install-windows-98" class="md-nav__link">
+  <a href="#3-install-the-cpu-patch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Install Windows 98
+        3. Install the CPU patch
       
     </span>
   </a>
@@ -894,10 +861,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-install-the-cpu-patch" class="md-nav__link">
+  <a href="#4-start-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Install the CPU patch
+        4. Start Windows
       
     </span>
   </a>
@@ -905,43 +872,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-run-windows-again" class="md-nav__link">
+  <a href="#5-install-legacyshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Run Windows again
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-install-legacyshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Install LegacyShot
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-try-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. Try it
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#limits-of-this-machine" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Limits of this machine
+        5. Install LegacyShot
       
     </span>
   </a>
@@ -969,8 +903,7 @@
 
 
 <h1 id="windows-98">Windows 98<a class="headerlink" href="#windows-98" title="Permanent link">&para;</a></h1>
-<p>This tutorial installs Windows 98 in a QEMU machine and then installs
-LegacyShot.</p>
+<p>This tutorial installs <a href="https://betawiki.net/wiki/Windows_98">Windows 98</a> in a QEMU machine and then installs LegacyShot.</p>
 <h2 id="machine">Machine<a class="headerlink" href="#machine" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1006,7 +939,7 @@ LegacyShot.</p>
 </tr>
 <tr>
 <td>KVM</td>
-<td>off, because Win98 is not stable with it</td>
+<td>Off</td>
 </tr>
 <tr>
 <td>ISO</td>
@@ -1017,69 +950,45 @@ LegacyShot.</p>
 <p>Do not raise the RAM above 512 MB. Windows 98 setup can stop with a memory
 error on a bigger machine.</p>
 <h2 id="1-get-the-iso">1. Get the ISO<a class="headerlink" href="#1-get-the-iso" title="Permanent link">&para;</a></h2>
-<p>Use a Windows 98 or 98 Second Edition CD image that can boot.</p>
-<div class="highlight"><pre><span></span><code>isos/win98.iso
-</code></pre></div>
-<h2 id="2-make-the-disk-and-start">2. Make the disk and start<a class="headerlink" href="#2-make-the-disk-and-start" title="Permanent link">&para;</a></h2>
+<p>Use a Windows 98 Second Edition (SE) CD image that can boot, and rename the ISO image file to <strong>win98.iso</strong> and place it under the <code>isos/</code> folder.</p>
+<h2 id="2-install-windows">2. Install Windows<a class="headerlink" href="#2-install-windows" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>install<span class="w"> </span>--type<span class="o">=</span>win98
 </code></pre></div>
-<p>A QEMU window opens. With a bootable CD you see this menu:</p>
-<div class="highlight"><pre><span></span><code>1. Start Windows 98 Setup from CD-ROM
-2. Start computer with CD-ROM support
-3. Start computer without CD-ROM support
-</code></pre></div>
-<p>Pick <strong>1</strong> and press Enter.</p>
-<h2 id="3-install-windows-98">3. Install Windows 98<a class="headerlink" href="#3-install-windows-98" title="Permanent link">&para;</a></h2>
+<p>This command will create a new disk and boot from CD. If you've installed Windows 98 before, don't reinstall it unless the operating system broke itself.</p>
+<p>The Windows setup will guide you to install the operating system, and follow every step without skipping.</p>
+<h2 id="3-install-the-cpu-patch">3. Install the CPU patch<a class="headerlink" href="#3-install-the-cpu-patch" title="Permanent link">&para;</a></h2>
+<p>On a host machine, the CPU might be too new for Windows 98, so you will have to apply patches on the system files using the <a href="https://github.com/JHRobotics/patcher9x">patcher9x</a> tool.</p>
 <ol>
-<li>The setup checks the disk. Press Enter to continue.</li>
-<li>The setup asks about a partition. Let it create one on the free space.</li>
-<li>Windows restarts. Let it.</li>
-<li>Confirm the format of the C: drive as FAT32.</li>
-<li>The setup copies the files and restarts twice.</li>
-<li>Type your product key when asked.</li>
-<li>Pick your country, keyboard and time zone.</li>
-<li>Create a startup disk when asked, or click <strong>Cancel</strong>.</li>
-<li>Wait for the first Windows desktop.</li>
+<li>Get patcher9x floppy image from <a href="https://github.com/JHRobotics/patcher9x/releases">https://github.com/JHRobotics/patcher9x/releases</a>.</li>
+<li>Put <strong>patcher9x.img</strong> or <strong>patcher9x.ima</strong> in <code>isos/</code> folder.</li>
+<li>Run:</li>
 </ol>
-<p>The setup can take 20 to 40 minutes without KVM. The window looks frozen for
-some minutes. This is normal.</p>
-<h2 id="4-install-the-cpu-patch">4. Install the CPU patch<a class="headerlink" href="#4-install-the-cpu-patch" title="Permanent link">&para;</a></h2>
-<p>On a fast CPU, Windows 98 can stop with a blue screen. To stop this:</p>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>win98<span class="w"> </span>--patch9x
 </code></pre></div>
-<p>Apply the patch from the menu, then restart with a normal <code>run</code>.</p>
-<h2 id="5-run-windows-again">5. Run Windows again<a class="headerlink" href="#5-run-windows-again" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Run the <code>patch9x</code> command and follow the menu.</li>
+<li>Once the patches applied, restart the machine without the <code>--patch9x</code> flag from the run command.</li>
+</ol>
+<h2 id="4-start-windows">4. Start Windows<a class="headerlink" href="#4-start-windows" title="Permanent link">&para;</a></h2>
+<p>Once Windows setup is done copying the files from the CD and the patcher9x patches applied, boot it through the hard disk, not from the CD.</p>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>win98
 </code></pre></div>
-<p>Windows 98 needs the CD for some driver changes. Keep the ISO in <code>isos/</code>.</p>
-<h2 id="6-install-legacyshot">6. Install LegacyShot<a class="headerlink" href="#6-install-legacyshot" title="Permanent link">&para;</a></h2>
+<p>Finish every remaining setup, and once Windows lets you through the Desktop, you can shut down the system safely.</p>
+<h2 id="5-install-legacyshot">5. Install LegacyShot<a class="headerlink" href="#5-install-legacyshot" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>make<span class="w"> </span>all
 scripts/ship.sh
-scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>win98<span class="w"> </span>--ship
 </code></pre></div>
-<p>In Windows 98:</p>
+<p>Then start the machine with the installer CD:</p>
+<div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>win98<span class="w"> </span>--ship
+</code></pre></div>
+<p>Once Windows is ready:</p>
 <ol>
 <li>Open <strong>My Computer</strong>.</li>
 <li>Open the CD drive.</li>
 <li>Double-click <code>LEGACYSHOT.EXE</code>.</li>
 <li>Follow the setup.</li>
-<li>Right-click the desktop and pick <strong>Refresh</strong> if the Start menu does not
-   show the program.</li>
+<li>Restart the machine (optional but recommended).</li>
 </ol>
-<h2 id="7-try-it">7. Try it<a class="headerlink" href="#7-try-it" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Right-click the camera icon in the tray.</li>
-<li>Pick <strong>Capture &gt; Region</strong> and drag a box.</li>
-<li>The file goes to the Desktop.</li>
-</ol>
-<p>To test the video player, copy an AVI file with PCM sound into the machine
-with a second CD image. The machine has no host audio, so you cannot hear it.</p>
-<h2 id="limits-of-this-machine">Limits of this machine<a class="headerlink" href="#limits-of-this-machine" title="Permanent link">&para;</a></h2>
-<ul>
-<li>No host sound.</li>
-<li>No shared folder.</li>
-<li>128 MB of RAM is enough for a short recording.</li>
-</ul>
 
 
 

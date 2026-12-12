@@ -757,6 +757,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-qemu-window-stops-for-a-few-seconds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The QEMU window stops for a few seconds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#no-sound-in-a-recording" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -934,6 +945,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-qemu-window-stops-for-a-few-seconds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The QEMU window stops for a few seconds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#no-sound-in-a-recording" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1055,8 +1077,7 @@
 <h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h1>
 <h2 id="the-tray-icon-does-not-show">The tray icon does not show<a class="headerlink" href="#the-tray-icon-does-not-show" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Click the small arrow on the left of the clock. Windows XP and 2000 hide
-   new icons there.</li>
+<li>Click the small arrow on the left of the clock. Windows XP and 2000 hide new icons there.</li>
 <li>Start the program again from the Start menu.</li>
 <li>Check that only one copy runs. The program closes a second copy by itself.</li>
 </ol>
@@ -1088,17 +1109,31 @@
 </tbody>
 </table>
 <h2 id="the-program-does-not-show-the-picture">The program does not show the picture<a class="headerlink" href="#the-program-does-not-show-the-picture" title="Permanent link">&para;</a></h2>
-<p>On Windows 95 and 98, the desktop can be 256 colors. Some pictures have more
-colors. The viewer still opens them, but the colors can look wrong. Change the
-color depth in <strong>Display Properties</strong>, or let the program save in 8-bit.</p>
+<p>On Windows 95 and 98, the desktop can be 256 colors. Some pictures have more colors. The viewer still opens them, but the colors can look wrong. Change the color depth in <strong>Display Properties</strong>, or let the program save in 8-bit.</p>
 <h2 id="a-capture-is-black">A capture is black<a class="headerlink" href="#a-capture-is-black" title="Permanent link">&para;</a></h2>
-<p>Some old programs draw directly into the screen memory. The standard capture
-code cannot always read that memory. Try <strong>Capture &gt; Window</strong> instead.</p>
+<p>Some old programs draw directly into the screen memory. The standard capture code cannot always read that memory. Try <strong>Capture &gt; Window</strong> instead.</p>
+<h2 id="the-qemu-window-stops-for-a-few-seconds">The QEMU window stops for a few seconds<a class="headerlink" href="#the-qemu-window-stops-for-a-few-seconds" title="Permanent link">&para;</a></h2>
+<p>On Windows 98 and Windows 2000 the QEMU window can stop for a few seconds. The operating system keeps running. This is a problem of the emulated hardware, not a LegacyShot problem. Opening the Control Panel is one action that can start it.</p>
+<p>Check the video card first, because the QEMU window paints what the guest draws:</p>
+<ol>
+<li>Start the machine with <code>--vga=cirrus-noblit</code>. This is the Cirrus card without its 2D engine. Windows still finds the same card.</li>
+</ol>
+<div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>win2k<span class="w"> </span>--vga<span class="o">=</span>cirrus-noblit
+</code></pre></div>
+<ol>
+<li>If the stops are gone, keep this option. If not, try <code>--vga=std</code>.</li>
+</ol>
+<div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>win2k<span class="w"> </span>--vga<span class="o">=</span>std
+</code></pre></div>
+<p>The standard VGA card gives 640x480 with 16 colors until you install a driver for it. Windows may ask for the video driver at the first start.</p>
+<ol>
+<li>If the stops are still there, test the network card with <code>--no-net</code>, and the sound card by leaving <code>--sound</code> out.</li>
+</ol>
+<p>The <code>install</code> command always adds the sound card, so Windows has the driver ready. It also uses the Cirrus card unless you give <code>--vga</code>.</p>
+<p>To see the QEMU messages, start QEMU from a terminal. Lines like <code>main-loop: WARNING: I/O thread spun</code> or <code>sb16: warning:</code> help to find the slow part.</p>
 <h2 id="no-sound-in-a-recording">No sound in a recording<a class="headerlink" href="#no-sound-in-a-recording" title="Permanent link">&para;</a></h2>
-<p>Check that <strong>Capture sound</strong> is on in the <strong>Record</strong> tab of the
-Preferences window.</p>
-<p>The recorder needs a recording input. To record the sound of the computer,
-the input must be <strong>Stereo Mix</strong> (or <strong>What U Hear</strong>). To show it:</p>
+<p>Check that <strong>Capture sound</strong> is on in the <strong>Record</strong> tab of the Preferences window.</p>
+<p>The recorder needs a recording input. To record the sound of the computer, the input must be <strong>Stereo Mix</strong> (or <strong>What U Hear</strong>). To show it:</p>
 <ol>
 <li>Open <strong>Control Panel &gt; Sounds and Audio Devices</strong>.</li>
 <li>Click <strong>Volume</strong> on the <strong>Audio</strong> tab.</li>
@@ -1106,25 +1141,20 @@ the input must be <strong>Stereo Mix</strong> (or <strong>What U Hear</strong>).
 <li>Tick <strong>Stereo Mix</strong>, then click <strong>OK</strong>.</li>
 <li>In the mixer, untick <strong>Mute</strong> under <strong>Stereo Mix</strong>.</li>
 </ol>
-<p>On Windows 95, 98 and ME the names and the steps are a little different.
-Look for the mixer in <strong>Start &gt; Programs &gt; Accessories &gt; Multimedia</strong>.</p>
-<p>If the recorder shows "The sound device could not be opened.", the computer
-has no free input, or another program holds it.</p>
+<p>On Windows 95, 98 and ME the names and the steps are a little different. Look for the mixer in <strong>Start &gt; Programs &gt; Accessories &gt; Multimedia</strong>.</p>
+<p>If the recorder shows "The sound device could not be opened.", the computer has no free input, or another program holds it.</p>
 <h2 id="no-sound-in-the-video-player">No sound in the video player<a class="headerlink" href="#no-sound-in-the-video-player" title="Permanent link">&para;</a></h2>
 <p>Check these points:</p>
 <ol>
 <li>Is the file an AVI file?</li>
-<li>Does the file hold a PCM sound track? The player supports no other sound
-   format, for example no MP3.</li>
+<li>Does the file hold a PCM sound track? The player supports no other sound format, for example no MP3.</li>
 <li>Is the volume slider greyed out? Then the file has no PCM sound.</li>
 </ol>
 <p>Files that LegacyShot records have no sound track.</p>
 <h2 id="the-volume-slider-does-nothing">The volume slider does nothing<a class="headerlink" href="#the-volume-slider-does-nothing" title="Permanent link">&para;</a></h2>
-<p>Move the slider during play. The new level is used at the next sound buffer,
-about a quarter of a second later.</p>
+<p>Move the slider during play. The new level is used at the next sound buffer, about a quarter of a second later.</p>
 <h2 id="the-recorder-makes-a-broken-file">The recorder makes a broken file<a class="headerlink" href="#the-recorder-makes-a-broken-file" title="Permanent link">&para;</a></h2>
-<p>Press <strong>Stop</strong> before you quit the program. A running recording is closed when
-you quit, but a power loss leaves a broken file.</p>
+<p>Press <strong>Stop</strong> before you quit the program. A running recording is closed when you quit, but a power loss leaves a broken file.</p>
 <h2 id="the-virtual-machine-is-very-slow">The virtual machine is very slow<a class="headerlink" href="#the-virtual-machine-is-very-slow" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Check <code>/dev/kvm</code> on the host. It must be readable and writable.</li>
@@ -1132,11 +1162,9 @@ you quit, but a power loss leaves a broken file.</p>
 <li><code>scripts/vm.sh list</code> shows if KVM is on for each type.</li>
 </ul>
 <h2 id="missing-iso-error">"missing iso" error<a class="headerlink" href="#missing-iso-error" title="Permanent link">&para;</a></h2>
-<p>The script reads <code>isos/&lt;type&gt;.iso</code>. Rename your CD image to that name.
-Example: <code>isos/winxp32.iso</code>.</p>
+<p>The script reads <code>isos/&lt;type&gt;.iso</code>. Rename your CD image to that name. Example: <code>isos/winxp32.iso</code>.</p>
 <h2 id="installer-missing-error">"installer missing" error<a class="headerlink" href="#installer-missing-error" title="Permanent link">&para;</a></h2>
-<p>Run <code>make all</code> and <code>scripts/ship.sh</code> first. Then try
-<code>scripts/vm.sh run --type=&lt;t&gt; --ship</code> again.</p>
+<p>Run <code>make all</code> and <code>scripts/ship.sh</code> first. Then try <code>scripts/vm.sh run --type=&lt;t&gt; --ship</code> again.</p>
 <h2 id="build-errors">Build errors<a class="headerlink" href="#build-errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1148,7 +1176,7 @@ Example: <code>isos/winxp32.iso</code>.</p>
 <tbody>
 <tr>
 <td><code>missing Open Watcom</code></td>
-<td>Set <code>WATCOM</code>, or install Watcom to <code>/opt/watcom</code>.</td>
+<td>Set <code>WATCOM</code>, or install Watcom to <code>opt/watcom</code>.</td>
 </tr>
 <tr>
 <td><code>undefined reference to __imp__waveOutOpen@24</code></td>

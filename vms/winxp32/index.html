@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#windows-xp" class="md-skip">
+        <a href="#windows-xp-32-bit" class="md-skip">
           Skip to content
         </a>
       
@@ -676,10 +676,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-make-the-disk-and-start" class="md-nav__link">
+  <a href="#2-install-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Make the disk and start
+        2. Install Windows
       
     </span>
   </a>
@@ -687,10 +687,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-install-windows-xp" class="md-nav__link">
+  <a href="#3-start-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Install Windows XP
+        3. Start Windows
       
     </span>
   </a>
@@ -698,54 +698,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-run-windows-again" class="md-nav__link">
+  <a href="#4-install-legacyshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Run Windows again
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-install-legacyshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Install LegacyShot
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-try-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Try it
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#note-on-activation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Note on activation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#limits-of-this-machine" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Limits of this machine
+        4. Install LegacyShot
       
     </span>
   </a>
@@ -872,10 +828,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-make-the-disk-and-start" class="md-nav__link">
+  <a href="#2-install-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Make the disk and start
+        2. Install Windows
       
     </span>
   </a>
@@ -883,10 +839,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-install-windows-xp" class="md-nav__link">
+  <a href="#3-start-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Install Windows XP
+        3. Start Windows
       
     </span>
   </a>
@@ -894,54 +850,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-run-windows-again" class="md-nav__link">
+  <a href="#4-install-legacyshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Run Windows again
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-install-legacyshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Install LegacyShot
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-try-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Try it
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#note-on-activation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Note on activation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#limits-of-this-machine" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Limits of this machine
+        4. Install LegacyShot
       
     </span>
   </a>
@@ -968,9 +880,9 @@
   
 
 
-<h1 id="windows-xp">Windows XP<a class="headerlink" href="#windows-xp" title="Permanent link">&para;</a></h1>
-<p>This tutorial installs the 32-bit Windows XP Professional in a QEMU machine
-and then installs LegacyShot.</p>
+<h1 id="windows-xp-32-bit">Windows XP 32-bit<a class="headerlink" href="#windows-xp-32-bit" title="Permanent link">&para;</a></h1>
+<p>This tutorial installs the <a href="https://betawiki.net/wiki/Windows_XP">Windows XP Professional (32-bit)</a> in a QEMU machine and then installs LegacyShot.</p>
+<p>For the 64-bit version, read <a href="../winxp64/">Windows XP x64</a>.</p>
 <h2 id="machine">Machine<a class="headerlink" href="#machine" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1018,76 +930,33 @@ and then installs LegacyShot.</p>
 </tr>
 </tbody>
 </table>
-<p>For the 64-bit XP, read <a href="../winxp64/">Windows XP x64</a>.</p>
 <h2 id="1-get-the-iso">1. Get the ISO<a class="headerlink" href="#1-get-the-iso" title="Permanent link">&para;</a></h2>
-<p>Use a Windows XP Professional CD image that can boot, with Service Pack 2 or
-Service Pack 3.</p>
-<div class="highlight"><pre><span></span><code>isos/winxp32.iso
-</code></pre></div>
-<h2 id="2-make-the-disk-and-start">2. Make the disk and start<a class="headerlink" href="#2-make-the-disk-and-start" title="Permanent link">&para;</a></h2>
+<p>Use a Windows XP CD image that can boot, and rename the ISO image file to <strong>winxp32.iso</strong> and place it under the <code>isos/</code> folder.</p>
+<h2 id="2-install-windows">2. Install Windows<a class="headerlink" href="#2-install-windows" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>install<span class="w"> </span>--type<span class="o">=</span>winxp32
 </code></pre></div>
-<p>Press a key when the screen says <strong>Press any key to boot from CD</strong>.</p>
-<h2 id="3-install-windows-xp">3. Install Windows XP<a class="headerlink" href="#3-install-windows-xp" title="Permanent link">&para;</a></h2>
-<ol>
-<li>The text setup loads its drivers. Press Enter at the welcome screen.</li>
-<li>Press <strong>F8</strong> to agree to the license.</li>
-<li>Press <strong>C</strong> to create a partition. Use the full disk.</li>
-<li>Pick the partition and press Enter.</li>
-<li>Format it as NTFS. A quick format is faster.</li>
-<li>The setup copies files and restarts. Let it.</li>
-<li>Press a key to boot from the CD again when asked.</li>
-<li>The graphical setup starts. Click <strong>Next</strong>.</li>
-<li>Set the region and the keyboard. Click <strong>Next</strong>.</li>
-<li>Type your name and your company name.</li>
-<li>Type the product key.</li>
-<li>Type a computer name and an administrator password.</li>
-<li>Set the date, the time and the time zone.</li>
-<li>Pick <strong>Typical settings</strong> for the network.</li>
-<li>Pick a workgroup. This does not matter for LegacyShot.</li>
-<li>Let Windows restart.</li>
-<li>At the welcome screen, click your user name to log on.</li>
-<li>Click <strong>Next</strong> through the first-start pages. Skip the registration and
-    the Internet setup.</li>
-</ol>
-<p>Windows may show a message about the display driver. The Cirrus card works
-with the standard VGA driver, so this is normal.</p>
-<h2 id="4-run-windows-again">4. Run Windows again<a class="headerlink" href="#4-run-windows-again" title="Permanent link">&para;</a></h2>
+<p>This command will create a new disk and boot from CD. If you've installed Windows XP before, don't reinstall it unless the operating system broke itself.</p>
+<p>The Windows setup will guide you to install the operating system, and follow every step without skipping.</p>
+<h2 id="3-start-windows">3. Start Windows<a class="headerlink" href="#3-start-windows" title="Permanent link">&para;</a></h2>
+<p>Once Windows setup is done copying the files from the CD, boot it through the hard disk, not from the CD.</p>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>winxp32
 </code></pre></div>
-<h2 id="5-install-legacyshot">5. Install LegacyShot<a class="headerlink" href="#5-install-legacyshot" title="Permanent link">&para;</a></h2>
+<p>Finish every remaining setup, and once Windows lets you through the Desktop, you can shut down the system safely.</p>
+<h2 id="4-install-legacyshot">4. Install LegacyShot<a class="headerlink" href="#4-install-legacyshot" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>make<span class="w"> </span>all
 scripts/ship.sh
-scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>winxp32<span class="w"> </span>--ship
 </code></pre></div>
-<p>In Windows XP:</p>
+<p>Then start the machine with the installer CD:</p>
+<div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>winxp32<span class="w"> </span>--ship
+</code></pre></div>
+<p>Once Windows is ready:</p>
 <ol>
 <li>Open <strong>My Computer</strong>.</li>
 <li>Open the CD drive.</li>
 <li>Double-click <code>LEGACYSHOT.EXE</code>.</li>
-<li>Follow the setup. Windows XP may show a warning about an unknown publisher.
-   Click <strong>Run</strong>.</li>
-<li>Look for the camera icon in the tray.</li>
+<li>Follow the setup.</li>
+<li>Log off and log on again.</li>
 </ol>
-<h2 id="6-try-it">6. Try it<a class="headerlink" href="#6-try-it" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Right-click the camera icon.</li>
-<li>Pick <strong>Record &gt; Start</strong>.</li>
-<li>Wait a few seconds and pick <strong>Record &gt; Stop</strong>.</li>
-<li>Open the AVI file from the Desktop.</li>
-</ol>
-<p>To test the sound, copy an AVI file with PCM sound into the machine. The
-machine has no host audio, so you cannot hear it.</p>
-<h2 id="note-on-activation">Note on activation<a class="headerlink" href="#note-on-activation" title="Permanent link">&para;</a></h2>
-<p>The machine has no network, so Windows XP cannot activate itself. It runs for
-30 days without activation. Make a copy of <code>vms/winxp32/disk.qcow2</code> after the
-setup, and put it back when the 30 days are over.</p>
-<h2 id="limits-of-this-machine">Limits of this machine<a class="headerlink" href="#limits-of-this-machine" title="Permanent link">&para;</a></h2>
-<ul>
-<li>No host sound.</li>
-<li>No shared folder.</li>
-<li>512 MB of RAM is enough for a full screen recording.</li>
-</ul>
 
 
 

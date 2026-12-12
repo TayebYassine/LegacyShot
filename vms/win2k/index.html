@@ -648,10 +648,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-make-the-disk-and-start" class="md-nav__link">
+  <a href="#2-install-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Make the disk and start
+        2. Install Windows
       
     </span>
   </a>
@@ -659,10 +659,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-install-windows-2000" class="md-nav__link">
+  <a href="#3-start-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Install Windows 2000
+        3. Start Windows
       
     </span>
   </a>
@@ -670,54 +670,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-run-windows-again" class="md-nav__link">
+  <a href="#4-install-legacyshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Run Windows again
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-install-legacyshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Install LegacyShot
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-try-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Try it
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#if-the-setup-hangs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        If the setup hangs
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#limits-of-this-machine" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Limits of this machine
+        4. Install LegacyShot
       
     </span>
   </a>
@@ -872,10 +828,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-make-the-disk-and-start" class="md-nav__link">
+  <a href="#2-install-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Make the disk and start
+        2. Install Windows
       
     </span>
   </a>
@@ -883,10 +839,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-install-windows-2000" class="md-nav__link">
+  <a href="#3-start-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Install Windows 2000
+        3. Start Windows
       
     </span>
   </a>
@@ -894,54 +850,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-run-windows-again" class="md-nav__link">
+  <a href="#4-install-legacyshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Run Windows again
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-install-legacyshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Install LegacyShot
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-try-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Try it
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#if-the-setup-hangs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        If the setup hangs
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#limits-of-this-machine" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Limits of this machine
+        4. Install LegacyShot
       
     </span>
   </a>
@@ -969,8 +881,7 @@
 
 
 <h1 id="windows-2000">Windows 2000<a class="headerlink" href="#windows-2000" title="Permanent link">&para;</a></h1>
-<p>This tutorial installs Windows 2000 Professional in a QEMU machine and then
-installs LegacyShot.</p>
+<p>This tutorial installs <a href="https://betawiki.net/wiki/Windows_2000">Windows 2000 Professional</a> in a QEMU machine and then installs LegacyShot.</p>
 <h2 id="machine">Machine<a class="headerlink" href="#machine" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1006,7 +917,7 @@ installs LegacyShot.</p>
 </tr>
 <tr>
 <td>KVM</td>
-<td>on when the host allows it</td>
+<td>On</td>
 </tr>
 <tr>
 <td>ISO</td>
@@ -1014,83 +925,34 @@ installs LegacyShot.</p>
 </tr>
 </tbody>
 </table>
-<p>The <code>pentium3</code> CPU is important. With a very new CPU model, the Windows 2000
-setup can stop for a long time near the start, before the disk page. This is
-a bug in the old setup code.</p>
+<p>The <code>pentium3</code> CPU is important. With a very new CPU model, the Windows 2000 setup can stop for a long time near the start.</p>
 <h2 id="1-get-the-iso">1. Get the ISO<a class="headerlink" href="#1-get-the-iso" title="Permanent link">&para;</a></h2>
-<p>Use a Windows 2000 Professional CD image that can boot.</p>
-<div class="highlight"><pre><span></span><code>isos/win2k.iso
-</code></pre></div>
-<h2 id="2-make-the-disk-and-start">2. Make the disk and start<a class="headerlink" href="#2-make-the-disk-and-start" title="Permanent link">&para;</a></h2>
+<p>Use a Windows 2000 Professional CD image that can boot, and rename the ISO image file to <strong>win2k.iso</strong> and place it under the <code>isos/</code> folder.</p>
+<h2 id="2-install-windows">2. Install Windows<a class="headerlink" href="#2-install-windows" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>install<span class="w"> </span>--type<span class="o">=</span>win2k
 </code></pre></div>
-<p>Press a key when the screen says <strong>Press any key to boot from CD</strong>.</p>
-<h2 id="3-install-windows-2000">3. Install Windows 2000<a class="headerlink" href="#3-install-windows-2000" title="Permanent link">&para;</a></h2>
-<ol>
-<li>The text setup copies its files. This takes some minutes.</li>
-<li>Press Enter at the welcome screen.</li>
-<li>Press <strong>C</strong> to create a partition. Use the full disk.</li>
-<li>Pick the partition and press Enter.</li>
-<li>Format it as NTFS. A quick format is faster.</li>
-<li>The setup copies the files and restarts.</li>
-<li>Press a key to boot from the CD again when asked. The script keeps the CD
-   attached for this step.</li>
-<li>Click <strong>Next</strong> on the welcome page.</li>
-<li>Let Windows find the devices and click <strong>Next</strong>.</li>
-<li>Pick your region and keyboard. Click <strong>Next</strong>.</li>
-<li>Type your name and your company name.</li>
-<li>Type the product key.</li>
-<li>Type a computer name and an administrator password.</li>
-<li>Set the date, the time and the time zone.</li>
-<li>Let Windows install the network parts. Pick <strong>Typical settings</strong>.</li>
-<li>Pick <strong>No, this computer is not on a network</strong>, or a workgroup. This does
-    not matter for LegacyShot.</li>
-<li>Click <strong>Finish</strong>. Restart when asked.</li>
-</ol>
-<h2 id="4-run-windows-again">4. Run Windows again<a class="headerlink" href="#4-run-windows-again" title="Permanent link">&para;</a></h2>
+<p>This command will create a new disk and boot from CD. If you've installed Windows 2000 before, don't reinstall it unless the operating system broke itself.</p>
+<p>The Windows setup will guide you to install the operating system, and follow every step without skipping.</p>
+<h2 id="3-start-windows">3. Start Windows<a class="headerlink" href="#3-start-windows" title="Permanent link">&para;</a></h2>
+<p>Once Windows setup is done copying the files from the CD, boot it through the hard disk, not from the CD.</p>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>win2k
 </code></pre></div>
-<h2 id="5-install-legacyshot">5. Install LegacyShot<a class="headerlink" href="#5-install-legacyshot" title="Permanent link">&para;</a></h2>
+<p>Finish every remaining setup, and once Windows lets you through the Desktop, you can shut down the system safely.</p>
+<h2 id="4-install-legacyshot">4. Install LegacyShot<a class="headerlink" href="#4-install-legacyshot" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>make<span class="w"> </span>all
 scripts/ship.sh
-scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>win2k<span class="w"> </span>--ship
 </code></pre></div>
-<p>In Windows 2000:</p>
+<p>Then start the machine with the installer CD:</p>
+<div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>win2k<span class="w"> </span>--ship
+</code></pre></div>
+<p>Once Windows is ready:</p>
 <ol>
 <li>Open <strong>My Computer</strong>.</li>
 <li>Open the CD drive.</li>
 <li>Double-click <code>LEGACYSHOT.EXE</code>.</li>
 <li>Follow the setup.</li>
-<li>Log off and log on again if the tray icon does not show.</li>
+<li>Log off and log on again.</li>
 </ol>
-<h2 id="6-try-it">6. Try it<a class="headerlink" href="#6-try-it" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Right-click the camera icon.</li>
-<li>Pick <strong>Capture &gt; Full screen</strong>.</li>
-<li>Open the file from the Desktop.</li>
-<li>Open the video player with an AVI file.</li>
-</ol>
-<h2 id="if-the-setup-hangs">If the setup hangs<a class="headerlink" href="#if-the-setup-hangs" title="Permanent link">&para;</a></h2>
-<p>If the text page stops at "Setup is starting Windows 2000" for more than ten
-minutes:</p>
-<ol>
-<li>Close the QEMU window.</li>
-<li>Delete the disk:</li>
-</ol>
-<div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>uninstall<span class="w"> </span>--type<span class="o">=</span>win2k
-</code></pre></div>
-<ol>
-<li>Make it again with <code>scripts/vm.sh install --type=win2k</code>.</li>
-<li>Add <code>--no-kvm</code> if the host CPU is very new:</li>
-</ol>
-<div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>install<span class="w"> </span>--type<span class="o">=</span>win2k<span class="w"> </span>--no-kvm
-</code></pre></div>
-<h2 id="limits-of-this-machine">Limits of this machine<a class="headerlink" href="#limits-of-this-machine" title="Permanent link">&para;</a></h2>
-<ul>
-<li>No host sound.</li>
-<li>No shared folder.</li>
-<li>The network card uses the AMD PCnet driver from the Windows CD.</li>
-</ul>
 
 
 

@@ -592,10 +592,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-make-the-disk-and-start" class="md-nav__link">
+  <a href="#2-install-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Make the disk and start
+        2. Install Windows
       
     </span>
   </a>
@@ -603,10 +603,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-install-windows-me" class="md-nav__link">
+  <a href="#3-install-the-cpu-patch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Install Windows ME
+        3. Install the CPU patch
       
     </span>
   </a>
@@ -614,10 +614,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-install-the-cpu-patch" class="md-nav__link">
+  <a href="#4-start-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Install the CPU patch
+        4. Start Windows
       
     </span>
   </a>
@@ -625,43 +625,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-run-windows-again" class="md-nav__link">
+  <a href="#5-install-legacyshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Run Windows again
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-install-legacyshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Install LegacyShot
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-try-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. Try it
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#limits-of-this-machine" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Limits of this machine
+        5. Install LegacyShot
       
     </span>
   </a>
@@ -872,10 +839,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-make-the-disk-and-start" class="md-nav__link">
+  <a href="#2-install-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Make the disk and start
+        2. Install Windows
       
     </span>
   </a>
@@ -883,10 +850,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-install-windows-me" class="md-nav__link">
+  <a href="#3-install-the-cpu-patch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Install Windows ME
+        3. Install the CPU patch
       
     </span>
   </a>
@@ -894,10 +861,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-install-the-cpu-patch" class="md-nav__link">
+  <a href="#4-start-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Install the CPU patch
+        4. Start Windows
       
     </span>
   </a>
@@ -905,43 +872,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-run-windows-again" class="md-nav__link">
+  <a href="#5-install-legacyshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Run Windows again
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-install-legacyshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Install LegacyShot
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-try-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. Try it
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#limits-of-this-machine" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Limits of this machine
+        5. Install LegacyShot
       
     </span>
   </a>
@@ -969,8 +903,7 @@
 
 
 <h1 id="windows-me">Windows ME<a class="headerlink" href="#windows-me" title="Permanent link">&para;</a></h1>
-<p>This tutorial installs Windows Millennium Edition in a QEMU machine and then
-installs LegacyShot.</p>
+<p>This tutorial installs <a href="https://betawiki.net/wiki/Windows_Me">Windows Millennium Edition</a> in a QEMU machine and then installs LegacyShot.</p>
 <h2 id="machine">Machine<a class="headerlink" href="#machine" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1016,70 +949,45 @@ installs LegacyShot.</p>
 </table>
 <p>Do not raise the RAM above 512 MB. ME setup can fail on a bigger machine.</p>
 <h2 id="1-get-the-iso">1. Get the ISO<a class="headerlink" href="#1-get-the-iso" title="Permanent link">&para;</a></h2>
-<p>Use a Windows ME CD image that can boot.</p>
-<div class="highlight"><pre><span></span><code>isos/winme.iso
-</code></pre></div>
-<h2 id="2-make-the-disk-and-start">2. Make the disk and start<a class="headerlink" href="#2-make-the-disk-and-start" title="Permanent link">&para;</a></h2>
+<p>Use a Windows ME CD image that can boot, and rename the ISO image file to <strong>winme.iso</strong> and place it under the <code>isos/</code> folder.</p>
+<h2 id="2-install-windows">2. Install Windows<a class="headerlink" href="#2-install-windows" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>install<span class="w"> </span>--type<span class="o">=</span>winme
 </code></pre></div>
-<p>With a bootable CD you see a menu with two items:</p>
-<div class="highlight"><pre><span></span><code>1. Boot from Hard Disk
-2. Boot from CD-ROM
-</code></pre></div>
-<p>Pick <strong>2</strong>. A second menu starts the setup:</p>
-<div class="highlight"><pre><span></span><code>1. Help
-2. Start Windows ME Setup
-3. Start Windows ME without CD-ROM support
-</code></pre></div>
-<p>Pick <strong>2</strong>.</p>
-<h2 id="3-install-windows-me">3. Install Windows ME<a class="headerlink" href="#3-install-windows-me" title="Permanent link">&para;</a></h2>
+<p>This command will create a new disk and boot from CD. If you've installed Windows ME before, don't reinstall it unless the operating system broke itself.</p>
+<p>The Windows setup will guide you to install the operating system, and follow every step without skipping.</p>
+<h2 id="3-install-the-cpu-patch">3. Install the CPU patch<a class="headerlink" href="#3-install-the-cpu-patch" title="Permanent link">&para;</a></h2>
+<p>On a host machine, the CPU might be too new for Windows ME, so you will have to apply patches on the system files using the <a href="https://github.com/JHRobotics/patcher9x">patcher9x</a> tool.</p>
 <ol>
-<li>The setup checks the disk and asks about a partition. Let it create one.</li>
-<li>Windows restarts. Let it.</li>
-<li>Format the C: drive as FAT32.</li>
-<li>The setup copies the files and restarts.</li>
-<li>Type your product key.</li>
-<li>Pick your country, keyboard and time zone.</li>
-<li>Skip the startup disk.</li>
-<li>Wait for the desktop. The first start is slow.</li>
+<li>Get patcher9x floppy image from <a href="https://github.com/JHRobotics/patcher9x/releases">https://github.com/JHRobotics/patcher9x/releases</a>.</li>
+<li>Put <strong>patcher9x.img</strong> or <strong>patcher9x.ima</strong> in <code>isos/</code> folder.</li>
+<li>Run:</li>
 </ol>
-<p>ME has no real DOS mode. Some old tools do not run on it. LegacyShot does.</p>
-<h2 id="4-install-the-cpu-patch">4. Install the CPU patch<a class="headerlink" href="#4-install-the-cpu-patch" title="Permanent link">&para;</a></h2>
-<p>ME can also stop with a blue screen on a fast CPU:</p>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>winme<span class="w"> </span>--patch9x
 </code></pre></div>
-<p>Apply the patch, then restart with a normal <code>run</code>.</p>
-<h2 id="5-run-windows-again">5. Run Windows again<a class="headerlink" href="#5-run-windows-again" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Run the <code>patch9x</code> command and follow the menu.</li>
+<li>Once the patches applied, restart the machine without the <code>--patch9x</code> flag from the run command.</li>
+</ol>
+<h2 id="4-start-windows">4. Start Windows<a class="headerlink" href="#4-start-windows" title="Permanent link">&para;</a></h2>
+<p>Once Windows setup is done copying the files from the CD and the patcher9x patches applied, boot it through the hard disk, not from the CD.</p>
 <div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>winme
 </code></pre></div>
-<h2 id="6-install-legacyshot">6. Install LegacyShot<a class="headerlink" href="#6-install-legacyshot" title="Permanent link">&para;</a></h2>
+<p>Finish every remaining setup, and once Windows lets you through the Desktop, you can shut down the system safely.</p>
+<h2 id="5-install-legacyshot">5. Install LegacyShot<a class="headerlink" href="#5-install-legacyshot" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>make<span class="w"> </span>all
 scripts/ship.sh
-scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>winme<span class="w"> </span>--ship
 </code></pre></div>
-<p>In Windows ME:</p>
+<p>Then start the machine with the installer CD:</p>
+<div class="highlight"><pre><span></span><code>scripts/vm.sh<span class="w"> </span>run<span class="w"> </span>--type<span class="o">=</span>winme<span class="w"> </span>--ship
+</code></pre></div>
+<p>Once Windows is ready:</p>
 <ol>
 <li>Open <strong>My Computer</strong>.</li>
 <li>Open the CD drive.</li>
 <li>Double-click <code>LEGACYSHOT.EXE</code>.</li>
 <li>Follow the setup.</li>
-<li>Look for the camera icon in the tray.</li>
+<li>Restart the machine (optional but recommended).</li>
 </ol>
-<h2 id="7-try-it">7. Try it<a class="headerlink" href="#7-try-it" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Right-click the camera icon.</li>
-<li>Pick <strong>Record &gt; Start</strong>.</li>
-<li>Wait 10 seconds.</li>
-<li>Pick <strong>Record &gt; Stop</strong>.</li>
-<li>Open the AVI file from the Desktop menu.</li>
-</ol>
-<h2 id="limits-of-this-machine">Limits of this machine<a class="headerlink" href="#limits-of-this-machine" title="Permanent link">&para;</a></h2>
-<ul>
-<li>No host sound.</li>
-<li>No shared folder.</li>
-<li>ME restores the system from time to time. This can delete the program
-  settings. It is a normal ME feature.</li>
-</ul>
 
 
 
