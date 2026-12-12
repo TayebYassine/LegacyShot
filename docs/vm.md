@@ -26,8 +26,12 @@ This page explains the common parts. Each Windows version has its own tutorial:
 | `scripts/vm.sh run --type=<t> --patch9x` | Boot the patcher9x floppy  |
 | `scripts/vm.sh uninstall --type=<t>` | Delete all files of one type    |
 
-Options for `install`: `--force` replaces an old disk, `--no-kvm` turns off
-KVM.
+Options for `install`: `--force` replaces an old disk, `--vga=<m>` picks the
+video card, `--no-kvm` turns off KVM.
+
+Options for `run`: `--ship` attaches the LegacyShot CD, `--patch9x` boots the
+patcher9x floppy, `--sound` adds the sound card, `--no-net` starts without a
+network card, `--vga=<m>` picks the video card, `--no-kvm` turns off KVM.
 
 ## The seven types
 
@@ -44,9 +48,14 @@ KVM.
 Every type uses:
 
 - An IDE hard disk with a qcow2 file.
-- A Cirrus VGA card.
-- A Sound Blaster 16 card.
+- A Cirrus VGA card. `--vga=cirrus-noblit` uses the same card without its
+  2D engine, and `--vga=std` uses the standard VGA card.
+- A Sound Blaster 16 card at install. At run it comes only with `--sound`.
 - A network card: AMD PCnet for Win9x and NT, Realtek RTL8139 for XP.
+
+The sound card can make the QEMU window stop for a few seconds on Windows 98
+and 2000. That is why `run` leaves it out by default. Add `--sound` only when
+the test needs sound.
 
 The date and time of the machine follow the host clock.
 
@@ -142,10 +151,18 @@ names only.
 
 ## Test the sound and the video player
 
-The virtual machine has an SB16 card, but QEMU runs without host sound
-(`-audiodev none`). So you can open the video player in the VM, but you cannot
-hear the sound on the host. To test the volume slider by ear, use a real
-machine.
+Add the SB16 card with `--sound`:
+
+```bash
+scripts/vm.sh run --type=win98 --ship --sound
+```
+
+The card is there from install, so Windows already has its driver.
+
+QEMU still runs without host sound (`-audiodev none`). So the guest can play
+sound and LegacyShot can capture it, but you cannot hear it on the host. The
+sound card can also stop the QEMU window for a few seconds. To test the volume
+slider by ear, use a real machine.
 
 ## Windows 9x and patcher9x
 

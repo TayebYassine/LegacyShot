@@ -18,8 +18,9 @@ LegacyShot VM helper (QEMU, no sudo)
 usage:
   scripts/vm.sh help
   scripts/vm.sh list
-  scripts/vm.sh install --type=<t> [--force] [--no-kvm]
-  scripts/vm.sh run --type=<t> [--patch9x] [--ship] [--no-kvm]
+  scripts/vm.sh install --type=<t> [--force] [--vga=<m>] [--no-kvm]
+  scripts/vm.sh run --type=<t> [--patch9x] [--ship] [--sound] [--no-net]
+                            [--vga=<m>] [--no-kvm]
   scripts/vm.sh uninstall --type=<t>
 
 types: win95 win98 winme winnt4 win2k winxp32 winxp64
@@ -29,6 +30,14 @@ Windows ISO: isos/<type>.iso (example: --type=win98 uses isos/win98.iso)
            and boot it (win95, win98 and winme only)
 --ship     run only: attach the LegacyShot installer CD from dist/
            instead of the Windows ISO
+--sound    run only: add the SB16 sound card. It is off by default, because
+           its emulation can stop QEMU for a few seconds on Windows 98 and
+           2000. The install command always adds the card, so Windows has
+           the driver ready
+--no-net   run only: start without a network card, for tests
+--vga=<m>  video card: cirrus (default), cirrus-noblit or std.
+           cirrus-noblit is the Cirrus card without its 2D engine. Use it
+           when the QEMU window stops for seconds on Windows 98 or 2000
 --force    replace an existing disk on install
 --no-kvm   use pure software emulation
 
@@ -85,6 +94,22 @@ find_patch_image() {
     return 1
 }
 
+check_vga() {
+    case "$1" in
+    cirrus | cirrus-noblit | std) return 0 ;;
+    *) return 1 ;;
+    esac
+}
+
+vga_args() {
+    case "$1" in
+    cirrus) printf '%s\n' "-vga" "cirrus" ;;
+    cirrus-noblit) printf '%s\n' "-device" "cirrus-vga,blitter=off" ;;
+    std) printf '%s\n' "-vga" "std" ;;
+    *) die "unknown vga model: $1 (use cirrus, cirrus-noblit or std)" ;;
+    esac
+}
+
 type_iso() {
     local iso="$ISOS/$1.iso"
     [ -f "$iso" ] || die "missing iso: $iso (put the install CD there)"
@@ -92,8 +117,8 @@ type_iso() {
 }
 
 cmd_install() {
-    local type="" iso="" force=0 arg boot disk bin
-    local -a accel=() cpu=()
+    local type="" iso="" force=0 arg boot disk bin vga_name=cirrus
+    local -a accel=() cpu=() vga=()
 
     for arg in "$@"; do
         case "$arg" in
@@ -102,6 +127,7 @@ cmd_install() {
         --patch9x) die "--patch9x is only for 'vm.sh run', not for install" ;;
         --ship) die "--ship is only for 'vm.sh run', not for install" ;;
         --force) force=1 ;;
+        --vga=*) vga_name=${arg#*=} ;;
         --no-kvm) NO_KVM=1 ;;
         *) die "unknown option: $arg" ;;
         esac
@@ -109,6 +135,9 @@ cmd_install() {
 
     [ -n "$type" ] || die "missing --type"
     is_type "$type" || die "unknown type: $type"
+    check_vga "$vga_name" ||
+        die "unknown vga model: $vga_name (use cirrus, cirrus-noblit or std)"
+    mapfile -t vga < <(vga_args "$vga_name")
     iso=$(type_iso "$type")
 
     boot="order=d"
@@ -133,7 +162,7 @@ cmd_install() {
         cpu=(-cpu "$CPU")
     fi
 
-    "$bin" "${accel[@]}" "${cpu[@]}" -M "$MACHINE" -m "$RAM" -vga cirrus \
+    "$bin" "${accel[@]}" "${cpu[@]}" -M "$MACHINE" -m "$RAM" "${vga[@]}" \
         -rtc base=localtime \
         -drive "file=$disk,if=ide,format=qcow2" \
         -drive "file=$iso,media=cdrom" \
@@ -163,9 +192,10 @@ build_installer_iso() {
 }
 
 cmd_run() {
-    local type="" arg bin disk installer version suffix iso patch9x=0 ship=0 boot
+    local type="" arg bin disk installer version suffix iso patch9x=0 ship=0
+    local boot sound_on=0 net_off=0 vga_name=cirrus
     local image
-    local -a accel=() floppy=() cpu=()
+    local -a accel=() floppy=() cpu=() sound=() net=() vga=()
 
     for arg in "$@"; do
         case "$arg" in
@@ -173,6 +203,9 @@ cmd_run() {
         --iso*) die "--iso is gone: put the CD at isos/<type>.iso" ;;
         --patch9x) patch9x=1 ;;
         --ship) ship=1 ;;
+        --sound) sound_on=1 ;;
+        --no-net) net_off=1 ;;
+        --vga=*) vga_name=${arg#*=} ;;
         --no-kvm) NO_KVM=1 ;;
         *) die "unknown option: $arg" ;;
         esac
@@ -194,6 +227,9 @@ cmd_run() {
     fi
 
     load_type "$type"
+    check_vga "$vga_name" ||
+        die "unknown vga model: $vga_name (use cirrus, cirrus-noblit or std)"
+    mapfile -t vga < <(vga_args "$vga_name")
 
     disk="$VMS/$type/disk.qcow2"
     if [ ! -f "$disk" ]; then
@@ -228,13 +264,20 @@ cmd_run() {
     if [ -n "$CPU" ]; then
         cpu=(-cpu "$CPU")
     fi
+    # The SB16 emulation can hold the QEMU loop for a few seconds on
+    # Windows 98 and 2000. Leave the card out unless the test needs sound.
+    if [ "$sound_on" -eq 1 ]; then
+        sound=(-audiodev "none,id=snd0" -device "sb16,audiodev=snd0")
+    fi
+    if [ "$net_off" -eq 0 ]; then
+        net=(-netdev "user,id=net0" -device "$NIC,netdev=net0")
+    fi
 
-    "$bin" "${accel[@]}" "${cpu[@]}" -M "$MACHINE" -m "$RAM" -vga cirrus \
+    "$bin" "${accel[@]}" "${cpu[@]}" -M "$MACHINE" -m "$RAM" "${vga[@]}" \
         -rtc base=localtime \
         -drive "file=$disk,if=ide,format=qcow2" \
         -drive "file=$iso,media=cdrom" \
-        -netdev user,id=net0 -device "$NIC,netdev=net0" \
-        -audiodev none,id=snd0 -device "sb16,audiodev=snd0" \
+        "${net[@]}" "${sound[@]}" \
         -boot "$boot" "${floppy[@]}"
 }
 

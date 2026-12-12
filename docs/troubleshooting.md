@@ -27,6 +27,42 @@ color depth in **Display Properties**, or let the program save in 8-bit.
 Some old programs draw directly into the screen memory. The standard capture
 code cannot always read that memory. Try **Capture > Window** instead.
 
+## The QEMU window stops for a few seconds
+
+On Windows 98 and Windows 2000 the QEMU window can stop for a few seconds. The
+operating system keeps running. This is a problem of the emulated hardware,
+not a LegacyShot problem. Opening the Control Panel is one action that can
+start it.
+
+Check the video card first, because the QEMU window paints what the guest
+draws:
+
+1. Start the machine with `--vga=cirrus-noblit`. This is the Cirrus card
+   without its 2D engine. Windows still finds the same card.
+
+   ```bash
+   scripts/vm.sh run --type=win2k --vga=cirrus-noblit
+   ```
+
+2. If the stops are gone, keep this option. If not, try `--vga=std`.
+
+   ```bash
+   scripts/vm.sh run --type=win2k --vga=std
+   ```
+
+   The standard VGA card gives 640x480 with 16 colors until you install a
+   driver for it. Windows may ask for the video driver at the first start.
+
+3. If the stops are still there, test the network card with `--no-net`, and
+the sound card by leaving `--sound` out.
+
+The `install` command always adds the sound card, so Windows has the driver
+ready. It also uses the Cirrus card unless you give `--vga`.
+
+To see the QEMU messages, start QEMU from a terminal. Lines like
+`main-loop: WARNING: I/O thread spun` or `sb16: warning:` help to find the
+slow part.
+
 ## No sound in a recording
 
 Check that **Capture sound** is on in the **Record** tab of the
