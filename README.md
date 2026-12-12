@@ -139,6 +139,21 @@ INI files or `%APPDATA%`, because Windows 95 has no `%APPDATA%`.
 
 Default output is the Desktop, and the file names use this pattern: `LegacyShot_YYYY-MM-DD_HH-MM-SS.png`
 
+## Documentation
+
+The docs are in `docs/` and use MkDocs with the Material theme. Each Windows
+version from 95 to XP has its own VM tutorial.
+
+```bash
+python3 -m venv .venv-docs
+. .venv-docs/bin/activate
+pip install -r requirements-docs.txt
+mkdocs serve
+```
+
+The `Docs` workflow publishes the site to GitHub Pages when a push changes a
+file in `docs/`.
+
 ## Acknowledgements & AI Assistance
 
 Parts of this project were built with the assistance of AI. The usage of AI helped the development of this project, and I (the author) have to be honest with all users of LegacyShot.

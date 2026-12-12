@@ -1,0 +1,84 @@
+# Troubleshooting
+
+## The tray icon does not show
+
+1. Click the small arrow on the left of the clock. Windows XP and 2000 hide
+   new icons there.
+2. Start the program again from the Start menu.
+3. Check that only one copy runs. The program closes a second copy by itself.
+
+## The setup file does not start
+
+| Symptom                              | Fix                              |
+|--------------------------------------|----------------------------------|
+| "This program requires Windows NT"    | Use the `x86-32` setup file.     |
+| "not a valid Win32 application"       | Use the `x86-64` file on XP x64 only. |
+| Missing DLL message                   | Install Service Pack 6a on NT 4.0. |
+| The window opens and closes at once   | Start it from a command prompt to see the error. |
+
+## The program does not show the picture
+
+On Windows 95 and 98, the desktop can be 256 colors. Some pictures have more
+colors. The viewer still opens them, but the colors can look wrong. Change the
+color depth in **Display Properties**, or let the program save in 8-bit.
+
+## A capture is black
+
+Some old programs draw directly into the screen memory. The standard capture
+code cannot always read that memory. Try **Capture > Window** instead.
+
+## No sound in the video player
+
+Check these points:
+
+1. Is the file an AVI file?
+2. Does the file hold a PCM sound track? The player supports no other sound
+   format, for example no MP3.
+3. Is the volume slider greyed out? Then the file has no PCM sound.
+
+Files that LegacyShot records have no sound track.
+
+## The volume slider does nothing
+
+Move the slider during play. The new level is used at the next sound buffer,
+about a quarter of a second later.
+
+## The recorder makes a broken file
+
+Press **Stop** before you quit the program. A running recording is closed when
+you quit, but a power loss leaves a broken file.
+
+## The virtual machine is very slow
+
+- Check `/dev/kvm` on the host. It must be readable and writable.
+- Win9x types never use KVM. This is on purpose.
+- `scripts/vm.sh list` shows if KVM is on for each type.
+
+## "missing iso" error
+
+The script reads `isos/<type>.iso`. Rename your CD image to that name.
+Example: `isos/winxp32.iso`.
+
+## "installer missing" error
+
+Run `make all` and `scripts/ship.sh` first. Then try
+`scripts/vm.sh run --type=<t> --ship` again.
+
+## Build errors
+
+| Error                                     | Fix                               |
+|-------------------------------------------|-----------------------------------|
+| `missing Open Watcom`                     | Set `WATCOM`, or install Watcom to `/opt/watcom`. |
+| `undefined reference to __imp__waveOutOpen@24` | Add `library winmm.lib` to the link file. |
+| `import check failed`                     | A new DLL function is not on the allow list in `scripts/check_imports.sh`. |
+
+## The docs do not build
+
+```bash
+python3 -m venv .venv-docs
+. .venv-docs/bin/activate
+pip install -r requirements-docs.txt
+mkdocs build
+```
+
+The site is written to `site/`. The folder is gitignored.

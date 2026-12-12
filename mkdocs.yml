@@ -1,0 +1,64 @@
+site_name: LegacyShot
+site_description: Screenshot and screen recorder for Windows 95 to XP
+site_author: Tayeb Yassine
+site_url: https://tayebyassine.github.io/LegacyShot/
+repo_url: https://github.com/TayebYassine/LegacyShot
+repo_name: TayebYassine/LegacyShot
+edit_uri: edit/master/docs/
+copyright: LegacyShot is free software under the GNU GPL version 3.
+
+theme:
+  name: material
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: light blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: light blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Install on Windows: install.md
+  - How to use: usage.md
+  - Build from Linux: build.md
+  - Virtual machines:
+      - Overview: vm.md
+      - Windows 95: vms/win95.md
+      - Windows 98: vms/win98.md
+      - Windows ME: vms/winme.md
+      - Windows NT 4.0: vms/winnt4.md
+      - Windows 2000: vms/win2k.md
+      - Windows XP: vms/winxp32.md
+      - Windows XP x64: vms/winxp64.md
+  - Troubleshooting: troubleshooting.md

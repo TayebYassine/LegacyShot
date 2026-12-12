@@ -1,35 +1,58 @@
-# VM 
+# Virtual machines
 
-## Types and limits
+You can test LegacyShot on every supported Windows version without a real old
+computer. The script `scripts/vm.sh` makes a QEMU virtual machine for each
+version. It needs no root rights and no `sudo`.
 
-| Type    | Arch   | RAM    | Disk  | Note                                      |
-|---------|--------|--------|-------|-------------------------------------------|
-| win95   | i386   | 64 MB  | 2 GB  | FAT16 stops at 2 GB. ACPI is off.         |
-| win98   | i386   | 128 MB | 4 GB  | More than 512 MB RAM can break setup.     |
-| winme   | i386   | 128 MB | 6 GB  | More than 512 MB RAM can break setup.     |
-| winnt4  | i386   | 128 MB | 2 GB  | Setup needs a boot partition under 4 GB.  |
-| win2k   | i386   | 256 MB | 8 GB  | Uses the `qemu32,level=1` CPU. See below. |
-| winxp32 | i386   | 512 MB | 10 GB |                                           |
-| winxp64 | x86_64 | 1 GB   | 12 GB | Needs the x86-64 build from `dist/`.      |
+This page explains the common parts. Each Windows version has its own tutorial:
 
-All types use IDE disks, a Cirrus VGA card, an SB16 card and a network card.
-Win9x uses an AMD PCnet card. XP uses a Realtek RTL8139 card.
+- [Windows 95](vms/win95.md)
+- [Windows 98](vms/win98.md)
+- [Windows ME](vms/winme.md)
+- [Windows NT 4.0](vms/winnt4.md)
+- [Windows 2000](vms/win2k.md)
+- [Windows XP](vms/winxp32.md)
+- [Windows XP x64](vms/winxp64.md)
 
-## Windows 2000 CPU quirk
+## What the script does
 
-Windows 2000 setup can hang for a long time near the start, with the default
-QEMU CPU. The cause is a race in the setup code that newer CPU flags trigger.
-The win2k type therefore uses `-cpu qemu32,level=1`.
+| Command                          | Result                              |
+|----------------------------------|-------------------------------------|
+| `scripts/vm.sh help`             | Show all options                    |
+| `scripts/vm.sh list`             | Show the seven types and their state|
+| `scripts/vm.sh install --type=<t>` | Make a disk and boot the setup CD |
+| `scripts/vm.sh run --type=<t>`   | Start the machine from the disk     |
+| `scripts/vm.sh run --type=<t> --ship` | Attach the LegacyShot setup CD |
+| `scripts/vm.sh run --type=<t> --patch9x` | Boot the patcher9x floppy  |
+| `scripts/vm.sh uninstall --type=<t>` | Delete all files of one type    |
 
-## KVM
+Options for `install`: `--force` replaces an old disk, `--no-kvm` turns off
+KVM.
 
-KVM is on by default only for NT 4.0, 2000 and XP. Win9x can be unstable with
-KVM, so it uses software emulation. Add `--no-kvm` to any command to force
-software emulation.
+## The seven types
 
-## Windows ISO files
+| Type      | Arch   | RAM    | Disk  | CPU      | KVM  | Note                                   |
+|-----------|--------|--------|-------|----------|------|----------------------------------------|
+| `win95`   | i386   | 64 MB  | 2 GB  | pentium  | no   | FAT16 stops at 2 GB. ACPI is off.      |
+| `win98`   | i386   | 128 MB | 4 GB  | pentium  | no   | More than 512 MB RAM can break setup.  |
+| `winme`   | i386   | 128 MB | 6 GB  | pentium  | no   | More than 512 MB RAM can break setup.  |
+| `winnt4`  | i386   | 128 MB | 2 GB  | pentium  | no   | Setup needs a boot partition under 4 GB.|
+| `win2k`   | i386   | 256 MB | 8 GB  | pentium3 | yes  | A newer CPU can hang the setup.        |
+| `winxp32` | i386   | 512 MB | 10 GB | pentium3 | yes  |                                        |
+| `winxp64` | x86_64 | 1 GB   | 12 GB | qemu64   | yes  | Needs the x86-64 build from `dist/`.   |
 
-There is no `--iso` option. Each type reads its own file:
+Every type uses:
+
+- An IDE hard disk with a qcow2 file.
+- A Cirrus VGA card.
+- A Sound Blaster 16 card.
+- A network card: AMD PCnet for Win9x and NT, Realtek RTL8139 for XP.
+
+The date and time of the machine follow the host clock.
+
+## The ISO files
+
+The script has no `--iso` option. Each type reads its own file:
 
 ```
 isos/win95.iso
@@ -41,32 +64,126 @@ isos/winxp32.iso
 isos/winxp64.iso
 ```
 
-## Run and the setup CD
+The `isos/` folder is in `.gitignore`. Never commit an ISO: it is large and
+it is not free to share.
 
-From Windows 98 to XP, setup needs the CD after the first reboot. So `run`
-attaches `isos/<type>.iso` as the CD, and still boots from the hard disk. This
-keeps setup from getting stuck on a missing CD.
+Use a normal retail or OEM CD image. A CD that boots by itself is much easier.
+If your image does not boot, the tutorials show what to do.
 
-`run --ship` attaches the LegacyShot installer CD from `dist/` instead of the
-Windows ISO. Run `scripts/ship.sh` first to make the installer.
+## Install Windows
 
-## Windows 9x and [patcher9x](https://github.com/JHRobotics/patcher9x)
+These steps are the same for all types.
 
-`scripts/vm.sh run --patch9x` attaches `isos/patcher9x.img` or
-`isos/patcher9x.ima` as a floppy and boots from it. Patcher9x fixes CPU bugs in
-Win9x. Boot it once, run its menu, then reboot from the hard disk.
+1. Put the ISO in `isos/` with the right name.
+2. Run the install command, for example:
 
-The flag works only with `run`, and only for win95, win98 and winme.
+   ```bash
+   scripts/vm.sh install --type=win98
+   ```
+
+3. A QEMU window opens and the machine starts from the CD.
+4. Install Windows in that window. The page of your version has the details.
+5. When Windows asks to restart, let it restart.
+6. After the last restart, close the window. QEMU stops the machine when you
+   close the window, like the power button.
+
+The disk stays in `vms/<type>/disk.qcow2`. The next `run` starts from it.
+
+## Work with the QEMU window
+
+| Key               | Result                                     |
+|-------------------|--------------------------------------------|
+| Ctrl+Alt+G        | Free the mouse and the keyboard            |
+| Ctrl+Alt+F        | Full screen on and off                     |
+| Close the window  | Stop the machine at once                   |
+
+The mouse is captured inside the window. Press Ctrl+Alt+G to get it back.
+
+## Run the machine again
+
+```bash
+scripts/vm.sh run --type=win98
+```
+
+`run` attaches the Windows ISO as the CD, even after setup. Windows 98, ME,
+2000 and XP need the CD after the first restart. Without it, setup stops.
+
+To boot from the hard disk only, remove the ISO from `isos/`. The script then
+stops with an error, so use a full path copy of the script only if you know
+what you do. For normal use, keep the ISO in place.
+
+## Put LegacyShot in the machine
+
+You need a setup file first:
+
+```bash
+make all
+scripts/ship.sh
+```
+
+Then start the machine with the installer CD:
+
+```bash
+scripts/vm.sh run --type=win98 --ship
+```
+
+The script copies `dist/LegacyShot-<ver>-setup-x86-32.exe` to a small CD image
+as `LEGACYSHOT.EXE`. For `winxp64` it uses the x86-64 setup file.
+
+Inside Windows:
+
+1. Open **My Computer**.
+2. Open the CD drive.
+3. Double-click `LEGACYSHOT.EXE`.
+4. Install as shown in [Install on Windows](install.md).
+
+On Windows 95 the file shows as `LEGACYSHOT.EXE` because the CD uses short
+names only.
+
+## Test the sound and the video player
+
+The virtual machine has an SB16 card, but QEMU runs without host sound
+(`-audiodev none`). So you can open the video player in the VM, but you cannot
+hear the sound on the host. To test the volume slider by ear, use a real
+machine.
+
+## Windows 9x and patcher9x
+
+Windows 95, 98 and ME can crash on fast CPUs with a large cache. The program
+[patcher9x](https://github.com/JHRobotics/patcher9x) fixes this.
+
+1. Put `patcher9x.img` or `patcher9x.ima` in `isos/`.
+2. Start the machine and boot the floppy:
+
+   ```bash
+   scripts/vm.sh run --type=win98 --patch9x
+   ```
+
+3. Run the patcher menu and apply the patch.
+4. Restart from the hard disk with a normal `run`.
+
+The flag works only with `run`, and only for `win95`, `win98` and `winme`.
 `install` rejects it, and so do the NT based types.
 
-## Installer CD
+## Disk files and cleanup
 
-`scripts/vm.sh run --ship` builds a small ISO from `dist/` and attaches it as
-the CD. The CD holds the setup file `LegacyShot-<version>-setup-<suffix>.exe`,
-not the plain app exe. Win95 reads it as the short name `LEGACYSHOT.EXE`. If
-`dist/` has no setup file, run `scripts/ship.sh` first.
+Disks live in `vms/<type>/`. The folder is gitignored. A disk file grows only
+as Windows writes to it.
 
-## Disk files
+To delete one machine:
 
-Disks live in `vms/<type>/`. The folder is gitignored. Windows ISOs stay in
-`isos/` and are never copied or committed.
+```bash
+scripts/vm.sh uninstall --type=win98
+```
+
+The command asks for `yes` first.
+
+To copy a fresh disk before a test, copy `vms/<type>/disk.qcow2` and put it
+back later. This is faster than a new Windows setup.
+
+## Limits
+
+- No shared folder and no clipboard between host and guest.
+- No network setup is needed. LegacyShot works without a network.
+- No 3D acceleration. Use the Cirrus card only.
+- A machine with no KVM is slow. A Windows 98 setup can take 20 to 40 minutes.
