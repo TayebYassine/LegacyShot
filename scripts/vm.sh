@@ -210,7 +210,7 @@ cmd_run() {
         else
             suffix=x86-32
         fi
-        installer="$DIST/LegacyShot-$version-$suffix.exe"
+        installer="$DIST/LegacyShot-$version-setup-$suffix.exe"
         if [ ! -f "$installer" ]; then
             die "installer missing: $installer (run scripts/ship.sh first)"
         fi
@@ -252,7 +252,7 @@ cmd_uninstall() {
     is_type "$type" || die "unknown type: $type"
     [ -d "$VMS/$type" ] || die "nothing to remove for $type"
 
-    printf 'Delete all files of %s? Type yes: ' "$type"
+    printf 'Delete all files of %s? Type "yes" to confirm: ' "$type"
     read -r answer
     if [ "$answer" != "yes" ]; then
         echo "cancelled"

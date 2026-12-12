@@ -56,6 +56,29 @@ Section "LegacyShot" SEC_MAIN
     WriteUninstaller "$INSTDIR\uninstall.exe"
     WriteRegStr HKCU "Software\LegacyShot" "InstallDir" "$INSTDIR"
 
+    ; File types. LegacyShot opens its own picture and video types when the
+    ; user picks it in "Open With". The default file type stays as it was.
+    WriteRegStr HKCU "Software\Classes\LegacyShot.Picture" "" "Picture"
+    WriteRegStr HKCU "Software\Classes\LegacyShot.Picture\DefaultIcon" "" "$INSTDIR\LegacyShot.exe,0"
+    WriteRegStr HKCU "Software\Classes\LegacyShot.Picture\shell\open\command" "" '"$INSTDIR\LegacyShot.exe" "%1"'
+    WriteRegStr HKCU "Software\Classes\LegacyShot.Video" "" "Video"
+    WriteRegStr HKCU "Software\Classes\LegacyShot.Video\DefaultIcon" "" "$INSTDIR\LegacyShot.exe,0"
+    WriteRegStr HKCU "Software\Classes\LegacyShot.Video\shell\open\command" "" '"$INSTDIR\LegacyShot.exe" "%1"'
+    WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe" "FriendlyAppName" "LegacyShot"
+    WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe\shell\open\command" "" '"$INSTDIR\LegacyShot.exe" "%1"'
+    WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe\SupportedTypes" ".bmp" ""
+    WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe\SupportedTypes" ".png" ""
+    WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe\SupportedTypes" ".gif" ""
+    WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe\SupportedTypes" ".jpg" ""
+    WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe\SupportedTypes" ".jpeg" ""
+    WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe\SupportedTypes" ".avi" ""
+    WriteRegStr HKCU "Software\Classes\.bmp\OpenWithProgids" "LegacyShot.Picture" ""
+    WriteRegStr HKCU "Software\Classes\.png\OpenWithProgids" "LegacyShot.Picture" ""
+    WriteRegStr HKCU "Software\Classes\.gif\OpenWithProgids" "LegacyShot.Picture" ""
+    WriteRegStr HKCU "Software\Classes\.jpg\OpenWithProgids" "LegacyShot.Picture" ""
+    WriteRegStr HKCU "Software\Classes\.jpeg\OpenWithProgids" "LegacyShot.Picture" ""
+    WriteRegStr HKCU "Software\Classes\.avi\OpenWithProgids" "LegacyShot.Video" ""
+
     CreateDirectory "$SMPROGRAMS\LegacyShot"
     CreateShortCut "$SMPROGRAMS\LegacyShot\LegacyShot.lnk" "$INSTDIR\LegacyShot.exe"
     CreateShortCut "$SMPROGRAMS\LegacyShot\Uninstall LegacyShot.lnk" "$INSTDIR\uninstall.exe"
@@ -90,6 +113,17 @@ closed:
     Delete "$SMPROGRAMS\LegacyShot\LegacyShot.lnk"
     Delete "$SMPROGRAMS\LegacyShot\Uninstall LegacyShot.lnk"
     RMDir "$SMPROGRAMS\LegacyShot"
+
+    ; File types.
+    DeleteRegKey HKCU "Software\Classes\LegacyShot.Picture"
+    DeleteRegKey HKCU "Software\Classes\LegacyShot.Video"
+    DeleteRegKey HKCU "Software\Classes\Applications\LegacyShot.exe"
+    DeleteRegValue HKCU "Software\Classes\.bmp\OpenWithProgids" "LegacyShot.Picture"
+    DeleteRegValue HKCU "Software\Classes\.png\OpenWithProgids" "LegacyShot.Picture"
+    DeleteRegValue HKCU "Software\Classes\.gif\OpenWithProgids" "LegacyShot.Picture"
+    DeleteRegValue HKCU "Software\Classes\.jpg\OpenWithProgids" "LegacyShot.Picture"
+    DeleteRegValue HKCU "Software\Classes\.jpeg\OpenWithProgids" "LegacyShot.Picture"
+    DeleteRegValue HKCU "Software\Classes\.avi\OpenWithProgids" "LegacyShot.Video"
 
     ; Autostart entry and all settings.
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "LegacyShot"

@@ -62,8 +62,9 @@ The flag works only with `run`, and only for win95, win98 and winme.
 ## Installer CD
 
 `scripts/vm.sh run --ship` builds a small ISO from `dist/` and attaches it as
-the CD. Win95 reads the file as the short name `LEGACYSHOT.EXE`. If `dist/` is
-empty, you will have to run `scripts/ship.sh` first.
+the CD. The CD holds the setup file `LegacyShot-<version>-setup-<suffix>.exe`,
+not the plain app exe. Win95 reads it as the short name `LEGACYSHOT.EXE`. If
+`dist/` has no setup file, run `scripts/ship.sh` first.
 
 ## Disk files
 

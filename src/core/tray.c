@@ -41,7 +41,6 @@ static struct ls_nid_v1 g_nid;
 static UINT g_msg_taskbar;
 static int g_added;
 static HICON g_icon_normal;
-static HICON g_icon_rec;
 
 /* Load the 16x16 app icon from the exe resources. */
 static HICON load_app_icon(void) {
@@ -52,54 +51,6 @@ static HICON load_app_icon(void) {
     if (icon == NULL) {
         icon = LoadIconA(NULL, IDI_APPLICATION);
     }
-    return icon;
-}
-
-/* Make a small red icon for the recording state. */
-static HICON make_rec_icon(void) {
-    HDC dc;
-    HBITMAP color;
-    HBITMAP mask;
-    HBRUSH brush;
-    HGDIOBJ old;
-    ICONINFO ii;
-    HICON icon;
-    RECT r;
-
-    dc = CreateCompatibleDC(NULL);
-    if (dc == NULL) {
-        return NULL;
-    }
-    color = CreateCompatibleBitmap(dc, 16, 16);
-    mask = CreateBitmap(16, 16, 1, 1, NULL);
-    if (color == NULL || mask == NULL) {
-        DeleteObject(color);
-        DeleteObject(mask);
-        DeleteDC(dc);
-        return NULL;
-    }
-    old = SelectObject(dc, color);
-    r.left = 0;
-    r.top = 0;
-    r.right = 16;
-    r.bottom = 16;
-    brush = CreateSolidBrush(RGB(200, 0, 0));
-    FillRect(dc, &r, brush);
-    DeleteObject(brush);
-    brush = CreateSolidBrush(RGB(0, 0, 0));
-    FrameRect(dc, &r, brush);
-    DeleteObject(brush);
-    SelectObject(dc, old);
-    DeleteDC(dc);
-
-    ii.fIcon = 1;
-    ii.xHotspot = 0;
-    ii.yHotspot = 0;
-    ii.hbmMask = mask;
-    ii.hbmColor = color;
-    icon = CreateIconIndirect(&ii);
-    DeleteObject(color);
-    DeleteObject(mask);
     return icon;
 }
 
@@ -119,28 +70,14 @@ static void tray_fill(HWND hwnd) {
     lstrcpynA(g_nid.szTip, "LegacyShot", LS_TIP_LEN);
 }
 
-/* Change the tray icon and tooltip for the recording state. */
+/* Change the tooltip for the recording state. The icon stays the same. */
 void tray_set_recording(HWND hwnd, int on) {
-    HICON icon;
-
-    if (on) {
-        if (g_icon_rec == NULL) {
-            g_icon_rec = make_rec_icon();
-        }
-        if (g_icon_rec != NULL) {
-            icon = g_icon_rec;
-            lstrcpynA(g_nid.szTip, "LegacyShot - recording", LS_TIP_LEN);
-        } else {
-            icon = g_nid.hIcon;
-        }
-    } else {
-        if (g_icon_normal == NULL) {
-            g_icon_normal = load_app_icon();
-        }
-        icon = g_icon_normal;
-        lstrcpynA(g_nid.szTip, "LegacyShot", LS_TIP_LEN);
+    if (g_icon_normal == NULL) {
+        g_icon_normal = load_app_icon();
     }
-    g_nid.hIcon = icon;
+    g_nid.hIcon = g_icon_normal;
+    lstrcpynA(g_nid.szTip, on ? "LegacyShot - recording" : "LegacyShot",
+              LS_TIP_LEN);
     if (g_added) {
         Shell_NotifyIconA(NIM_MODIFY, (NOTIFYICONDATAA*)&g_nid);
     }
@@ -183,10 +120,6 @@ void tray_destroy(HWND hwnd) {
     g_nid.hWnd = hwnd;
     Shell_NotifyIconA(NIM_DELETE, (NOTIFYICONDATAA*)&g_nid);
     g_added = 0;
-    if (g_icon_rec != NULL) {
-        DestroyIcon(g_icon_rec);
-        g_icon_rec = NULL;
-    }
     if (g_icon_normal != NULL) {
         DestroyIcon(g_icon_normal);
         g_icon_normal = NULL;

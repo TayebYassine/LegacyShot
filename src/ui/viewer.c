@@ -1,4 +1,4 @@
-/* Picture viewer. Five buttons: previous, zoom out, zoom in, next, exit. */
+/* Picture viewer. Scroll bars move big pictures. */
 #include "ui/viewer.h"
 
 #include <string.h>
@@ -13,13 +13,19 @@
 #define VW_CLASS "LegacyShotViewer"
 #define VW_W 640
 #define VW_H 480
-#define VW_AREA 430
+#define VW_BTN_W 84
+#define VW_BTN_H 30
+#define VW_BTN_GAP 12
+#define VW_BTN_COUNT 4
+#define VW_MARGIN 10
+#define VW_STEP 24
 
 #define ID_PREV 1001
+#define ID_HBAR 1005
+#define ID_VBAR 1006
 #define ID_OUT 1002
 #define ID_IN 1003
 #define ID_NEXT 1004
-#define ID_EXIT 1005
 
 static const char* const g_exts[5] = {".bmp", ".png", ".gif", ".jpg", ".jpeg"};
 static const int g_steps[16] = {10,  15,  20,  25,  33,  50,  67,  75,
@@ -27,11 +33,26 @@ static const int g_steps[16] = {10,  15,  20,  25,  33,  50,  67,  75,
 
 static HWND g_wnd;
 static HWND g_owner;
+static HWND g_prev;
+static HWND g_next;
+static HWND g_hbar;
+static HWND g_vbar;
 static struct ls_image g_img;
 static struct ls_filelist g_list;
 static char g_path[400];
 static int g_zoom;
 static int g_step;
+static int g_cw;
+static int g_ch;
+static int g_vw;
+static int g_vh;
+static int g_sx;
+static int g_sy;
+
+/* Space above the buttons for the picture. */
+static int area_h(void) {
+    return g_ch - VW_BTN_H - VW_MARGIN * 2;
+}
 
 static void update_title(void) {
     char title[500];
@@ -55,6 +76,102 @@ static void update_title(void) {
     SetWindowTextA(g_wnd, title);
 }
 
+static void update_buttons(void) {
+    if (g_prev != NULL) {
+        EnableWindow(g_prev, g_list.cur > 0);
+    }
+    if (g_next != NULL) {
+        EnableWindow(g_next, g_list.cur < g_list.count - 1);
+    }
+}
+
+/* Set the scroll bar ranges from the zoomed picture size. The bars are
+   child windows inside the picture area. */
+static void update_scroll(void) {
+    SCROLLINFO si;
+    int iw;
+    int ih;
+    int max;
+
+    if (g_hbar == NULL || g_vbar == NULL) {
+        return;
+    }
+    iw = g_img.width > 0 ? g_img.width * g_zoom / 100 : 0;
+    ih = g_img.height > 0 ? g_img.height * g_zoom / 100 : 0;
+    if (iw < 1) {
+        iw = 1;
+    }
+    if (ih < 1) {
+        ih = 1;
+    }
+
+    max = iw - g_vw;
+    if (max < 0) {
+        max = 0;
+    }
+    if (g_sx > max) {
+        g_sx = max;
+    }
+    if (g_sx < 0) {
+        g_sx = 0;
+    }
+    si.cbSize = sizeof(si);
+    si.fMask = SIF_RANGE | SIF_PAGE | SIF_POS | SIF_DISABLENOSCROLL;
+    si.nMin = 0;
+    si.nMax = iw - 1;
+    si.nPage = (UINT)g_vw;
+    si.nPos = g_sx;
+    SetScrollInfo(g_hbar, SB_CTL, &si, TRUE);
+
+    max = ih - g_vh;
+    if (max < 0) {
+        max = 0;
+    }
+    if (g_sy > max) {
+        g_sy = max;
+    }
+    if (g_sy < 0) {
+        g_sy = 0;
+    }
+    si.nMax = ih - 1;
+    si.nPage = (UINT)g_vh;
+    si.nPos = g_sy;
+    SetScrollInfo(g_vbar, SB_CTL, &si, TRUE);
+}
+
+/* Put the bars at the right and bottom edges of the picture area, and
+   keep the buttons below them. */
+static void layout(void) {
+    RECT rc;
+    int ah;
+    int sbw;
+    int sbh;
+
+    GetClientRect(g_wnd, &rc);
+    g_cw = (int)rc.right;
+    g_ch = (int)rc.bottom;
+    ah = area_h();
+    if (ah < 1) {
+        ah = 1;
+    }
+    sbw = GetSystemMetrics(SM_CXVSCROLL);
+    sbh = GetSystemMetrics(SM_CYHSCROLL);
+    g_vw = g_cw - sbw;
+    g_vh = ah - sbh;
+    if (g_vw < 1) {
+        g_vw = 1;
+    }
+    if (g_vh < 1) {
+        g_vh = 1;
+    }
+    if (g_hbar != NULL) {
+        MoveWindow(g_hbar, 0, g_vh, g_vw, sbh, TRUE);
+    }
+    if (g_vbar != NULL) {
+        MoveWindow(g_vbar, g_vw, 0, sbw, g_vh, TRUE);
+    }
+}
+
 static int fit_percent(void) {
     int fw;
     int fh;
@@ -63,8 +180,8 @@ static int fit_percent(void) {
     if (g_img.width <= 0 || g_img.height <= 0) {
         return 100;
     }
-    fw = VW_W * 100 / g_img.width;
-    fh = VW_AREA * 100 / g_img.height;
+    fw = g_cw * 100 / g_img.width;
+    fh = area_h() * 100 / g_img.height;
     fit = fw < fh ? fw : fh;
     if (fit > 100) {
         fit = 100;
@@ -78,6 +195,7 @@ static int fit_percent(void) {
 static void set_zoom(int percent) {
     g_zoom = percent;
     update_title();
+    update_scroll();
     InvalidateRect(g_wnd, NULL, FALSE);
 }
 
@@ -96,6 +214,8 @@ static void load_current(void) {
     }
     image_free(&g_img);
     g_img = img;
+    g_sx = 0;
+    g_sy = 0;
     fit = fit_percent();
     g_step = 0;
     for (i = 0; i < 16; ++i) {
@@ -105,16 +225,21 @@ static void load_current(void) {
     }
     g_zoom = g_steps[g_step];
     update_title();
+    update_scroll();
+    update_buttons();
     InvalidateRect(g_wnd, NULL, FALSE);
 }
 
 static void move_file(int forward) {
-    if (g_list.count <= 1) {
-        return;
-    }
     if (forward) {
+        if (g_list.cur >= g_list.count - 1) {
+            return;
+        }
         filelist_next(&g_list);
     } else {
+        if (g_list.cur <= 0) {
+            return;
+        }
         filelist_prev(&g_list);
     }
     load_current();
@@ -137,45 +262,117 @@ static void zoom_step(int forward) {
 static void paint_area(HDC hdc) {
     RECT rc;
     HBRUSH back;
-    HBRUSH black;
-    int w;
-    int h;
+    int vw;
+    int vh;
+    int iw;
+    int ih;
     int x;
     int y;
 
+    vw = g_vw;
+    vh = g_vh;
     rc.left = 0;
     rc.top = 0;
-    rc.right = VW_W;
-    rc.bottom = VW_H;
+    rc.right = g_cw;
+    rc.bottom = g_ch;
     back = (HBRUSH)(COLOR_BTNFACE + 1);
     FillRect(hdc, &rc, back);
 
-    rc.right = VW_W;
-    rc.bottom = VW_AREA;
-    black = (HBRUSH)GetStockObject(BLACK_BRUSH);
-    FillRect(hdc, &rc, black);
+    rc.right = vw;
+    rc.bottom = vh;
+    FillRect(hdc, &rc, (HBRUSH)GetStockObject(BLACK_BRUSH));
 
     if (g_img.bmp == NULL || g_img.width <= 0) {
         return;
     }
-    w = g_img.width * g_zoom / 100;
-    h = g_img.height * g_zoom / 100;
-    if (w < 1) {
-        w = 1;
+    iw = g_img.width * g_zoom / 100;
+    ih = g_img.height * g_zoom / 100;
+    if (iw < 1) {
+        iw = 1;
     }
-    if (h < 1) {
-        h = 1;
+    if (ih < 1) {
+        ih = 1;
     }
-    x = (VW_W - w) / 2;
-    y = (VW_AREA - h) / 2;
+    x = iw <= vw ? (vw - iw) / 2 : -g_sx;
+    y = ih <= vh ? (vh - ih) / 2 : -g_sy;
     if (g_zoom <= 100) {
         SetStretchBltMode(hdc, HALFTONE);
         SetBrushOrgEx(hdc, 0, 0, NULL);
     } else {
         SetStretchBltMode(hdc, COLORONCOLOR);
     }
-    StretchBlt(hdc, x, y, w, h, g_img.dc, 0, 0, g_img.width, g_img.height,
+    /* Keep the picture inside the picture area, away from the buttons and
+       the scroll bars. */
+    SaveDC(hdc);
+    IntersectClipRect(hdc, 0, 0, vw, vh);
+    StretchBlt(hdc, x, y, iw, ih, g_img.dc, 0, 0, g_img.width, g_img.height,
                SRCCOPY);
+    RestoreDC(hdc, -1);
+}
+
+static void scroll_by(HWND bar, int code) {
+    SCROLLINFO si;
+    int pos;
+    int page;
+    int max;
+
+    if (bar == NULL) {
+        return;
+    }
+    si.cbSize = sizeof(si);
+    si.fMask = SIF_ALL;
+    if (!GetScrollInfo(bar, SB_CTL, &si)) {
+        return;
+    }
+    pos = si.nPos;
+    page = (int)si.nPage;
+    max = (int)si.nMax;
+    switch (code) {
+        /* SB_LINELEFT is SB_LINEUP, and so on. One case is enough. */
+        case SB_LINEUP:
+            pos -= VW_STEP;
+            break;
+        case SB_LINEDOWN:
+            pos += VW_STEP;
+            break;
+        case SB_PAGEUP:
+            pos -= page;
+            break;
+        case SB_PAGEDOWN:
+            pos += page;
+            break;
+        case SB_THUMBTRACK:
+        case SB_THUMBPOSITION:
+            pos = si.nTrackPos;
+            break;
+        case SB_TOP:
+            pos = 0;
+            break;
+        case SB_BOTTOM:
+            pos = max;
+            break;
+        default:
+            return;
+    }
+    if (pos > max - page + 1) {
+        pos = max - page + 1;
+    }
+    if (pos < 0) {
+        pos = 0;
+    }
+    if (bar == g_hbar) {
+        if (pos == g_sx) {
+            return;
+        }
+        g_sx = pos;
+    } else {
+        if (pos == g_sy) {
+            return;
+        }
+        g_sy = pos;
+    }
+    SetScrollPos(bar, SB_CTL, pos, TRUE);
+    InvalidateRect(g_wnd, NULL, FALSE);
 }
 
 static void make_button(const char* text, int x, int id) {
@@ -183,7 +380,8 @@ static void make_button(const char* text, int x, int id) {
 
     ctl = CreateWindowExA(0, "BUTTON", text,
                           WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, x,
-                          438, 84, 30, g_wnd, (HMENU)(UINT_PTR)id, NULL, NULL);
+                          g_ch - VW_BTN_H - VW_MARGIN, VW_BTN_W, VW_BTN_H,
+                          g_wnd, (HMENU)(UINT_PTR)id, NULL, NULL);
     if (ctl != NULL) {
         SendMessageA(ctl, WM_SETFONT, (WPARAM)GetStockObject(DEFAULT_GUI_FONT),
                      0);
@@ -207,12 +405,24 @@ static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
                 case ID_IN:
                     zoom_step(1);
                     return 0;
-                case ID_EXIT:
                 case IDCANCEL:
                     DestroyWindow(hwnd);
                     return 0;
                 default:
                     break;
+            }
+            return 0;
+        case WM_HSCROLL:
+            scroll_by(g_hbar, (int)LOWORD(wparam));
+            return 0;
+        case WM_VSCROLL:
+            scroll_by(g_vbar, (int)LOWORD(wparam));
+            return 0;
+        case WM_SIZE:
+            if (g_hbar != NULL && g_vbar != NULL) {
+                layout();
+                update_scroll();
+                InvalidateRect(hwnd, NULL, FALSE);
             }
             return 0;
         case WM_PAINT: {
@@ -272,6 +482,8 @@ void viewer_show(HWND owner, const char* path) {
     int h;
     int x;
     int y;
+    int row;
+    int left;
 
     hinst = GetModuleHandleA(NULL);
     if (!register_class(hinst)) {
@@ -284,12 +496,16 @@ void viewer_show(HWND owner, const char* path) {
     g_zoom = 100;
     g_step = 8;
     g_path[0] = 0;
+    g_sx = 0;
+    g_sy = 0;
+    memset(&g_img, 0, sizeof(g_img));
 
     rc.left = 0;
     rc.top = 0;
     rc.right = VW_W;
     rc.bottom = VW_H;
-    AdjustWindowRectEx(&rc, WS_POPUP | WS_CAPTION | WS_SYSMENU, FALSE, 0);
+    AdjustWindowRectEx(
+        &rc, WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN, FALSE, 0);
     w = rc.right - rc.left;
     h = rc.bottom - rc.top;
     x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
@@ -300,18 +516,38 @@ void viewer_show(HWND owner, const char* path) {
     if (y < 0) {
         y = 0;
     }
-    g_wnd = CreateWindowExA(0, VW_CLASS, "LegacyShot Viewer",
-                            WS_POPUP | WS_CAPTION | WS_SYSMENU, x, y, w, h,
-                            owner, NULL, hinst, NULL);
+    g_wnd =
+        CreateWindowExA(0, VW_CLASS, "LegacyShot Viewer",
+                        WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN, x,
+                        y, w, h, owner, NULL, hinst, NULL);
     if (g_wnd == NULL) {
         return;
     }
 
-    make_button("Previous", 94, ID_PREV);
-    make_button("Zoom out", 186, ID_OUT);
-    make_button("Zoom in", 278, ID_IN);
-    make_button("Next", 370, ID_NEXT);
-    make_button("Exit", 462, ID_EXIT);
+    GetClientRect(g_wnd, &rc);
+    g_cw = (int)rc.right;
+    g_ch = (int)rc.bottom;
+    g_vw = g_cw;
+    g_vh = area_h();
+    g_hbar = CreateWindowExA(0, "SCROLLBAR", "",
+                             WS_CHILD | WS_VISIBLE | SBS_HORZ, 0, 0, 10, 10,
+                             g_wnd, (HMENU)(UINT_PTR)ID_HBAR, hinst, NULL);
+    g_vbar = CreateWindowExA(0, "SCROLLBAR", "",
+                             WS_CHILD | WS_VISIBLE | SBS_VERT, 0, 0, 10, 10,
+                             g_wnd, (HMENU)(UINT_PTR)ID_VBAR, hinst, NULL);
+    layout();
+    row = (g_cw - (VW_BTN_COUNT * VW_BTN_W + (VW_BTN_COUNT - 1) * VW_BTN_GAP)) /
+          2;
+    if (row < 0) {
+        row = 0;
+    }
+    left = VW_BTN_W + VW_BTN_GAP;
+    make_button("Previous", row, ID_PREV);
+    make_button("Zoom out", row + left, ID_OUT);
+    make_button("Zoom in", row + left * 2, ID_IN);
+    make_button("Next", row + left * 3, ID_NEXT);
+    g_prev = GetDlgItem(g_wnd, ID_PREV);
+    g_next = GetDlgItem(g_wnd, ID_NEXT);
 
     load_current();
     if (owner != NULL) {
@@ -332,6 +568,10 @@ void viewer_show(HWND owner, const char* path) {
             DispatchMessageA(&msg);
         }
     }
+    g_prev = NULL;
+    g_next = NULL;
+    g_hbar = NULL;
+    g_vbar = NULL;
     image_free(&g_img);
     memset(&g_img, 0, sizeof(g_img));
     if (owner != NULL) {

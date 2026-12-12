@@ -62,7 +62,7 @@ for dll in $dlls; do
 done
 
 if [ "$bits" = "32" ]; then
-    # Win9x has few W functions. Our 32-bit build must stay ANSI only.
+    # Win9x has few W functions. The 32-bit build must stay ANSI only.
     # Exception: the Watcom CRT startup imports these two. Win95 exports
     # them as stubs, and Watcom lists Win95 as a target.
     allowed_wide="GetCommandLineW GetModuleFileNameW"

@@ -26,13 +26,14 @@ SRC_COMMON := src/main.c src/core/tray.c src/core/menu.c src/core/settings.c \
 	src/core/quantize.c src/core/encode.c src/core/encode_bmp.c \
 	src/core/encode_png.c src/core/encode_gif.c src/core/encode_jpeg.c \
 	src/ui/window_picker.c src/ui/prefs.c src/ui/cc.c src/ui/about.c \
+	src/ui/notice.c \
 	src/util/paths.c \
 	src/util/registry.c src/util/buf.c src/util/fileio.c \
 	src/util/zalloc.c src/util/strnum.c src/util/clipboard.c \
 	src/util/filelist.c \
 	src/core/hotkeys.c src/core/cursor.c src/core/record.c \
 	src/core/avi.c src/core/codec.c \
-	src/core/avip.c src/core/decode.c src/core/decode_bmp.c \
+	src/core/avip.c src/core/avap.c src/core/decode.c src/core/decode_bmp.c \
 	src/core/decode_gif.c src/core/decode_png.c src/core/decode_jpeg.c \
 	src/core/inflate.c \
 	src/ui/viewer.c src/ui/player.c src/ui/filedlg.c \
@@ -69,7 +70,7 @@ LDFLAGS64 := -nostdlib -Wl,--subsystem,windows:5.02 \
 	-Wl,--major-os-version,5 -Wl,--minor-os-version,2 \
 	-Wl,--major-subsystem-version,5 -Wl,--minor-subsystem-version,2 \
 	-Wl,-e,ls_startup
-LIBS64 := -lkernel32 -luser32 -lshell32 -lgdi32 -ladvapi32 -lole32
+LIBS64 := -lkernel32 -luser32 -lshell32 -lgdi32 -ladvapi32 -lole32 -lwinmm
 
 .PHONY: all x86-32 x86-64 installer format format-check lint imports \
 	check clean watcom-check
@@ -120,6 +121,7 @@ $(EXE32): $(OBJ32) $(RES32)
 	$(file >>$(BUILD)/x86-32/app.lnk,name $(BUILD)/x86-32/LegacyShot.exe)
 	$(file >>$(BUILD)/x86-32/app.lnk,$(foreach o,$(OBJ32),file $o))
 	$(file >>$(BUILD)/x86-32/app.lnk,option resource=$(RES32))
+	$(file >>$(BUILD)/x86-32/app.lnk,library winmm.lib)
 	$(WLINK) @$(BUILD)/x86-32/app.lnk
 	cp $(BUILD)/x86-32/LegacyShot.exe $@
 

@@ -54,6 +54,7 @@ void settings_defaults(struct ls_settings* s) {
     s->rec_fps = 10;
     s->rec_scale = 100;
     s->rec_split_mb = 1800;
+    s->rec_delay = 0;
     s->rec_cursor = 1;
     s->rec_hide_balloon = 0;
 }
@@ -101,6 +102,7 @@ int settings_load(struct ls_settings* s) {
     s->rec_fps = read_int("RecFps", s->rec_fps);
     s->rec_scale = read_int("RecScale", s->rec_scale);
     s->rec_split_mb = read_int("RecSplitMb", s->rec_split_mb);
+    s->rec_delay = read_int("RecDelay", s->rec_delay);
     s->rec_cursor = read_int("RecCursor", s->rec_cursor);
     s->rec_hide_balloon = read_int("RecHideBalloon", s->rec_hide_balloon);
     return 1;
@@ -138,6 +140,7 @@ void settings_save(const struct ls_settings* s) {
     write_int("RecFps", s->rec_fps);
     write_int("RecScale", s->rec_scale);
     write_int("RecSplitMb", s->rec_split_mb);
+    write_int("RecDelay", s->rec_delay);
     write_int("RecCursor", s->rec_cursor);
     write_int("RecHideBalloon", s->rec_hide_balloon);
 }

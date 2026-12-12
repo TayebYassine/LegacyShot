@@ -42,6 +42,7 @@ struct ls_settings {
     int rec_fps;
     int rec_scale;
     int rec_split_mb;
+    int rec_delay;
     int rec_cursor;
     int rec_hide_balloon;
 };

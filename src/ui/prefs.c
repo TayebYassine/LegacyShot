@@ -1,6 +1,8 @@
 /* Preferences dialog with a tab control and three pages. */
 #include "ui/prefs.h"
 
+#include <string.h>
+
 #include <windows.h>
 
 #include <shlobj.h>
@@ -51,6 +53,7 @@
 #define ID_RSPLIT 507
 #define ID_RCURSOR 508
 #define ID_RBALLOON 509
+#define ID_RDELAY 510
 
 #define PP_WIDTH 470
 #define PP_HEIGHT 360
@@ -78,6 +81,32 @@ static int g_page;
 
 static int bmp_depths[4] = {24, 8, 4, 1};
 static int scales[3] = {100, 75, 50};
+
+typedef HRESULT(WINAPI* ls_theme_fn)(HWND, LPCWSTR, LPCWSTR);
+
+static const WCHAR g_no_theme[1] = {0};
+
+/* XP themes give the tab page a light colour. The labels then show as
+   boxes. The classic page is flat, so every control matches. */
+static void tab_classic_theme(HWND tab) {
+    HMODULE lib;
+    FARPROC proc;
+    ls_theme_fn fn;
+
+    fn = NULL;
+    lib = LoadLibraryA("uxtheme.dll");
+    if (lib == NULL) {
+        return;
+    }
+    proc = GetProcAddress(lib, "SetWindowTheme");
+    if (proc != NULL) {
+        memcpy(&fn, &proc, sizeof(fn));
+    }
+    if (fn != NULL) {
+        fn(tab, g_no_theme, g_no_theme);
+    }
+    /* The library stays loaded while the control exists. */
+}
 
 static HWND mk(int page, const char* cls, const char* text, DWORD style, int x,
                int y, int w, int h, int id) {
@@ -262,6 +291,10 @@ static void create_record(void) {
     mk_row_label(2, "Split size MB:", y);
     mk_edit(2, COL_FIELD, y, COL_NUM_W, ID_RSPLIT);
 
+    y += ROW_STEP;
+    mk_row_label(2, "Delay 0-10 s:", y);
+    mk_edit(2, COL_FIELD, y, COL_NUM_W, ID_RDELAY);
+
     y = ROW_TOP + 5 * ROW_STEP;
     mk_check(2, "Include mouse cursor", COL_CHECK, y, COL_CHECK_W, ID_RCURSOR);
     y += ROW_STEP;
@@ -385,6 +418,7 @@ static void load_record(const struct ls_settings* s) {
                                                : 2),
                  0);
     set_int(g_dlg, ID_RSPLIT, s->rec_split_mb);
+    set_int(g_dlg, ID_RDELAY, s->rec_delay);
     set_check(g_dlg, ID_RCURSOR, s->rec_cursor);
     set_check(g_dlg, ID_RBALLOON, s->rec_hide_balloon);
 }
@@ -447,6 +481,7 @@ static void read_record(struct ls_settings* s) {
         s->rec_codec = index;
     }
     s->rec_split_mb = get_int(g_dlg, ID_RSPLIT, s->rec_split_mb, 1, 1800);
+    s->rec_delay = get_int(g_dlg, ID_RDELAY, s->rec_delay, 0, 10);
     s->rec_cursor = get_check(g_dlg, ID_RCURSOR);
     s->rec_hide_balloon = get_check(g_dlg, ID_RBALLOON);
 }
@@ -668,6 +703,7 @@ void prefs_show(HWND owner, struct ls_settings* s) {
     add_tab(0, "General");
     add_tab(1, "Screenshot");
     add_tab(2, "Record");
+    tab_classic_theme(g_tab);
 
     create_general();
     create_screenshot();

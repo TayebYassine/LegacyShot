@@ -19,22 +19,140 @@
 #include "ui/about.h"
 #include "ui/cc.h"
 #include "ui/filedlg.h"
+#include "ui/notice.h"
 #include "ui/player.h"
 #include "ui/prefs.h"
 #include "ui/viewer.h"
 #include "util/clipboard.h"
 
+/* Timer for the first run balloon. */
+#define LS_FIRST_TIMER 2
+
 static HWND g_hwnd;
 static struct ls_settings g_settings;
+static int g_busy;
 
 static const char g_pic_filter[] =
     "Pictures\0*.bmp;*.png;*.gif;*.jpg;*.jpeg\0All files\0*.*\0";
 static const char g_avi_filter[] = "AVI video\0*.avi\0All files\0*.*\0";
 
-static void wait_delay(void) {
-    if (g_settings.capture_delay > 0) {
-        Sleep((DWORD)g_settings.capture_delay * 1000);
+/* Run the message loop for the given time. */
+static void pump_wait(DWORD ms) {
+    MSG msg;
+    DWORD end;
+
+    end = GetTickCount() + ms;
+    while ((long)(GetTickCount() - end) < 0) {
+        while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
+            if (msg.message == WM_QUIT) {
+                PostQuitMessage((int)msg.wParam);
+                return;
+            }
+            TranslateMessage(&msg);
+            DispatchMessageA(&msg);
+        }
+        Sleep(10);
     }
+}
+
+/* Wait the delay from Preferences, then half a second more. With a delay,
+   a notice window says when the shot happens. The menu needs that time to
+   leave the screen. g_busy keeps a message from starting a second shot. */
+static void wait_delay(int recording) {
+    char text[128];
+    int delay;
+
+    if (g_busy) {
+        return;
+    }
+    g_busy = 1;
+    delay = recording ? g_settings.rec_delay : g_settings.capture_delay;
+    if (delay < 0) {
+        delay = 0;
+    }
+    if (delay > 0) {
+        if (recording) {
+            wsprintfA(text, "Recording will start in... (%ds)", delay);
+        } else {
+            wsprintfA(text, "Taking a screenshot in... (%ds)", delay);
+        }
+        notice_show(text);
+        pump_wait((DWORD)delay * 1000UL);
+        notice_hide();
+    }
+    pump_wait(500UL);
+    g_busy = 0;
+}
+
+/* True when path ends with ext, and ignores case. */
+static int has_ext(const char* path, const char* ext) {
+    int n;
+    int m;
+
+    n = lstrlenA(path);
+    m = lstrlenA(ext);
+    if (m > n) {
+        return 0;
+    }
+    return lstrcmpiA(path + n - m, ext) == 0;
+}
+
+/* Open one file from the command line. */
+static void open_path(const char* path) {
+    if (has_ext(path, ".bmp") || has_ext(path, ".png") ||
+        has_ext(path, ".gif") || has_ext(path, ".jpg") ||
+        has_ext(path, ".jpeg")) {
+        viewer_show(NULL, path);
+    } else if (has_ext(path, ".avi")) {
+        player_show(NULL, path);
+    } else {
+        MessageBoxA(NULL, "Unsupported file format, cannot open the file.",
+                    "LegacyShot", MB_OK | MB_ICONWARNING);
+    }
+}
+
+/* Copy the first file path from the command line. The program name comes
+   first. A path in quotes may hold spaces. Return 1 on success. */
+static int arg_path(char* out, int size) {
+    const char* p;
+    int n;
+
+    p = GetCommandLineA();
+    if (p == NULL) {
+        return 0;
+    }
+    if (*p == '"') {
+        ++p;
+        while (*p != 0 && *p != '"') {
+            ++p;
+        }
+    } else {
+        while (*p != 0 && *p != ' ' && *p != '\t') {
+            ++p;
+        }
+    }
+    if (*p == '"') {
+        ++p;
+    }
+    while (*p == ' ' || *p == '\t') {
+        ++p;
+    }
+    if (*p == 0 || *p == '/' || *p == '-') {
+        return 0;
+    }
+    n = 0;
+    if (*p == '"') {
+        ++p;
+        while (*p != 0 && *p != '"' && n < size - 1) {
+            out[n++] = *p++;
+        }
+    } else {
+        while (*p != 0 && *p != ' ' && *p != '\t' && n < size - 1) {
+            out[n++] = *p++;
+        }
+    }
+    out[n] = 0;
+    return n > 0;
 }
 
 static void open_output_folder(void) {
@@ -75,7 +193,7 @@ static void finish_capture(struct ls_image* img) {
 static void cmd_capture_screen(void) {
     struct ls_image img;
 
-    wait_delay();
+    wait_delay(0);
     if (capture_full_screen(&img)) {
         finish_capture(&img);
     }
@@ -84,7 +202,7 @@ static void cmd_capture_screen(void) {
 static void cmd_capture_region(void) {
     struct ls_image img;
 
-    wait_delay();
+    wait_delay(0);
     if (capture_region(&img)) {
         finish_capture(&img);
     }
@@ -93,7 +211,7 @@ static void cmd_capture_region(void) {
 static void cmd_capture_window(void) {
     struct ls_image img;
 
-    wait_delay();
+    wait_delay(0);
     if (capture_window(g_hwnd, &img)) {
         finish_capture(&img);
     }
@@ -122,6 +240,10 @@ static void cmd_player(void) {
 }
 
 static void handle_command(HWND hwnd, UINT id) {
+    /* A command that needs the delay first must not start twice. */
+    if (g_busy) {
+        return;
+    }
     switch (id) {
         case LS_CMD_QUIT:
             PostMessageA(hwnd, WM_CLOSE, 0, 0);
@@ -146,6 +268,7 @@ static void handle_command(HWND hwnd, UINT id) {
             cmd_player();
             break;
         case LS_CMD_RECORD:
+            wait_delay(1);
             record_start(hwnd, &g_settings);
             break;
         case LS_CMD_PAUSE:
@@ -188,6 +311,11 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
         case WM_TIMER:
             if (wparam == LS_REC_TIMER) {
                 record_tick();
+            } else if (wparam == LS_FIRST_TIMER) {
+                KillTimer(hwnd, LS_FIRST_TIMER);
+                tray_balloon(hwnd,
+                             "To get started with LegacyShot, click on this "
+                             "camera icon");
             }
             return 0;
         case LS_WM_TRAY:
@@ -215,8 +343,9 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
     return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
 
-/* First run: use defaults, save them, and set the Run entry. */
-static void load_settings(void) {
+/* First run: use defaults, save them, and set the Run entry. Return 1 on
+   the first run. */
+static int load_settings(void) {
     int first_run;
 
     first_run = !settings_load(&g_settings);
@@ -231,6 +360,7 @@ static void load_settings(void) {
     } else {
         autostart_disable();
     }
+    return first_run;
 }
 
 /* Return 1 when the command line has the /quit switch. */
@@ -256,6 +386,7 @@ static int has_quit_switch(void) {
 int ls_app_run(HINSTANCE hinst) {
     WNDCLASSA wc;
     MSG msg;
+    char path[400];
 
     platform_init();
     state_init();
@@ -268,6 +399,13 @@ int ls_app_run(HINSTANCE hinst) {
         if (other != NULL) {
             PostMessageA(other, LS_WM_SHUTDOWN, 0, 0);
         }
+        return 0;
+    }
+
+    /* A file path opens a viewer or a player window. No tray, no single
+       instance check, so many files can be open at the same time. */
+    if (arg_path(path, (int)sizeof(path))) {
+        open_path(path);
         return 0;
     }
 
@@ -297,7 +435,10 @@ int ls_app_run(HINSTANCE hinst) {
         return 1;
     }
 
-    load_settings();
+    if (load_settings()) {
+        /* Let the tray settle before the balloon comes. */
+        SetTimer(g_hwnd, LS_FIRST_TIMER, 1200, NULL);
+    }
     capture_set_include_cursor(g_settings.include_cursor);
     hotkeys_register_all(g_hwnd, g_settings.hotkeys, NULL);
 
