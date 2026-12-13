@@ -7,6 +7,9 @@ repo_name: TayebYassine/LegacyShot
 edit_uri: edit/master/docs/
 copyright: LegacyShot is free software under the GNU GPL version 3.
 
+extra_css:
+  - stylesheets/extra.css
+
 theme:
   name: material
   language: en

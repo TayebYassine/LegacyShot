@@ -41,6 +41,12 @@ int platform_has_captureblt(void) {
     return shell_is_new();
 }
 
+/* Return 1 when GetCursorInfo exists. The old user32.dll files have a
+   name like that, but it is not this function. */
+int platform_has_cursor_info(void) {
+    return g_os.is_nt && g_os.major >= 5;
+}
+
 /* Return 1 when balloon tips exist. */
 int platform_has_balloon(void) {
     if (g_os.is_nt) {

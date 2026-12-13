@@ -5,6 +5,8 @@
 
 #include <windows.h>
 
+#include "platform/platform.h"
+
 #define LS_CURSOR_SHOWING 0x00000001
 
 /* GetCursorInfo is on 2000 and newer, so it is loaded at runtime. */
@@ -44,8 +46,11 @@ void cursor_draw(struct ls_image* img, int x, int y) {
     HICON icon;
     POINT pt;
 
-    user = GetModuleHandleA("user32.dll");
+    user = NULL;
     fn = NULL;
+    if (platform_has_cursor_info()) {
+        user = GetModuleHandleA("user32.dll");
+    }
     if (user != NULL) {
         FARPROC proc;
 

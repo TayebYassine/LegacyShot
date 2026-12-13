@@ -223,12 +223,17 @@ static void cmd_capture_region(void) {
     }
 }
 
-/* Pick a window and capture it after the delay. */
+/* Ask which window, then capture it after the delay. */
 static void cmd_capture_window(void) {
     struct ls_image img;
+    HWND target;
 
+    target = NULL;
+    if (!capture_ask_window(g_hwnd, &target)) {
+        return;
+    }
     wait_delay(0);
-    if (capture_window(g_hwnd, &img)) {
+    if (capture_window(target, &img)) {
         finish_capture(&img);
     }
 }

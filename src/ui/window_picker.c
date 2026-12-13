@@ -119,19 +119,21 @@ static HWND make_child(HWND parent, const char* cls, const char* text,
     return child;
 }
 
-/* Put the dialog in the middle of its owner. */
-static void center_on_owner(HWND dlg, HWND owner, int w, int h) {
-    RECT rc;
+/* Put the dialog in the middle of the screen. The main window stays hidden
+   in the tray, so its position is no help here. */
+static void center_on_screen(HWND dlg, int w, int h) {
     int x;
     int y;
 
-    x = 100;
-    y = 100;
-    if (owner != NULL && GetWindowRect(owner, &rc)) {
-        x = rc.left + ((rc.right - rc.left) - w) / 2;
-        y = rc.top + ((rc.bottom - rc.top) - h) / 2;
+    x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
+    y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
+    if (x < 0) {
+        x = 0;
     }
-    SetWindowPos(dlg, NULL, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+    if (y < 0) {
+        y = 0;
+    }
+    SetWindowPos(dlg, HWND_TOP, x, y, w, h, SWP_NOACTIVATE);
 }
 
 /* Show the picker and return the chosen window. */
@@ -147,9 +149,9 @@ int pick_window(HWND owner, HWND* out) {
     g_done = 0;
     g_chosen = NULL;
     g_dlg =
-        CreateWindowExA(WS_EX_DLGMODALFRAME, LS_PICK_CLASS, "Capture window",
-                        WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 340, 150,
-                        owner, NULL, hinst, NULL);
+        CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, LS_PICK_CLASS,
+                        "Capture window", WS_POPUP | WS_CAPTION | WS_SYSMENU, 0,
+                        0, 340, 150, owner, NULL, hinst, NULL);
     if (g_dlg == NULL) {
         return 0;
     }
@@ -175,11 +177,12 @@ int pick_window(HWND owner, HWND* out) {
         EnableWindow(g_ok, TRUE);
     }
 
-    center_on_owner(g_dlg, owner, 340, 150);
+    center_on_screen(g_dlg, 340, 150);
     if (owner != NULL) {
         EnableWindow(owner, FALSE);
     }
     ShowWindow(g_dlg, SW_SHOWNORMAL);
+    SetForegroundWindow(g_dlg);
     SetFocus(g_combo);
 
     while (IsWindow(g_dlg)) {

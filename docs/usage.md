@@ -19,7 +19,7 @@ If the icon is hidden, click the small arrow on the left of the clock.
 | Item                  | What it captures                      |
 |-----------------------|---------------------------------------|
 | Capture full screen   | The whole screen                      |
-| Capture window        | One window that you click             |
+| Capture window        | One window from a list                |
 | Capture region        | A box that you drag with the mouse    |
 | Repeat last capture   | The same region or window as last time|
 

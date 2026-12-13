@@ -27,4 +27,7 @@ int platform_has_captureblt(void);
 /* Balloon tips are on Me and 2000 and newer. */
 int platform_has_balloon(void);
 
+/* GetCursorInfo is on 2000 and newer. */
+int platform_has_cursor_info(void);
+
 #endif

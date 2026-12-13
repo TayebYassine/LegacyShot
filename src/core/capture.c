@@ -269,12 +269,14 @@ static int window_shot(HWND target, struct ls_image* img) {
     return 1;
 }
 
-/* Let the user pick a window, then copy its rectangle. */
-int capture_window(HWND owner, struct ls_image* img) {
-    HWND target;
+/* Ask the user which window to capture. */
+int capture_ask_window(HWND owner, HWND* out) {
+    return pick_window(owner, out);
+}
 
-    target = NULL;
-    if (!pick_window(owner, &target)) {
+/* Copy the rectangle of the chosen window. */
+int capture_window(HWND target, struct ls_image* img) {
+    if (target == NULL || !IsWindow(target)) {
         return 0;
     }
     if (!window_shot(target, img)) {

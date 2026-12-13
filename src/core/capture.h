@@ -15,8 +15,11 @@ void capture_set_include_cursor(int on);
 /* Drag a rectangle on a topmost overlay. Return 1 on success. */
 int capture_region(struct ls_image* img);
 
-/* Pick a window, then capture its rectangle. Return 1 on success. */
-int capture_window(HWND owner, struct ls_image* img);
+/* Ask the user which window to capture. Return 1 and the window, or 0. */
+int capture_ask_window(HWND owner, HWND* out);
+
+/* Capture the rectangle of the given window. Return 1 on success. */
+int capture_window(HWND target, struct ls_image* img);
 
 /* Repeat the last capture. Return 1 on success. */
 int capture_last(struct ls_image* img);

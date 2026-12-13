@@ -14,6 +14,35 @@ The program lives in the system tray. You can take screenshots and record AVI vi
 - Global hotkeys are configurable.
 - Works on 8-bit (256 color) displays.
 
+## Screenshots
+
+<div class="shot-grid">
+<figure>
+<a href="https://github.com/TayebYassine/LegacyShot/blob/master/docs/img/win95.png" target="_blank" rel="noopener">
+<img src="img/win95.png" alt="LegacyShot on Windows 95">
+</a>
+<figcaption>Windows 95</figcaption>
+</figure>
+<figure>
+<a href="https://github.com/TayebYassine/LegacyShot/blob/master/docs/img/winnt4.png" target="_blank" rel="noopener">
+<img src="img/winnt4.png" alt="LegacyShot on Windows NT 4.0">
+</a>
+<figcaption>Windows NT 4.0</figcaption>
+</figure>
+<figure>
+<a href="https://github.com/TayebYassine/LegacyShot/blob/master/docs/img/win2k.png" target="_blank" rel="noopener">
+<img src="img/win2k.png" alt="LegacyShot on Windows 2000">
+</a>
+<figcaption>Windows 2000</figcaption>
+</figure>
+<figure>
+<a href="https://github.com/TayebYassine/LegacyShot/blob/master/docs/img/winxp32.png" target="_blank" rel="noopener">
+<img src="img/winxp32.png" alt="LegacyShot on Windows XP Professional 32-bit">
+</a>
+<figcaption>Windows XP</figcaption>
+</figure>
+</div>
+
 ## Where to go next
 
 - [Install on Windows](install.md): Put the program on a real machine or a VM.
@@ -28,4 +57,4 @@ LegacyShot is free software under the **GNU General Public License version 3**.
 
 The vendored zlib keeps its own license in `src/third_party/zlib/LICENSE`.
 
-#### Not an official product from Microsoft, nor approved by Microsoft.
+**Not an official product from Microsoft, nor approved by Microsoft.**
