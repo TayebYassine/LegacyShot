@@ -36,9 +36,16 @@ int platform_has_virtual_screen(void) {
     return shell_is_new();
 }
 
-/* Return 1 when CAPTUREBLT works. */
+/* Return 1 when CAPTUREBLT works. Layered windows arrived with NT 5, so the
+   older display drivers get no such flag. */
 int platform_has_captureblt(void) {
-    return shell_is_new();
+    return g_os.is_nt && g_os.major >= 5;
+}
+
+/* Return 1 when a screen blit straight into a DIB section works. The Win9x
+   display drivers need a screen-compatible bitmap and GetDIBits. */
+int platform_capture_via_dib(void) {
+    return g_os.is_nt && g_os.major >= 5;
 }
 
 /* Return 1 when GetCursorInfo exists. The old user32.dll files have a
