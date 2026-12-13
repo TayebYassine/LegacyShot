@@ -479,12 +479,16 @@ static void write_audio(void) {
     free(buf);
 }
 
+/* The most frames written at once to fill a late gap. */
+#define LS_MAX_LATE 10
+
 /* Grab and write one frame on the timer. */
 void record_tick(void) {
     struct ls_image shot;
     struct ls_image scaled;
     const struct ls_image* src;
     DWORD now;
+    int late;
     int w;
     int h;
 
@@ -494,6 +498,13 @@ void record_tick(void) {
     now = GetTickCount();
     if ((long)(now - g_next) < 0) {
         return;
+    }
+    /* Count the slots we are late by. A menu or a dialog holds the timer
+       back, and the file must still last the real time. */
+    late = 0;
+    while (late < LS_MAX_LATE &&
+           (long)(now - (g_next + (DWORD)(late + 1) * g_interval)) >= 0) {
+        ++late;
     }
     g_next = now + g_interval;
 
@@ -523,6 +534,12 @@ void record_tick(void) {
     write_frame(src);
     if (g_active) {
         write_audio();
+    }
+    /* Write the same picture for each missed slot, so playback takes the real
+       time. The sound above already covers the whole gap. */
+    while (late > 0 && g_active) {
+        write_frame(src);
+        --late;
     }
     if (scaled.bmp != NULL) {
         image_free(&scaled);

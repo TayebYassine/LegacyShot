@@ -41,6 +41,9 @@ static struct ls_nid_v1 g_nid;
 static UINT g_msg_taskbar;
 static int g_added;
 static HICON g_icon_normal;
+/* Set when the icon is ours and must be destroyed. The shared system icon
+   must never be destroyed. */
+static int g_icon_owned;
 
 /* Load the 16x16 app icon from the exe resources. */
 static HICON load_app_icon(void) {
@@ -49,8 +52,10 @@ static HICON load_app_icon(void) {
     icon = (HICON)LoadImageA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(IDI_APP),
                              IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR);
     if (icon == NULL) {
-        icon = LoadIconA(NULL, IDI_APPLICATION);
+        g_icon_owned = 0;
+        return LoadIconA(NULL, IDI_APPLICATION);
     }
+    g_icon_owned = 1;
     return icon;
 }
 
@@ -126,8 +131,11 @@ void tray_destroy(HWND hwnd) {
     Shell_NotifyIconA(NIM_DELETE, (NOTIFYICONDATAA*)&g_nid);
     g_added = 0;
     if (g_icon_normal != NULL) {
-        DestroyIcon(g_icon_normal);
+        if (g_icon_owned) {
+            DestroyIcon(g_icon_normal);
+        }
         g_icon_normal = NULL;
+        g_icon_owned = 0;
     }
     g_nid.hIcon = NULL;
 }

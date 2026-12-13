@@ -231,7 +231,10 @@ int capture_region(struct ls_image* img) {
     image_free(&full);
     if (ok) {
         g_last_kind = LS_LAST_REGION;
+        /* The drag is in overlay coordinates. The repeat command copies from
+           the screen, so the rectangle must be in screen coordinates. */
         g_last_rect = g_sel;
+        OffsetRect(&g_last_rect, r.left, r.top);
     }
     return ok;
 }

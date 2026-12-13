@@ -50,6 +50,12 @@ int bmp_decode(const unsigned char* data, unsigned long len,
         bpp != 32) {
         return 0;
     }
+    /* GDI reads the pixels as plain rows. RLE files and 16/32-bit files with
+       bit masks need a decoder we do not have, so say no instead of showing
+       a black picture. */
+    if (hdr->biCompression != BI_RGB) {
+        return 0;
+    }
     /* GDI reads 2^bpp palette entries when biClrUsed is 0. Keep them in
        the file, or the read goes past the buffer. */
     if (bpp <= 8) {
@@ -91,11 +97,12 @@ int bmp_decode(const unsigned char* data, unsigned long len,
         return 0;
     }
     old = SelectObject(mem, bmp);
-    SetDIBits(mem, bmp, 0, (UINT)h, data + off, bi, DIB_RGB_COLORS);
-
-    ok = image_create(out, w, h);
+    ok = SetDIBits(mem, bmp, 0, (UINT)h, data + off, bi, DIB_RGB_COLORS) != 0;
     if (ok) {
-        BitBlt(out->dc, 0, 0, w, h, mem, 0, 0, SRCCOPY);
+        ok = image_create(out, w, h);
+    }
+    if (ok) {
+        ok = BitBlt(out->dc, 0, 0, w, h, mem, 0, 0, SRCCOPY) ? 1 : 0;
     }
     SelectObject(mem, old);
     DeleteDC(mem);

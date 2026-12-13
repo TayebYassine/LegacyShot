@@ -207,6 +207,12 @@ static void encode_block(struct ls_jpeg* j, const int* zz, int* prev_dc,
     diff = zz[0] - *prev_dc;
     *prev_dc = zz[0];
     cat = category(diff);
+    if (cat > 11) {
+        /* The DC tables stop at 11. A big step at the highest quality must
+           not read past them, or the block comes out corrupt. */
+        cat = 11;
+        diff = diff > 0 ? 2047 : -2047;
+    }
     put_bits(j, dc->code[cat], dc->size[cat]);
     put_value(j, diff, cat);
 
