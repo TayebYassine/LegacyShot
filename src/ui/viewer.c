@@ -252,10 +252,24 @@ static void move_file(int forward) {
     load_current();
 }
 
-/* Zoom in or out by one step. */
-static void zoom_step(int forward) {
+/* Zoom so the picture point under (cx, cy) stays under it. The point is in
+   client coordinates of the picture area. */
+static void zoom_at(int cx, int cy, int forward) {
     int next;
+    int old_zoom;
+    int new_zoom;
+    int iw;
+    int ih;
+    int niw;
+    int nih;
+    int x;
+    int y;
+    int ix;
+    int iy;
 
+    if (g_img.width <= 0 || g_img.height <= 0) {
+        return;
+    }
     next = g_step + (forward ? 1 : -1);
     if (next < 0) {
         next = 0;
@@ -263,8 +277,97 @@ static void zoom_step(int forward) {
     if (next > 15) {
         next = 15;
     }
+    if (next == g_step) {
+        return;
+    }
+
+    /* Keep the point inside the picture area, away from the buttons. */
+    if (cx < 0) {
+        cx = 0;
+    }
+    if (cx >= g_vw) {
+        cx = g_vw - 1;
+    }
+    if (cy < 0) {
+        cy = 0;
+    }
+    if (cy >= g_vh) {
+        cy = g_vh - 1;
+    }
+
+    old_zoom = g_zoom;
+    new_zoom = g_steps[next];
+    iw = g_img.width * old_zoom / 100;
+    ih = g_img.height * old_zoom / 100;
+    if (iw < 1) {
+        iw = 1;
+    }
+    if (ih < 1) {
+        ih = 1;
+    }
+
+    /* Where the picture starts now. paint_area uses the same rule. */
+    x = iw <= g_vw ? (g_vw - iw) / 2 : -g_sx;
+    y = ih <= g_vh ? (g_vh - ih) / 2 : -g_sy;
+
+    /* Picture pixel under the point. */
+    ix = (cx - x) * g_img.width / iw;
+    iy = (cy - y) * g_img.height / ih;
+    if (ix < 0) {
+        ix = 0;
+    }
+    if (ix >= g_img.width) {
+        ix = g_img.width - 1;
+    }
+    if (iy < 0) {
+        iy = 0;
+    }
+    if (iy >= g_img.height) {
+        iy = g_img.height - 1;
+    }
+
+    niw = g_img.width * new_zoom / 100;
+    nih = g_img.height * new_zoom / 100;
+    if (niw < 1) {
+        niw = 1;
+    }
+    if (nih < 1) {
+        nih = 1;
+    }
+
     g_step = next;
-    set_zoom(g_steps[g_step]);
+    g_zoom = new_zoom;
+    /* Scroll so that pixel comes back under the point. */
+    if (niw <= g_vw) {
+        g_sx = 0;
+    } else {
+        g_sx = ix * niw / g_img.width - cx;
+        if (g_sx < 0) {
+            g_sx = 0;
+        }
+        if (g_sx > niw - g_vw) {
+            g_sx = niw - g_vw;
+        }
+    }
+    if (nih <= g_vh) {
+        g_sy = 0;
+    } else {
+        g_sy = iy * nih / g_img.height - cy;
+        if (g_sy < 0) {
+            g_sy = 0;
+        }
+        if (g_sy > nih - g_vh) {
+            g_sy = nih - g_vh;
+        }
+    }
+    update_title();
+    update_scroll();
+    InvalidateRect(g_wnd, NULL, FALSE);
+}
+
+/* Zoom in or out by one step around the middle of the picture. */
+static void zoom_step(int forward) {
+    zoom_at(g_vw / 2, g_vh / 2, forward);
 }
 
 /* Show the whole picture again. */
@@ -414,6 +517,34 @@ static void make_button(const char* text, int x, int id) {
     }
 }
 
+/* Use a key here and return 1. IsDialogMessageA() takes the arrow keys for
+   focus moves over the buttons, so the message loop asks this first. */
+static int viewer_key(WPARAM vk) {
+    switch (vk) {
+        case VK_LEFT:
+            move_file(0);
+            return 1;
+        case VK_RIGHT:
+            move_file(1);
+            return 1;
+        case VK_UP:
+            zoom_step(1);
+            return 1;
+        case VK_DOWN:
+            zoom_step(0);
+            return 1;
+        case VK_PRIOR:
+            zoom_step(1);
+            return 1;
+        case VK_NEXT:
+            zoom_step(0);
+            return 1;
+        default:
+            break;
+    }
+    return 0;
+}
+
 /* Window procedure of the viewer. */
 static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                     LPARAM lparam) {
@@ -463,9 +594,17 @@ static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
             EndPaint(hwnd, &ps);
             return 0;
         }
-        case WM_MOUSEWHEEL:
-            zoom_step(GET_WHEEL_DELTA_WPARAM(wparam) > 0 ? 1 : 0);
+        case WM_MOUSEWHEEL: {
+            POINT pt;
+
+            /* The wheel point comes in screen coordinates. */
+            pt.x = (short)LOWORD(lparam);
+            pt.y = (short)HIWORD(lparam);
+            ScreenToClient(hwnd, &pt);
+            zoom_at((int)pt.x, (int)pt.y,
+                    GET_WHEEL_DELTA_WPARAM(wparam) > 0 ? 1 : 0);
             return 0;
+        }
         case WM_KEYDOWN:
             if (wparam == VK_LEFT) {
                 move_file(0);
@@ -598,6 +737,9 @@ void viewer_show(HWND owner, const char* path) {
                 PostQuitMessage((int)msg.wParam);
             }
             break;
+        }
+        if (msg.message == WM_KEYDOWN && viewer_key(msg.wParam)) {
+            continue;
         }
         if (!IsDialogMessageA(g_wnd, &msg)) {
             TranslateMessage(&msg);
