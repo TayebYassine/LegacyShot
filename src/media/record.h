@@ -25,4 +25,7 @@ int record_active(void);
 /* Called from the main window on WM_TIMER. */
 void record_tick(void);
 
+/* Path of the last saved file, or an empty string. */
+const char* record_last_path(void);
+
 #endif

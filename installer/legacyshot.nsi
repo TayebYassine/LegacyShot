@@ -12,6 +12,9 @@ Unicode false
 !ifndef SOURCE
   !error "SOURCE is not set"
 !endif
+!ifndef ASSETS
+  !error "ASSETS is not set"
+!endif
 !ifndef OUT
   !error "OUT is not set"
 !endif
@@ -53,16 +56,18 @@ Section "LegacyShot" SEC_MAIN
     SetShellVarContext current
     SetOutPath "$INSTDIR"
     File "/oname=LegacyShot.exe" "${SOURCE}"
+    File "/oname=picture.ico" "${ASSETS}/picture.ico"
+    File "/oname=video.ico" "${ASSETS}/video.ico"
     WriteUninstaller "$INSTDIR\uninstall.exe"
     WriteRegStr HKCU "Software\LegacyShot" "InstallDir" "$INSTDIR"
 
     ; File types. LegacyShot opens its own picture and video types when the
     ; user picks it in "Open With". The default file type stays as it was.
     WriteRegStr HKCU "Software\Classes\LegacyShot.Picture" "" "Picture"
-    WriteRegStr HKCU "Software\Classes\LegacyShot.Picture\DefaultIcon" "" "$INSTDIR\LegacyShot.exe,0"
+    WriteRegStr HKCU "Software\Classes\LegacyShot.Picture\DefaultIcon" "" "$INSTDIR\picture.ico"
     WriteRegStr HKCU "Software\Classes\LegacyShot.Picture\shell\open\command" "" '"$INSTDIR\LegacyShot.exe" "%1"'
     WriteRegStr HKCU "Software\Classes\LegacyShot.Video" "" "Video"
-    WriteRegStr HKCU "Software\Classes\LegacyShot.Video\DefaultIcon" "" "$INSTDIR\LegacyShot.exe,0"
+    WriteRegStr HKCU "Software\Classes\LegacyShot.Video\DefaultIcon" "" "$INSTDIR\video.ico"
     WriteRegStr HKCU "Software\Classes\LegacyShot.Video\shell\open\command" "" '"$INSTDIR\LegacyShot.exe" "%1"'
     WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe" "FriendlyAppName" "LegacyShot"
     WriteRegStr HKCU "Software\Classes\Applications\LegacyShot.exe\shell\open\command" "" '"$INSTDIR\LegacyShot.exe" "%1"'
@@ -78,6 +83,8 @@ Section "LegacyShot" SEC_MAIN
     WriteRegStr HKCU "Software\Classes\.jpg\OpenWithProgids" "LegacyShot.Picture" ""
     WriteRegStr HKCU "Software\Classes\.jpeg\OpenWithProgids" "LegacyShot.Picture" ""
     WriteRegStr HKCU "Software\Classes\.avi\OpenWithProgids" "LegacyShot.Video" ""
+    ; Tell the shell to refresh the file type icons.
+    System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
 
     CreateDirectory "$SMPROGRAMS\LegacyShot"
     CreateShortCut "$SMPROGRAMS\LegacyShot\LegacyShot.lnk" "$INSTDIR\LegacyShot.exe"
@@ -108,6 +115,8 @@ retry:
     Goto retry
 closed:
     Delete "$INSTDIR\uninstall.exe"
+    Delete "$INSTDIR\picture.ico"
+    Delete "$INSTDIR\video.ico"
     RMDir "$INSTDIR"
 
     Delete "$SMPROGRAMS\LegacyShot\LegacyShot.lnk"
@@ -124,6 +133,7 @@ closed:
     DeleteRegValue HKCU "Software\Classes\.jpg\OpenWithProgids" "LegacyShot.Picture"
     DeleteRegValue HKCU "Software\Classes\.jpeg\OpenWithProgids" "LegacyShot.Picture"
     DeleteRegValue HKCU "Software\Classes\.avi\OpenWithProgids" "LegacyShot.Video"
+    System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
 
     ; Autostart entry and all settings.
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "LegacyShot"

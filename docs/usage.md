@@ -1,5 +1,26 @@
 # How to use
 
+## First start
+
+After the setup, the first start shows a small window:
+
+> **Let's finish the remaining setup for LegacyShot.**
+> Select your best preference option for your system:
+
+| Option     | What it sets                                            |
+|------------|---------------------------------------------------------|
+| Minimized  | Low quality pictures and small, slow videos             |
+| Default    | Good quality for Windows 95 up to XP                    |
+| Maximized  | The best quality: 30 FPS video and JPEG quality 100     |
+| Let LegacyShot choose | The program reads the memory, the CPU and the colours of the screen, then picks a profile |
+
+The default choice is **Default**. A label under the list says what the
+choice does. Click **Done** to save it. The program then shows a balloon
+message.
+
+On Windows 95, 98, ME and NT 4.0 the **Maximized** choice shows a warning.
+You can still pick it.
+
 ## The tray icon
 
 The camera icon near the clock is the tray icon.
@@ -23,7 +44,11 @@ If the icon is hidden, click the small arrow on the left of the clock.
 | Capture region        | A box that you drag with the mouse    |
 | Repeat last capture   | The same region or window as last time|
 
-After the capture, the program saves the file and shows a short message.
+After the capture, the program saves the file and shows a balloon message:
+
+> Screenshot saved at: C:\...\2004-05-06_07-08-09.png
+
+Click the balloon to open the folder and select the file.
 
 **Repeat last capture** takes the same region or the same window again. It
 does not ask you to drag a box or pick a window. The capture delay still
@@ -38,6 +63,26 @@ applies. If the window is closed, the item is greyed out.
 
 The video is saved as an AVI file. The recorder uses Video for Windows, so
 it can use any installed VfW codec, or no compression.
+
+When the recording stops, a balloon message shows the file:
+
+> Video saved at C:\...\2004-05-06_07-08-09.avi
+
+Click the balloon to open the folder and select the file.
+
+### Clipboard
+
+The **Record** tab has two check boxes:
+
+- **Copy video to clipboard** puts the AVI file on the clipboard, so you can
+  paste it into a folder.
+- **Copy video path to clipboard** puts the full path as text on the
+  clipboard.
+
+**Copy video to clipboard** wins when both are on.
+
+Tick **Open folder after saving** to open the record folder when the
+recording stops.
 
 ### Sound
 
@@ -74,8 +119,12 @@ Double-click the tray icon.
 | Tab        | Settings                                                  |
 |------------|-----------------------------------------------------------|
 | General    | Start with Windows, hotkeys, status text                   |
-| Screenshot | Folder, name pattern, format, colors, quality, delay, clipboard, cursor, sound |
-| Record     | Folder, codec, quality, frame rate, scale, delay, sound    |
+| Screenshot | Folder, format, colors, quality, delay, clipboard, cursor, open folder |
+| Record     | Folder, codec, quality, frame rate, scale, delay, sound, clipboard, open folder |
+
+If a number is outside its range, for example a delay of 20 seconds or a
+JPEG quality of 300, **Apply** shows a warning. The program then uses the
+nearest allowed value.
 
 ## Hotkeys
 
@@ -125,13 +174,35 @@ Files that LegacyShot records have sound only when **Capture sound** was on.
 
 ## Output files
 
-The default folder is the Desktop. The name pattern is:
+The default folder is the Desktop. Every file gets the date and the time of
+the moment it is made, in this fixed form:
 
 ```
-LegacyShot_YYYY-MM-DD_HH-MM-SS.png
+screenshot: YYYY-MM-DD_HH-MM-SS.png
+video:      YYYY-MM-DD_HH-MM-SS.avi
+```
+
+The extension follows the picture format in the Preferences window. When two
+files would get the same name, the program adds a count:
+
+```
+2004-05-06_07-08-09-1.png
 ```
 
 You can change the folder on each tab of the Preferences window.
+
+## Balloon messages
+
+LegacyShot shows three balloon messages:
+
+| When              | Text                                                    |
+|-------------------|---------------------------------------------------------|
+| After the setup   | Thank you for using LegacyShot! To get started, right-click on this camera icon. |
+| Screenshot saved  | Screenshot saved at: full path                          |
+| Video saved       | Video saved at full path                                |
+
+Click a save message to open the folder and select the file. Windows 95,
+98 and NT 4.0 have no balloons, so nothing shows on those systems.
 
 ## Settings
 

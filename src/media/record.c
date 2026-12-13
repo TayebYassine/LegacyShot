@@ -6,6 +6,8 @@
 
 #include <windows.h>
 
+#include <shellapi.h>
+
 #include "media/audio.h"
 #include "media/avi.h"
 #include "capture/capture.h"
@@ -15,6 +17,7 @@
 #include "app/state.h"
 #include "ui/tray.h"
 #include "platform/platform.h"
+#include "util/clipboard.h"
 #include "util/paths.h"
 
 #define LS_REC_PATH 400
@@ -146,7 +149,7 @@ static void build_name(void) {
     SYSTEMTIME st;
 
     GetLocalTime(&st);
-    wsprintfA(g_base, "recording_%04d-%02d-%02d_%02d-%02d-%02d", (int)st.wYear,
+    wsprintfA(g_base, "%04d-%02d-%02d_%02d-%02d-%02d", (int)st.wYear,
               (int)st.wMonth, (int)st.wDay, (int)st.wHour, (int)st.wMinute,
               (int)st.wSecond);
 }
@@ -176,6 +179,14 @@ static int open_file(void) {
         return 0;
     }
     return 1;
+}
+
+/* Open the record folder in Explorer. */
+static void open_record_folder(void) {
+    if (g_folder[0] == 0) {
+        return;
+    }
+    ShellExecuteA(NULL, "open", g_folder, NULL, NULL, SW_SHOWNORMAL);
 }
 
 /* Close the AVI file and write its index. */
@@ -376,12 +387,24 @@ void record_stop(void) {
     state_get()->recording = 0;
     state_get()->paused = 0;
     tray_set_recording(g_owner, 0);
-
-    if (!g_s->rec_hide_balloon && g_saved_frames > 0) {
-        wsprintfA(text, "Recording saved: %d frames. %s", g_saved_frames,
-                  g_last_path);
-        tray_balloon(g_owner, text);
+    if (g_saved_frames <= 0) {
+        return;
     }
+    if (g_s->rec_copy_video) {
+        clipboard_set_file(g_owner, g_last_path);
+    } else if (g_s->rec_copy_path) {
+        clipboard_set_text(g_owner, g_last_path);
+    }
+    if (g_s->rec_open_folder) {
+        open_record_folder();
+    }
+    wsprintfA(text, "Video saved at %s", g_last_path);
+    tray_balloon(g_owner, text, g_last_path);
+}
+
+/* Path of the last saved file, or an empty string. */
+const char* record_last_path(void) {
+    return g_last_path;
 }
 
 /* Count a bad frame, and stop after many. */

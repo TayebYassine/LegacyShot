@@ -36,7 +36,7 @@ SRC_COMMON := src/app/main.c src/ui/tray.c src/ui/menu.c src/app/settings.c \
 	src/bitmap/quantize.c src/bitmap/encode.c src/bitmap/encode_bmp.c \
 	src/bitmap/encode_png.c src/bitmap/encode_gif.c src/bitmap/encode_jpeg.c \
 	src/ui/window_picker.c src/ui/prefs.c src/ui/cc.c src/ui/about.c \
-	src/ui/notice.c \
+	src/ui/firstrun.c src/ui/notice.c \
 	src/util/paths.c \
 	src/util/registry.c src/util/buf.c src/util/fileio.c \
 	src/util/zalloc.c src/util/strnum.c src/util/clipboard.c \
@@ -113,23 +113,25 @@ $(SETUP64): $(BUILD)/x86-32/installer/setup.obj $(BUILD)/x86-32/setup64.res
 	cp $(BUILD)/x86-32/setup64.exe $@
 
 # NSIS setup: the normal Windows installer. It needs the makensis program.
-$(NSIS32): $(EXE32) $(NSI)
+$(NSIS32): $(EXE32) $(NSI) assets/picture.ico assets/video.ico
 	@command -v $(MAKENSIS) >/dev/null || { \
 		echo "missing tool: $(MAKENSIS) (install the nsis package)"; \
 		false; \
 	}
 	@mkdir -p $(DIST)
 	$(MAKENSIS) -V2 -DSUFFIX=x86-32 -DVERSION=$(VERSION) \
-		-DSOURCE=$(abspath $(EXE32)) -DOUT=$(abspath $@) $(NSI)
+		-DSOURCE=$(abspath $(EXE32)) -DASSETS=$(abspath assets) \
+		-DOUT=$(abspath $@) $(NSI)
 
-$(NSIS64): $(EXE64) $(NSI)
+$(NSIS64): $(EXE64) $(NSI) assets/picture.ico assets/video.ico
 	@command -v $(MAKENSIS) >/dev/null || { \
 		echo "missing tool: $(MAKENSIS) (install the nsis package)"; \
 		false; \
 	}
 	@mkdir -p $(DIST)
 	$(MAKENSIS) -V2 -DSUFFIX=x86-64 -DVERSION=$(VERSION) \
-		-DSOURCE=$(abspath $(EXE64)) -DOUT=$(abspath $@) $(NSI)
+		-DSOURCE=$(abspath $(EXE64)) -DASSETS=$(abspath assets) \
+		-DOUT=$(abspath $@) $(NSI)
 
 setup: $(SETUP32) $(SETUP64) $(NSIS32) $(NSIS64)
 

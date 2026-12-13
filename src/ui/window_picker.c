@@ -8,6 +8,10 @@
 #define LS_ID_OK 201
 #define LS_ID_CANCEL 202
 
+/* Client size. A long list of windows must not push the buttons out. */
+#define LS_PICK_W 340
+#define LS_PICK_H 168
+
 static HWND g_dlg;
 static HWND g_combo;
 static HWND g_ok;
@@ -140,18 +144,32 @@ static void center_on_screen(HWND dlg, int w, int h) {
 int pick_window(HWND owner, HWND* out) {
     HINSTANCE hinst;
     MSG msg;
+    RECT rc;
+    int w;
+    int h;
 
     hinst = GetModuleHandleA(NULL);
     if (!register_pick_class(hinst)) {
         return 0;
     }
 
+    /* The window size comes from the client size. A fixed window size cut
+       the buttons in half. */
+    rc.left = 0;
+    rc.top = 0;
+    rc.right = LS_PICK_W;
+    rc.bottom = LS_PICK_H;
+    AdjustWindowRectEx(&rc, WS_POPUP | WS_CAPTION | WS_SYSMENU, FALSE,
+                       WS_EX_DLGMODALFRAME | WS_EX_TOPMOST);
+    w = rc.right - rc.left;
+    h = rc.bottom - rc.top;
+
     g_done = 0;
     g_chosen = NULL;
     g_dlg =
         CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, LS_PICK_CLASS,
                         "Capture window", WS_POPUP | WS_CAPTION | WS_SYSMENU, 0,
-                        0, 340, 150, owner, NULL, hinst, NULL);
+                        0, w, h, owner, NULL, hinst, NULL);
     if (g_dlg == NULL) {
         return 0;
     }
@@ -160,11 +178,11 @@ int pick_window(HWND owner, HWND* out) {
                0);
     g_combo = make_child(g_dlg, "COMBOBOX", "",
                          CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, 12, 34,
-                         312, 200, LS_ID_COMBO);
-    g_ok = make_child(g_dlg, "BUTTON", "OK", BS_DEFPUSHBUTTON | WS_TABSTOP, 180,
-                      110, 70, 26, LS_ID_OK);
-    make_child(g_dlg, "BUTTON", "Cancel", BS_PUSHBUTTON | WS_TABSTOP, 256, 110,
-               68, 26, LS_ID_CANCEL);
+                         LS_PICK_W - 28, 200, LS_ID_COMBO);
+    g_ok = make_child(g_dlg, "BUTTON", "OK", BS_DEFPUSHBUTTON | WS_TABSTOP,
+                      LS_PICK_W - 160, LS_PICK_H - 38, 70, 26, LS_ID_OK);
+    make_child(g_dlg, "BUTTON", "Cancel", BS_PUSHBUTTON | WS_TABSTOP,
+               LS_PICK_W - 84, LS_PICK_H - 38, 68, 26, LS_ID_CANCEL);
 
     if (g_combo == NULL || g_ok == NULL) {
         DestroyWindow(g_dlg);
@@ -172,12 +190,16 @@ int pick_window(HWND owner, HWND* out) {
     }
     EnableWindow(g_ok, FALSE);
     EnumWindows(add_window, (LPARAM)g_combo);
-    SendMessageA(g_combo, CB_SETCURSEL, 0, 0);
-    if (SendMessageA(g_combo, CB_GETCOUNT, 0, 0) > 0) {
-        EnableWindow(g_ok, TRUE);
+    if (SendMessageA(g_combo, CB_GETCOUNT, 0, 0) <= 0) {
+        DestroyWindow(g_dlg);
+        MessageBoxA(owner, "There are no windows to capture a screenshot.",
+                    "LegacyShot", MB_OK | MB_ICONWARNING);
+        return 0;
     }
+    SendMessageA(g_combo, CB_SETCURSEL, 0, 0);
+    EnableWindow(g_ok, TRUE);
 
-    center_on_screen(g_dlg, 340, 150);
+    center_on_screen(g_dlg, w, h);
     if (owner != NULL) {
         EnableWindow(owner, FALSE);
     }

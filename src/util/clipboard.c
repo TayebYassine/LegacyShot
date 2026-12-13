@@ -5,6 +5,14 @@
 
 #include "bitmap/image.h"
 
+/* DROPFILES is missing from the old Watcom headers. The layout is fixed. */
+struct ls_dropfiles {
+    DWORD pFiles;
+    POINT pt;
+    BOOL fNC;
+    BOOL fWide;
+};
+
 /* Put ANSI text on the clipboard. */
 int clipboard_set_text(HWND owner, const char* text) {
     int len;
@@ -31,6 +39,44 @@ int clipboard_set_text(HWND owner, const char* text) {
     lstrcpynA(dst, text, len);
     GlobalUnlock(mem);
     ok = SetClipboardData(CF_TEXT, mem) != NULL;
+    if (!ok) {
+        GlobalFree(mem);
+    }
+    CloseClipboard();
+    return ok;
+}
+
+/* Put one file on the clipboard as a file list. Explorer then pastes the
+   file into the open folder. */
+int clipboard_set_file(HWND owner, const char* path) {
+    struct ls_dropfiles* drop;
+    HGLOBAL mem;
+    char* text;
+    DWORD size;
+    int ok;
+
+    size = (DWORD)sizeof(struct ls_dropfiles) + (DWORD)lstrlenA(path) + 2;
+    if (!OpenClipboard(owner)) {
+        return 0;
+    }
+    EmptyClipboard();
+    mem = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size);
+    if (mem == NULL) {
+        CloseClipboard();
+        return 0;
+    }
+    drop = (struct ls_dropfiles*)GlobalLock(mem);
+    if (drop == NULL) {
+        GlobalFree(mem);
+        CloseClipboard();
+        return 0;
+    }
+    drop->pFiles = (DWORD)sizeof(struct ls_dropfiles);
+    drop->fWide = FALSE;
+    text = (char*)drop + sizeof(struct ls_dropfiles);
+    lstrcpynA(text, path, (int)(size - (DWORD)sizeof(struct ls_dropfiles)));
+    GlobalUnlock(mem);
+    ok = SetClipboardData(CF_HDROP, mem) != NULL;
     if (!ok) {
         GlobalFree(mem);
     }

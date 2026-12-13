@@ -7,7 +7,6 @@
 #include "app/hotkeys.h"
 
 #define LS_FOLDER_MAX 260
-#define LS_PATTERN_MAX 64
 
 #define LS_FORMAT_BMP 0
 #define LS_FORMAT_PNG 1
@@ -20,7 +19,6 @@ struct ls_settings {
 
     /* Screenshot */
     char output_folder[LS_FOLDER_MAX];
-    char name_pattern[LS_PATTERN_MAX];
     int capture_delay;
     int format;
     int bmp_depth;
@@ -32,7 +30,6 @@ struct ls_settings {
     int copy_image;
     int copy_path;
     int include_cursor;
-    int play_sound;
     int open_folder;
 
     /* Record */
@@ -45,16 +42,18 @@ struct ls_settings {
     int rec_delay;
     int rec_cursor;
     int rec_sound;
-    int rec_hide_balloon;
+    int rec_copy_video;
+    int rec_copy_path;
+    int rec_open_folder;
 };
 
 /* Default values. */
 void settings_defaults(struct ls_settings* s);
 
-/* Return 0 on first run (no key yet). */
+/* Return 0 when the first run setup is not done yet. */
 int settings_load(struct ls_settings* s);
 
-/* Write the settings. */
+/* Write the settings. It also marks the first run setup as done. */
 void settings_save(const struct ls_settings* s);
 
 #endif

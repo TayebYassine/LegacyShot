@@ -9,31 +9,16 @@
 #define LS_NAME_MAX 300
 #define LS_PATH_MAX 400
 
-/* Replace the characters that a file name cannot hold. A pattern like
-   "shot:1" would otherwise make a name that CreateFileA() rejects. */
-static void clean_name(char* buf) {
-    int i;
-    char c;
-
-    for (i = 0; buf[i] != 0; ++i) {
-        c = buf[i];
-        if (c == '\\' || c == '/' || c == ':' || c == '*' || c == '?' ||
-            c == '"' || c == '<' || c == '>' || c == '|') {
-            buf[i] = '_';
-        }
-    }
-}
-
-/* Build the file name from the pattern. */
-static void make_base_name(const struct ls_settings* s, char* buf, int size) {
+/* Build the file name from the date and time. The name has a fixed shape:
+   YYYY-MM-DD_HH-MM-SS. Two shots in the same second get a count. */
+static void make_base_name(char* buf, int size) {
     SYSTEMTIME st;
 
     GetLocalTime(&st);
-    wsprintfA(buf, "%s_%04d-%02d-%02d_%02d-%02d-%02d", s->name_pattern,
-              (int)st.wYear, (int)st.wMonth, (int)st.wDay, (int)st.wHour,
-              (int)st.wMinute, (int)st.wSecond);
+    wsprintfA(buf, "%04d-%02d-%02d_%02d-%02d-%02d", (int)st.wYear,
+              (int)st.wMonth, (int)st.wDay, (int)st.wHour, (int)st.wMinute,
+              (int)st.wSecond);
     buf[size - 1] = 0;
-    clean_name(buf);
 }
 
 /* Encode the image and write it to the output folder. */
@@ -45,7 +30,7 @@ int save_screenshot(const struct ls_image* img, const struct ls_settings* s,
     const char* ext;
     int i;
 
-    make_base_name(s, base, (int)sizeof(base));
+    make_base_name(base, (int)sizeof(base));
     ext = encode_extension(s->format);
 
     for (i = 0; i < 1000; ++i) {

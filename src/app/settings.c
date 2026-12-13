@@ -33,7 +33,6 @@ void settings_defaults(struct ls_settings* s) {
     if (!paths_desktop(s->output_folder, LS_FOLDER_MAX)) {
         s->output_folder[0] = 0;
     }
-    lstrcpynA(s->name_pattern, "LegacyShot", LS_PATTERN_MAX);
     s->capture_delay = 0;
     s->format = LS_FORMAT_PNG;
     s->bmp_depth = 24;
@@ -45,7 +44,6 @@ void settings_defaults(struct ls_settings* s) {
     s->copy_image = 0;
     s->copy_path = 0;
     s->include_cursor = 0;
-    s->play_sound = 0;
     s->open_folder = 0;
 
     s->rec_folder[0] = 0;
@@ -60,17 +58,21 @@ void settings_defaults(struct ls_settings* s) {
     s->rec_delay = 0;
     s->rec_cursor = 1;
     s->rec_sound = 0;
-    s->rec_hide_balloon = 0;
+    s->rec_copy_video = 0;
+    s->rec_copy_path = 0;
+    s->rec_open_folder = 0;
 }
 
-/* Read the settings. Return 0 on the first run. */
+/* Read the settings. Return 0 when the first run setup must show. The setup
+   program writes the InstallDir value, so the settings key alone is not
+   enough: only the program writes SetupDone. */
 int settings_load(struct ls_settings* s) {
     char name[32];
     int i;
     DWORD value;
 
     settings_defaults(s);
-    if (!reg_key_exists(HKEY_CURRENT_USER, LS_KEY)) {
+    if (!reg_read_dword(HKEY_CURRENT_USER, LS_KEY, "SetupDone", &value)) {
         return 0;
     }
     if (reg_read_dword(HKEY_CURRENT_USER, LS_KEY, "StartWithWindows", &value)) {
@@ -84,8 +86,6 @@ int settings_load(struct ls_settings* s) {
     }
     reg_read_string(HKEY_CURRENT_USER, LS_KEY, "OutputFolder", s->output_folder,
                     LS_FOLDER_MAX);
-    reg_read_string(HKEY_CURRENT_USER, LS_KEY, "NamePattern", s->name_pattern,
-                    LS_PATTERN_MAX);
     s->capture_delay = read_int("CaptureDelay", s->capture_delay);
     s->format = read_int("ImageFormat", s->format);
     s->bmp_depth = read_int("BmpDepth", s->bmp_depth);
@@ -97,7 +97,6 @@ int settings_load(struct ls_settings* s) {
     s->copy_image = read_int("CopyImage", s->copy_image);
     s->copy_path = read_int("CopyPath", s->copy_path);
     s->include_cursor = read_int("IncludeCursor", s->include_cursor);
-    s->play_sound = read_int("PlaySound", s->play_sound);
     s->open_folder = read_int("OpenFolder", s->open_folder);
 
     reg_read_string(HKEY_CURRENT_USER, LS_KEY, "RecFolder", s->rec_folder,
@@ -110,7 +109,9 @@ int settings_load(struct ls_settings* s) {
     s->rec_delay = read_int("RecDelay", s->rec_delay);
     s->rec_cursor = read_int("RecCursor", s->rec_cursor);
     s->rec_sound = read_int("RecSound", s->rec_sound);
-    s->rec_hide_balloon = read_int("RecHideBalloon", s->rec_hide_balloon);
+    s->rec_copy_video = read_int("RecCopyVideo", s->rec_copy_video);
+    s->rec_copy_path = read_int("RecCopyPath", s->rec_copy_path);
+    s->rec_open_folder = read_int("RecOpenFolder", s->rec_open_folder);
     return 1;
 }
 
@@ -119,6 +120,7 @@ void settings_save(const struct ls_settings* s) {
     char name[32];
     int i;
 
+    write_int("SetupDone", 1);
     write_int("StartWithWindows", s->start_with_windows ? 1 : 0);
     for (i = 0; i < LS_HOTKEY_COUNT; ++i) {
         wsprintfA(name, "Hotkey%d", i);
@@ -126,7 +128,6 @@ void settings_save(const struct ls_settings* s) {
     }
     reg_write_string(HKEY_CURRENT_USER, LS_KEY, "OutputFolder",
                      s->output_folder);
-    reg_write_string(HKEY_CURRENT_USER, LS_KEY, "NamePattern", s->name_pattern);
     write_int("CaptureDelay", s->capture_delay);
     write_int("ImageFormat", s->format);
     write_int("BmpDepth", s->bmp_depth);
@@ -138,7 +139,6 @@ void settings_save(const struct ls_settings* s) {
     write_int("CopyImage", s->copy_image);
     write_int("CopyPath", s->copy_path);
     write_int("IncludeCursor", s->include_cursor);
-    write_int("PlaySound", s->play_sound);
     write_int("OpenFolder", s->open_folder);
 
     reg_write_string(HKEY_CURRENT_USER, LS_KEY, "RecFolder", s->rec_folder);
@@ -150,5 +150,7 @@ void settings_save(const struct ls_settings* s) {
     write_int("RecDelay", s->rec_delay);
     write_int("RecCursor", s->rec_cursor);
     write_int("RecSound", s->rec_sound);
-    write_int("RecHideBalloon", s->rec_hide_balloon);
+    write_int("RecCopyVideo", s->rec_copy_video);
+    write_int("RecCopyPath", s->rec_copy_path);
+    write_int("RecOpenFolder", s->rec_open_folder);
 }

@@ -19,6 +19,7 @@
 #include "ui/about.h"
 #include "ui/cc.h"
 #include "ui/filedlg.h"
+#include "ui/firstrun.h"
 #include "ui/notice.h"
 #include "ui/player.h"
 #include "ui/prefs.h"
@@ -175,6 +176,36 @@ static void open_output_folder(void) {
                   SW_SHOWNORMAL);
 }
 
+/* Open the folder of a file and select the file. Old shells without the
+   /select switch just open the folder. */
+static void reveal_file(const char* path) {
+    char arg[460];
+    char folder[400];
+    int i;
+    int cut;
+    HINSTANCE r;
+
+    if (path == NULL || path[0] == 0) {
+        return;
+    }
+    wsprintfA(arg, "/select,\"%s\"", path);
+    r = ShellExecuteA(NULL, "open", "explorer.exe", arg, NULL, SW_SHOWNORMAL);
+    if ((INT_PTR)r > 32) {
+        return;
+    }
+    lstrcpynA(folder, path, (int)sizeof(folder));
+    cut = -1;
+    for (i = 0; folder[i] != 0; ++i) {
+        if (folder[i] == '\\') {
+            cut = i;
+        }
+    }
+    if (cut > 0) {
+        folder[cut] = 0;
+        ShellExecuteA(NULL, "open", folder, NULL, NULL, SW_SHOWNORMAL);
+    }
+}
+
 /* Save a screenshot and tell the user. */
 static void finish_capture(struct ls_image* img) {
     char path[400];
@@ -190,16 +221,12 @@ static void finish_capture(struct ls_image* img) {
         if (g_settings.copy_path) {
             clipboard_set_text(g_hwnd, path);
         }
-        if (g_settings.play_sound) {
-            MessageBeep(MB_OK);
-        }
         if (g_settings.open_folder) {
             open_output_folder();
-        } else {
-            /* Say that the file is saved, where the system allows it. */
-            wsprintfA(text, "Screenshot saved: %s", path);
-            tray_balloon(g_hwnd, text);
         }
+        /* A click on the balloon selects the file in its folder. */
+        wsprintfA(text, "Screenshot saved at: %s", path);
+        tray_balloon(g_hwnd, text, path);
     }
     image_free(img);
     if (!ok) {
@@ -357,15 +384,24 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
             } else if (wparam == LS_FIRST_TIMER) {
                 KillTimer(hwnd, LS_FIRST_TIMER);
                 tray_balloon(hwnd,
-                             "To get started with LegacyShot, click on this "
-                             "camera icon");
+                             "Thank you for using LegacyShot! To get started, "
+                             "right-click on this camera icon.",
+                             NULL);
             }
             return 0;
         case LS_WM_TRAY:
-            if (lparam == WM_RBUTTONUP) {
-                menu_show(hwnd);
-            } else if (lparam == WM_LBUTTONDBLCLK) {
-                handle_command(hwnd, LS_CMD_PREFS);
+            switch (LOWORD(lparam)) {
+                case WM_RBUTTONUP:
+                    menu_show(hwnd);
+                    break;
+                case WM_LBUTTONDBLCLK:
+                    handle_command(hwnd, LS_CMD_PREFS);
+                    break;
+                case LS_NIN_BALLOONUSERCLICK:
+                    reveal_file(tray_balloon_target());
+                    break;
+                default:
+                    break;
             }
             return 0;
         case LS_WM_SHUTDOWN:
@@ -480,6 +516,9 @@ int ls_app_run(HINSTANCE hinst) {
     }
 
     if (load_settings()) {
+        /* Ask for the profile first, then greet the user. The timer starts
+           after the window closes, so the balloon comes last. */
+        firstrun_show(g_hwnd, &g_settings);
         /* Let the tray settle before the balloon comes. */
         SetTimer(g_hwnd, LS_FIRST_TIMER, 1200, NULL);
     }

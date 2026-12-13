@@ -28,7 +28,6 @@
 
 #define ID_FOLDER 400
 #define ID_BROWSE 401
-#define ID_PATTERN 402
 #define ID_FORMAT 403
 #define ID_BMPCOL 404
 #define ID_PNGCOL 405
@@ -39,7 +38,6 @@
 #define ID_COPYIMG 410
 #define ID_COPYPATH 411
 #define ID_CURSOR 412
-#define ID_SOUND 413
 #define ID_OPENFOLDER 414
 #define ID_DELAY 415
 
@@ -52,9 +50,11 @@
 #define ID_RSCALE 506
 #define ID_RSPLIT 507
 #define ID_RCURSOR 508
-#define ID_RBALLOON 509
-#define ID_RDELAY 510
 #define ID_RSND 511
+#define ID_RCOPYVID 512
+#define ID_RCOPYPATH 513
+#define ID_ROPENFOLDER 514
+#define ID_RDELAY 510
 
 #define PP_WIDTH 470
 #define PP_HEIGHT 360
@@ -195,10 +195,6 @@ static void create_screenshot(void) {
        ID_BROWSE);
 
     y += ROW_STEP;
-    mk_row_label(1, "Name pattern:", y);
-    mk_edit(1, COL_FIELD, y, COL_FIELD_W, ID_PATTERN);
-
-    y += ROW_STEP;
     mk_row_label(1, "Format:", y);
     combo = mk_combo(1, COL_FIELD, y, COL_FIELD_W, 200, ID_FORMAT);
     combo_add(combo, "BMP");
@@ -245,8 +241,6 @@ static void create_screenshot(void) {
              ID_COPYPATH);
     y += 22;
     mk_check(1, "Include mouse cursor", COL_CHECK, y, COL_CHECK_W, ID_CURSOR);
-    y += 22;
-    mk_check(1, "Play sound", COL_CHECK, y, COL_CHECK_W, ID_SOUND);
     y += 22;
     mk_check(1, "Open folder after saving", COL_CHECK, y, COL_CHECK_W,
              ID_OPENFOLDER);
@@ -306,12 +300,21 @@ static void create_record(void) {
     mk_row_label(2, "Delay 0-10 s:", y);
     mk_edit(2, COL_FIELD, y, COL_NUM_W, ID_RDELAY);
 
-    y = ROW_TOP + 5 * ROW_STEP;
+    /* The check boxes use the right column, so they fit beside the rows.
+       They start below the codec list, which is wider than the field column. */
+    y = ROW_TOP + 3 * ROW_STEP;
     mk_check(2, "Include mouse cursor", COL_CHECK, y, COL_CHECK_W, ID_RCURSOR);
-    y += ROW_STEP;
+    y += 24;
     mk_check(2, "Capture sound", COL_CHECK, y, COL_CHECK_W, ID_RSND);
-    y += ROW_STEP;
-    mk_check(2, "Hide tray balloon", COL_CHECK, y, COL_CHECK_W, ID_RBALLOON);
+    y += 24;
+    mk_check(2, "Copy video to clipboard", COL_CHECK, y, COL_CHECK_W,
+             ID_RCOPYVID);
+    y += 24;
+    mk_check(2, "Copy video path to clipboard", COL_CHECK, y, COL_CHECK_W,
+             ID_RCOPYPATH);
+    y += 24;
+    mk_check(2, "Open folder after saving", COL_CHECK, y, COL_CHECK_W,
+             ID_ROPENFOLDER);
 }
 
 /* Show the controls of one tab. */
@@ -361,14 +364,20 @@ static void set_int(HWND dlg, int id, int value) {
     SetDlgItemTextA(dlg, id, buf);
 }
 
-/* Read a number from a control and keep it in range. */
-static int get_int(HWND dlg, int id, int fallback, int low, int high) {
+/* Read the number that the user typed, before any range check. */
+static int raw_int(HWND dlg, int id, int fallback) {
     char buf[32];
-    int value;
 
     buf[0] = 0;
     GetDlgItemTextA(dlg, id, buf, (int)sizeof(buf));
-    value = str_to_int(buf, fallback);
+    return str_to_int(buf, fallback);
+}
+
+/* Read a number from a control and keep it in range. */
+static int get_int(HWND dlg, int id, int fallback, int low, int high) {
+    int value;
+
+    value = raw_int(dlg, id, fallback);
     if (value < low) {
         value = low;
     }
@@ -376,6 +385,55 @@ static int get_int(HWND dlg, int id, int fallback, int low, int high) {
         value = high;
     }
     return value;
+}
+
+/* Add one line to the warning text when a value is out of range. */
+static void warn_range(HWND dlg, int id, const char* label, int low, int high,
+                       int fallback, char* msg, int size) {
+    char line[160];
+    int value;
+
+    value = raw_int(dlg, id, fallback);
+    if (value >= low && value <= high) {
+        return;
+    }
+    if (lstrlenA(msg) + 120 > size) {
+        return;
+    }
+    wsprintfA(line, "%s must be %d to %d. %d is not allowed.\r\n", label, low,
+              high, value);
+    lstrcatA(msg, line);
+}
+
+/* Check every number field of the window. Return 1 when all are fine. */
+static int check_numbers(void) {
+    char msg[600];
+    char text[900];
+
+    msg[0] = 0;
+    warn_range(g_dlg, ID_PNGLEVEL, "PNG level", 0, 9, g_work.png_level, msg,
+               (int)sizeof(msg));
+    warn_range(g_dlg, ID_JPEGQ, "JPEG quality", 1, 100, g_work.jpeg_quality,
+               msg, (int)sizeof(msg));
+    warn_range(g_dlg, ID_DELAY, "Screenshot delay (s)", 0, 10,
+               g_work.capture_delay, msg, (int)sizeof(msg));
+    warn_range(g_dlg, ID_RQUALITY, "Video quality", 0, 100, g_work.rec_quality,
+               msg, (int)sizeof(msg));
+    warn_range(g_dlg, ID_RFPS, "Video FPS", 1, 30, g_work.rec_fps, msg,
+               (int)sizeof(msg));
+    warn_range(g_dlg, ID_RSPLIT, "Split size (MB)", 1, 1800,
+               g_work.rec_split_mb, msg, (int)sizeof(msg));
+    warn_range(g_dlg, ID_RDELAY, "Recording delay (s)", 0, 10, g_work.rec_delay,
+               msg, (int)sizeof(msg));
+    if (msg[0] == 0) {
+        return 1;
+    }
+    wsprintfA(text,
+              "Some values are not valid:\r\n\r\n%s\r\nUse the nearest "
+              "allowed value?",
+              msg);
+    return MessageBoxA(g_dlg, text, "LegacyShot", MB_YESNO | MB_ICONWARNING) ==
+           IDYES;
 }
 
 /* Fill the General tab from the settings. */
@@ -398,7 +456,6 @@ static void load_screenshot(const struct ls_settings* s) {
     int i;
 
     set_text(g_dlg, ID_FOLDER, s->output_folder);
-    set_text(g_dlg, ID_PATTERN, s->name_pattern);
     SendMessageA(GetDlgItem(g_dlg, ID_FORMAT), CB_SETCURSEL, (WPARAM)s->format,
                  0);
     for (i = 0; i < 4; ++i) {
@@ -417,7 +474,6 @@ static void load_screenshot(const struct ls_settings* s) {
     set_check(g_dlg, ID_COPYIMG, s->copy_image);
     set_check(g_dlg, ID_COPYPATH, s->copy_path);
     set_check(g_dlg, ID_CURSOR, s->include_cursor);
-    set_check(g_dlg, ID_SOUND, s->play_sound);
     set_check(g_dlg, ID_OPENFOLDER, s->open_folder);
 }
 
@@ -443,7 +499,9 @@ static void load_record(const struct ls_settings* s) {
     set_int(g_dlg, ID_RDELAY, s->rec_delay);
     set_check(g_dlg, ID_RCURSOR, s->rec_cursor);
     set_check(g_dlg, ID_RSND, s->rec_sound);
-    set_check(g_dlg, ID_RBALLOON, s->rec_hide_balloon);
+    set_check(g_dlg, ID_RCOPYVID, s->rec_copy_video);
+    set_check(g_dlg, ID_RCOPYPATH, s->rec_copy_path);
+    set_check(g_dlg, ID_ROPENFOLDER, s->rec_open_folder);
 }
 
 /* Read the General tab into the settings. */
@@ -468,7 +526,6 @@ static void read_screenshot(struct ls_settings* s) {
     int index;
 
     GetDlgItemTextA(g_dlg, ID_FOLDER, s->output_folder, LS_FOLDER_MAX);
-    GetDlgItemTextA(g_dlg, ID_PATTERN, s->name_pattern, LS_PATTERN_MAX);
     index = (int)SendMessageA(GetDlgItem(g_dlg, ID_FORMAT), CB_GETCURSEL, 0, 0);
     if (index >= 0 && index <= 3) {
         s->format = index;
@@ -487,7 +544,6 @@ static void read_screenshot(struct ls_settings* s) {
     s->copy_image = get_check(g_dlg, ID_COPYIMG);
     s->copy_path = get_check(g_dlg, ID_COPYPATH);
     s->include_cursor = get_check(g_dlg, ID_CURSOR);
-    s->play_sound = get_check(g_dlg, ID_SOUND);
     s->open_folder = get_check(g_dlg, ID_OPENFOLDER);
 }
 
@@ -510,7 +566,9 @@ static void read_record(struct ls_settings* s) {
     s->rec_delay = get_int(g_dlg, ID_RDELAY, s->rec_delay, 0, 10);
     s->rec_cursor = get_check(g_dlg, ID_RCURSOR);
     s->rec_sound = get_check(g_dlg, ID_RSND);
-    s->rec_hide_balloon = get_check(g_dlg, ID_RBALLOON);
+    s->rec_copy_video = get_check(g_dlg, ID_RCOPYVID);
+    s->rec_copy_path = get_check(g_dlg, ID_RCOPYPATH);
+    s->rec_open_folder = get_check(g_dlg, ID_ROPENFOLDER);
 }
 
 /* Show which hotkey failed to register. */
@@ -536,6 +594,9 @@ static void show_hotkey_status(DWORD mask) {
 static void do_apply(void) {
     DWORD mask;
 
+    if (!check_numbers()) {
+        return;
+    }
     read_general(&g_work);
     read_screenshot(&g_work);
     read_record(&g_work);
