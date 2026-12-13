@@ -73,8 +73,6 @@ Check these points:
 2. Does the file hold a PCM sound track? The player supports no other sound format, for example no MP3.
 3. Is the volume slider greyed out? Then the file has no PCM sound.
 
-Files that LegacyShot records have no sound track.
-
 ## The volume slider does nothing
 
 Move the slider during play. The new level is used at the next sound buffer, about a quarter of a second later.
@@ -99,11 +97,8 @@ Run `make all` and `scripts/ship.sh` first. Then try `scripts/vm.sh run --type=<
 
 ## Build errors
 
-| Error                                     | Fix                               |
-|-------------------------------------------|-----------------------------------|
-| `missing Open Watcom`                     | Set `WATCOM`, or install Watcom to ` opt/watcom`. |
-| `undefined reference to __imp__waveOutOpen@24` | Add `library winmm.lib` to the link file. |
-| `import check failed`                     | A new DLL function is not on the allow list in `scripts/check_imports.sh`. |
+If `make` says `missing Open Watcom`, set `WATCOM`, or install Watcom to
+`/opt/watcom`. Run `make check` to find format, lint and import problems.
 
 ## The docs do not build
 

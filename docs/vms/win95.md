@@ -1,3 +1,5 @@
+![Windows](../img/windows_95.svg)
+
 # Windows 95
 
 This tutorial installs [Windows 95](https://betawiki.net/wiki/Windows_95) in a QEMU machine and then installs
@@ -74,6 +76,5 @@ Once Windows is ready:
 
 1. Open **My Computer**.
 2. Open the CD drive.
-3. Double-click `LEGACYSHOT.EXE`.
-4. Follow the setup.
-5. Restart the machine (optional but recommended).
+3. Double-click `SETUP.EXE`.
+4. Answer **Yes** to install the program, then **Yes** to start it.

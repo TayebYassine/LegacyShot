@@ -123,6 +123,15 @@ void notice_show(const char* text) {
     add_transparency(g_wnd);
 }
 
+/* Change the text and draw the window again. */
+void notice_set_text(const char* text) {
+    lstrcpynA(g_text, text, (int)sizeof(g_text));
+    if (g_wnd != NULL) {
+        InvalidateRect(g_wnd, NULL, TRUE);
+        UpdateWindow(g_wnd);
+    }
+}
+
 /* Close the notice window. */
 void notice_hide(void) {
     if (g_wnd != NULL) {

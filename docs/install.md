@@ -5,7 +5,7 @@ machine.
 
 ## 1. Pick the setup file
 
-Download the setups file [here](https://github.com/TayebYassine/LegacyShot/releases).
+Download a setup file from the [releases page](https://github.com/TayebYassine/LegacyShot/releases).
 
 There are two setup files. They hold the same program, but for different
 systems.
@@ -59,15 +59,19 @@ On Windows 95 and NT 4.0, a long file name shows as a short name. For example, `
 ## 3. Run the setup file
 
 1. Double-click the setup file.
-2. Click **Yes** to install the program.
+2. Click **Yes** to install the program. The window shows the folder first.
 3. Click **Yes** to start the program after the setup, or **No** to start it later.
 
-The setup puts the program in `C:\Program Files\LegacyShot`. It also adds:
+The setup puts the program in the Program Files folder. On XP x64 this is
+`C:\Program Files (x86)\LegacyShot`. It also adds:
 
 - A tray icon. The program starts with Windows.
 - A Start menu folder with the program and an uninstall link.
 - An entry in **Add or Remove Programs**.
 - LegacyShot in the **Open With** list for BMP, PNG, GIF, JPEG and AVI files.
+
+After you pick LegacyShot as the default program for a picture or a video,
+the file shows the picture or video icon, not the camera icon.
 
 ## 4. Check that it runs
 
@@ -80,7 +84,7 @@ If the icon does not appear, start the program from the Start menu.
 ## 5. Take the first screenshot
 
 1. Right-click the tray icon.
-2. Pick **Capture > Full screen**.
+2. Pick **Capture full screen**.
 3. The file is saved on the Desktop. The name looks like `LegacyShot_2026-12-12_15-30-00.png`.
 
 ## Remove the program

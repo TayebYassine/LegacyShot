@@ -18,110 +18,45 @@ The program lives in the system tray. You can take screenshots and record AVI vi
 
 ## Supported systems
 
-LegacyShot is built specifically for Windows, not for Linux or macOS.
-
 | Build    | Systems                              |
 |----------|--------------------------------------|
 | `x86-32` | Windows 95, 98, ME, NT 4.0, 2000, XP |
 | `x86-64` | Windows XP x64 Edition               |
 
-## Build from Linux
+## Install
 
-LegacyShot is being developed on a Linux Mint 22.3 machine (Ubuntu 24.04 base). You can use [MSYS2](https://www.msys2.org/) UCRT64 for Windows, but requires more configuration.
+Download a setup file from the [releases page](https://github.com/TayebYassine/LegacyShot/releases).
+The `x86-32` setup runs on every Windows version from 95 to XP.
+The `x86-64` setup is for XP x64.
 
-### Tools
-
-| Tool                                                 | Used for         |
-|------------------------------------------------------|------------------|
-| Open Watcom v2 (`wcc386`, `wlink`, `wrc`)            | 32-bit build     |
-| `i686-w64-mingw32-gcc`                               | 32-bit fallback  |
-| `x86_64-w64-mingw32-gcc`                             | 64-bit build     |
-| `qemu-system-i386`, `qemu-system-x86_64`, `qemu-img` | VMs              |
-| `xorriso` or `genisoimage`                           | Installer CD     |
-| `clang-format`                                       | `make format`    |
-| `shellcheck`                                         | `make lint`      |
-| `make`, `git`, `objdump`                             | Build and checks |
-| `wine`                                               | Smoke testing    |
-
-#### Installing tools on Linux Mint 22.3:
-
-Update the package index and install the packages available in the repositories:
-
-```bash
-sudo apt update
-sudo apt install -y \
-  build-essential \
-  binutils \
-  git \
-  mingw-w64 \
-  mtools \
-  qemu-system-x86 \
-  qemu-utils \
-  xorriso \
-  clang-format \
-  shellcheck \
-  wine \
-  wget \
-  xz-utils
-
-```
-
-Open Watcom doesn't live in APT, so download the snapshot archive and export its environment variables:
-
-```bash
-# 1. Download and extract Open Watcom v2
-sudo mkdir -p /opt/watcom
-wget -O /tmp/ow-snapshot.tar.xz https://github.com/open-watcom/open-watcom-v2/releases/download/Current-build/ow-snapshot.tar.xz
-sudo tar -xf /tmp/ow-snapshot.tar.xz -C /opt/watcom
-rm /tmp/ow-snapshot.tar.xz
-
-# 2. Configure environment variables
-if ! grep -q 'WATCOM=/opt/watcom' ~/.bashrc; then
-  cat <<'EOF' >> ~/.bashrc
-
-export WATCOM=/opt/watcom
-export PATH="$WATCOM/binl64:$WATCOM/binl:$PATH"
-export EDPATH="$WATCOM/eddat"
-export WIPFC="$WATCOM/wipfc"
-export INCLUDE="$WATCOM/h:$WATCOM/h/nt"
-EOF
-fi
-
-source ~/.bashrc
-```
-
-### Make targets
-
-| Target           | Description                             |
-|------------------|-----------------------------------------|
-| `make`           | Build 32-bit and 64-bit                 |
-| `make x86-32`    | Build 32-bit only, requires Open Watcom |
-| `make x86-64`    | Build 64-bit only                       |
-| `make format`    | Format the C code                       |
-| `make setup`     | Build the setup files                   |
-| `make installer` | Build the setup files and the media     |
-| `make clean`     | Delete compiled build artifacts         |
-
-## Package
-
-```bash
-make all
-make setup
-scripts/ship.sh
-```
-
-`make setup` makes two setup files in `dist/`: **LegacyShot-VERSION-setup-x86-32.exe** and **LegacyShot-VERSION-setup-x86-64.exe**. They are plain Win32 builds made by Watcom, so they also run on a 486. `scripts/ship.sh` makes the floppy and CD images.
+See [Install on Windows](docs/install.md) for the full steps and for the
+floppy and CD images.
 
 ## Usage
 
 1. Start `LegacyShot.exe`. It shows a tray icon and starts with Windows.
 2. Right-click the tray icon to open the menu. Double-click it to open Preferences.
-3. Pick a capture command or a record command.
+3. Pick a capture command or start a recording.
 4. Quit from the menu. A running recording is closed first.
+
+See [How to use](docs/usage.md) for the Preferences window and the viewers.
+
+## Build from Linux
+
+You need Open Watcom v2, MinGW-w64 and some small tools. The
+[build page](docs/build.md) lists them and shows how to install them.
+
+```bash
+make all        # the 32-bit and the 64-bit exe
+make setup      # the two setup files
+scripts/ship.sh # the floppy and CD images
+```
+
+Run `make check` before you send a change.
 
 ## Documentation
 
-The docs are in `docs/` and use MkDocs with the Material theme. Each Windows version from 95 to XP has its own VM tutorial.
+The docs are in `docs/` and use MkDocs with the Material theme.
 
 ```bash
 python3 -m venv .venv-docs
@@ -145,3 +80,5 @@ See [LICENSE](LICENSE).
 
 The vendored zlib keeps its own license in
 [`src/third_party/zlib/LICENSE`](./src/third_party/zlib/LICENSE).
+
+#### Not an official product from Microsoft, nor approved by Microsoft.

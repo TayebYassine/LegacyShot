@@ -27,3 +27,5 @@ The program lives in the system tray. You can take screenshots and record AVI vi
 LegacyShot is free software under the **GNU General Public License version 3**.
 
 The vendored zlib keeps its own license in `src/third_party/zlib/LICENSE`.
+
+#### Not an official product from Microsoft, nor approved by Microsoft.

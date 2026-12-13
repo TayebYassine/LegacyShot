@@ -1,3 +1,5 @@
+![Windows](../img/windows_2000.svg)
+
 # Windows 2000
 
 This tutorial installs [Windows 2000 Professional](https://betawiki.net/wiki/Windows_2000) in a QEMU machine and then installs LegacyShot.
@@ -58,6 +60,5 @@ Once Windows is ready:
 
 1. Open **My Computer**.
 2. Open the CD drive.
-3. Double-click `LEGACYSHOT.EXE`.
-4. Follow the setup.
-5. Log off and log on again.
+3. Double-click `SETUP.EXE`.
+4. Answer **Yes** to install the program, then **Yes** to start it.

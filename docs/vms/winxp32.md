@@ -1,3 +1,5 @@
+![Windows](../img/windows_xp.svg)
+
 # Windows XP 32-bit
 
 This tutorial installs the [Windows XP Professional (32-bit)](https://betawiki.net/wiki/Windows_XP) in a QEMU machine and then installs LegacyShot.
@@ -59,6 +61,5 @@ Once Windows is ready:
 
 1. Open **My Computer**.
 2. Open the CD drive.
-3. Double-click `LEGACYSHOT.EXE`.
-4. Follow the setup.
-5. Log off and log on again.
+3. Double-click `SETUP.EXE`.
+4. Answer **Yes** to install the program, then **Yes** to start it.

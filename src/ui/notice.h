@@ -6,6 +6,9 @@
    bar and a soft transparency where the system allows it. */
 void notice_show(const char* text);
 
+/* Change the text of the window while it is open. */
+void notice_set_text(const char* text);
+
 /* Close the window again. */
 void notice_hide(void);
 

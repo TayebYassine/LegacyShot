@@ -55,12 +55,22 @@ static void pump_wait(DWORD ms) {
     }
 }
 
+/* Write the countdown text for the given number of seconds. */
+static void delay_text(char* text, int recording, int seconds) {
+    if (recording) {
+        wsprintfA(text, "Recording will start in... (%ds)", seconds);
+    } else {
+        wsprintfA(text, "Taking a screenshot in... (%ds)", seconds);
+    }
+}
+
 /* Wait the delay from Preferences, then half a second more. With a delay,
-   a notice window says when the shot happens. The menu needs that time to
+   a notice window counts the seconds down. The menu needs that time to
    leave the screen. g_busy keeps a message from starting a second shot. */
 static void wait_delay(int recording) {
     char text[128];
     int delay;
+    int left;
 
     if (g_busy) {
         return;
@@ -71,13 +81,14 @@ static void wait_delay(int recording) {
         delay = 0;
     }
     if (delay > 0) {
-        if (recording) {
-            wsprintfA(text, "Recording will start in... (%ds)", delay);
-        } else {
-            wsprintfA(text, "Taking a screenshot in... (%ds)", delay);
-        }
+        delay_text(text, recording, delay);
         notice_show(text);
-        pump_wait((DWORD)delay * 1000UL);
+        for (left = delay - 1; left > 0; left--) {
+            pump_wait(1000UL);
+            delay_text(text, recording, left);
+            notice_set_text(text);
+        }
+        pump_wait(1000UL);
         notice_hide();
     }
     pump_wait(500UL);

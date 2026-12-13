@@ -21,6 +21,7 @@ usage:
   scripts/vm.sh install --type=<t> [--force] [--vga=<m>] [--no-kvm]
   scripts/vm.sh run --type=<t> [--patch9x] [--ship] [--sound] [--no-net]
                             [--vga=<m>] [--no-kvm]
+  scripts/vm.sh screenshot --type=<t> [--name=<n>]
   scripts/vm.sh uninstall --type=<t>
 
 types: win95 win98 winme winnt4 win2k winxp32 winxp64
@@ -40,6 +41,11 @@ Windows ISO: isos/<type>.iso (example: --type=win98 uses isos/win98.iso)
            when the QEMU window stops for seconds on Windows 98 or 2000
 --force    replace an existing disk on install
 --no-kvm   use pure software emulation
+
+screenshot:
+  Takes a picture of the screen of a running VM and writes vms/<type>.png.
+  --name=<n>  use another file name: vms/<n>.png
+  The VM must be started by this script after the screenshot support.
 
 Disks live in vms/<type>/. Windows ISOs stay in isos/.
 EOF
@@ -92,6 +98,55 @@ find_patch_image() {
         fi
     done
     return 1
+}
+
+monitor_sock() {
+    echo "$VMS/$1/monitor.sock"
+}
+
+# Give one command to the QEMU monitor of a running VM. QEMU answers with
+# its prompt "(qemu)" when the command is done.
+monitor_send() {
+    python3 - "$1" "$2" <<'PY'
+import socket, sys
+
+
+def read_until_prompt(s):
+    buf = b""
+    s.settimeout(0.5)
+    while b"(qemu)" not in buf:
+        try:
+            data = s.recv(65536)
+        except socket.timeout:
+            break
+        if not data:
+            break
+        buf += data
+    return buf
+
+
+path, cmd = sys.argv[1], sys.argv[2]
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.settimeout(20)
+s.connect(path)
+read_until_prompt(s)
+s.sendall((cmd + "\n").encode("utf-8"))
+s.settimeout(15)
+buf = b""
+while b"(qemu)" not in buf:
+    try:
+        data = s.recv(65536)
+    except socket.timeout:
+        break
+    if not data:
+        break
+    buf += data
+s.close()
+text = buf.decode("utf-8", "replace")
+if "error" in text.lower():
+    sys.stderr.write(text)
+    sys.exit(1)
+PY
 }
 
 check_vga() {
@@ -168,6 +223,7 @@ cmd_install() {
         -drive "file=$iso,media=cdrom" \
         -netdev user,id=net0 -device "$NIC,netdev=net0" \
         -audiodev none,id=snd0 -device "sb16,audiodev=snd0" \
+        -monitor "unix:$(monitor_sock "$type"),server=on,wait=off" \
         -boot "$boot"
 }
 
@@ -272,13 +328,50 @@ cmd_run() {
     if [ "$net_off" -eq 0 ]; then
         net=(-netdev "user,id=net0" -device "$NIC,netdev=net0")
     fi
+    # The monitor socket lets 'vm.sh screenshot' reach a running VM.
+    rm -f "$(monitor_sock "$type")"
 
     "$bin" "${accel[@]}" "${cpu[@]}" -M "$MACHINE" -m "$RAM" "${vga[@]}" \
         -rtc base=localtime \
         -drive "file=$disk,if=ide,format=qcow2" \
         -drive "file=$iso,media=cdrom" \
         "${net[@]}" "${sound[@]}" \
+        -monitor "unix:$(monitor_sock "$type"),server=on,wait=off" \
         -boot "$boot" "${floppy[@]}"
+}
+
+cmd_screenshot() {
+    local type="" name="" arg sock out ppm
+
+    for arg in "$@"; do
+        case "$arg" in
+        --type=*) type=${arg#*=} ;;
+        --name=*) name=${arg#*=} ;;
+        *) die "unknown option: $arg" ;;
+        esac
+    done
+
+    [ -n "$type" ] || die "missing --type"
+    is_type "$type" || die "unknown type: $type"
+    [ -n "$name" ] || name=$type
+
+    command -v python3 >/dev/null || die "missing tool: python3"
+    command -v convert >/dev/null || die "missing tool: convert (ImageMagick)"
+
+    sock=$(monitor_sock "$type")
+    if [ ! -S "$sock" ]; then
+        die "no running VM for $type (start it with: scripts/vm.sh run --type=$type)"
+    fi
+
+    mkdir -p "$VMS"
+    out="$VMS/$name.png"
+    ppm="$VMS/$name.ppm"
+    rm -f "$ppm"
+    monitor_send "$sock" "screendump $ppm"
+    [ -s "$ppm" ] || die "the VM gave no picture"
+    convert "$ppm" "$out" || die "convert failed"
+    rm -f "$ppm"
+    echo "$out"
 }
 
 cmd_uninstall() {
@@ -344,6 +437,7 @@ help | -h | --help) usage ;;
 list) cmd_list ;;
 install) cmd_install "$@" ;;
 run) cmd_run "$@" ;;
+screenshot) cmd_screenshot "$@" ;;
 uninstall) cmd_uninstall "$@" ;;
 *) die "unknown command: $cmd (try: scripts/vm.sh help)" ;;
 esac
