@@ -178,6 +178,7 @@ static void open_output_folder(void) {
 /* Save a screenshot and tell the user. */
 static void finish_capture(struct ls_image* img) {
     char path[400];
+    char text[300];
     int ok;
 
     path[0] = 0;
@@ -194,6 +195,10 @@ static void finish_capture(struct ls_image* img) {
         }
         if (g_settings.open_folder) {
             open_output_folder();
+        } else {
+            /* Say that the file is saved, where the system allows it. */
+            wsprintfA(text, "Screenshot saved: %s", path);
+            tray_balloon(g_hwnd, text);
         }
     }
     image_free(img);

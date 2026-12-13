@@ -98,19 +98,20 @@ static void update_title(void) {
     SetWindowTextA(g_wnd, title);
 }
 
-/* Time left in the video, as m:ss. */
+/* The position and the length, as m:ss / m:ss. */
 static void update_time(void) {
-    char text[32];
-    int left;
+    char text[40];
+    int pos;
+    int total;
 
-    left = 0;
+    pos = 0;
+    total = 0;
     if (g_loaded && g_av.fps > 0 && g_av.frames > 0) {
-        left = (g_av.frames - 1 - g_av.cur) / g_av.fps;
-        if (left < 0) {
-            left = 0;
-        }
+        pos = g_av.cur / g_av.fps;
+        total = (g_av.frames - 1) / g_av.fps + 1;
     }
-    wsprintfA(text, "%d:%02d", left / 60, left % 60);
+    wsprintfA(text, "%d:%02d / %d:%02d", pos / 60, pos % 60, total / 60,
+              total % 60);
     if (g_time != NULL) {
         SetWindowTextA(g_time, text);
     }
@@ -443,10 +444,10 @@ static void layout_player(void) {
         bar_w = 80;
     }
     if (g_time != NULL) {
-        MoveWindow(g_time, 8, y + 2, 76, 16, TRUE);
+        MoveWindow(g_time, 8, y + 2, 96, 16, TRUE);
     }
     if (g_bar != NULL) {
-        MoveWindow(g_bar, 88, y, bar_w, PL_BAR_H, TRUE);
+        MoveWindow(g_bar, 108, y, bar_w - 20, PL_BAR_H, TRUE);
     }
     if (g_vollbl != NULL) {
         MoveWindow(g_vollbl, g_pw - 134, y + 2, 26, 16, TRUE);
@@ -688,6 +689,11 @@ static LRESULT CALLBACK player_proc(HWND hwnd, UINT msg, WPARAM wparam,
                 DestroyWindow(hwnd);
             }
             return 0;
+        case WM_DESTROY:
+            /* Stop the sound and the frame timer while the window still
+               exists, not after it is gone. */
+            stop_playback();
+            return 0;
         case WM_CLOSE:
             DestroyWindow(hwnd);
             return 0;
@@ -790,9 +796,9 @@ void player_show(HWND owner, const char* path) {
         return;
     }
 
-    g_time =
-        CreateWindowExA(0, "STATIC", "0:00", WS_CHILD | WS_VISIBLE | SS_LEFT, 0,
-                        0, 76, 16, g_wnd, NULL, hinst, NULL);
+    g_time = CreateWindowExA(0, "STATIC", "0:00 / 0:00",
+                             WS_CHILD | WS_VISIBLE | SS_LEFT, 0, 0, 96, 16,
+                             g_wnd, NULL, hinst, NULL);
     if (g_time != NULL) {
         SendMessageA(g_time, WM_SETFONT,
                      (WPARAM)GetStockObject(DEFAULT_GUI_FONT), 0);

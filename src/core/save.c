@@ -9,6 +9,21 @@
 #define LS_NAME_MAX 300
 #define LS_PATH_MAX 400
 
+/* Replace the characters that a file name cannot hold. A pattern like
+   "shot:1" would otherwise make a name that CreateFileA() rejects. */
+static void clean_name(char* buf) {
+    int i;
+    char c;
+
+    for (i = 0; buf[i] != 0; ++i) {
+        c = buf[i];
+        if (c == '\\' || c == '/' || c == ':' || c == '*' || c == '?' ||
+            c == '"' || c == '<' || c == '>' || c == '|') {
+            buf[i] = '_';
+        }
+    }
+}
+
 /* Build the file name from the pattern. */
 static void make_base_name(const struct ls_settings* s, char* buf, int size) {
     SYSTEMTIME st;
@@ -18,6 +33,7 @@ static void make_base_name(const struct ls_settings* s, char* buf, int size) {
               (int)st.wYear, (int)st.wMonth, (int)st.wDay, (int)st.wHour,
               (int)st.wMinute, (int)st.wSecond);
     buf[size - 1] = 0;
+    clean_name(buf);
 }
 
 /* Encode the image and write it to the output folder. */

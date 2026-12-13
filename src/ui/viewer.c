@@ -230,7 +230,7 @@ static int fit_percent(void) {
     return fit;
 }
 
-/* Set the zoom and resize the window. */
+/* Set the zoom and draw the picture again. */
 static void set_zoom(int percent) {
     g_zoom = percent;
     update_title();
@@ -270,17 +270,11 @@ static void load_current(void) {
     InvalidateRect(g_wnd, NULL, FALSE);
 }
 
-/* Show the next or previous picture. */
+/* Show the next or previous picture. The list wraps, like filelist_next(). */
 static void move_file(int forward) {
     if (forward) {
-        if (g_list.cur >= g_list.count - 1) {
-            return;
-        }
         filelist_next(&g_list);
     } else {
-        if (g_list.cur <= 0) {
-            return;
-        }
         filelist_prev(&g_list);
     }
     load_current();

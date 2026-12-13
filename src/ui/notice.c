@@ -132,14 +132,12 @@ void notice_set_text(const char* text) {
     }
 }
 
-/* Close the notice window. */
+/* Close the notice window. The font stays, because a capture makes a new
+   notice each time and a new font each time is a visible flicker on slow
+   machines. */
 void notice_hide(void) {
     if (g_wnd != NULL) {
         DestroyWindow(g_wnd);
         g_wnd = NULL;
-    }
-    if (g_font != NULL) {
-        DeleteObject(g_font);
-        g_font = NULL;
     }
 }
