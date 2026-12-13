@@ -12,12 +12,20 @@
 #define PL_CLASS "LegacyShotPlayer"
 #define PL_W 700
 #define PL_H 470
-#define PL_AREA 380
-#define PL_BAR_Y 388
-#define PL_BAR_X 60
-#define PL_BAR_W (PL_W - 72)
-#define PL_BTN_Y 414
+
+/* Smallest client area that still holds the button row. */
+#define PL_MIN_W 540
+#define PL_MIN_H 260
+#define PL_BTN_H 28
+#define PL_BTN_GAP 6
+#define PL_BTN_ROW 500
+#define PL_BAR_H 20
 #define PL_TIMER 1
+#define LS_VOL_STEP 5
+
+#define PL_STYLE                                                            \
+    (WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN | WS_THICKFRAME | \
+     WS_MINIMIZEBOX | WS_MAXIMIZEBOX)
 
 #define ID_PLAY 1201
 #define ID_PAUSE 1202
@@ -38,8 +46,9 @@
 #define LS_TBS_HORZ 0x0000
 #define LS_TBS_NOTICKS 0x0010
 
-#define LS_PBM_SETRANGE (WM_USER + 1)
-#define LS_PBM_SETPOS (WM_USER + 2)
+#define LS_TB_THUMBPOSITION 4
+#define LS_TB_THUMBTRACK 5
+#define LS_TB_ENDTRACK 8
 
 static const char* const g_exts[1] = {".avi"};
 
@@ -53,6 +62,9 @@ static HWND g_stop;
 static HWND g_prev;
 static HWND g_next;
 static HWND g_vol;
+static HWND g_vollbl;
+static HWND g_back;
+static HWND g_fwd;
 static struct ls_avip g_av;
 static struct ls_avap g_ap;
 static struct ls_filelist g_list;
@@ -62,6 +74,10 @@ static int g_playing;
 static int g_paused;
 static int g_loop;
 static int g_volume = 100;
+static int g_pw;
+static int g_ph;
+static int g_seeking;
+static int g_seek_playing;
 
 /* Show the file name and the state in the title. */
 static void update_title(void) {
@@ -100,10 +116,11 @@ static void update_time(void) {
     }
 }
 
-/* Update the position slider and the time text. */
+/* Update the position bar and the time text. Leave the bar alone while the
+   user drags it. */
 static void update_pos(void) {
-    if (g_bar != NULL) {
-        SendMessageA(g_bar, LS_PBM_SETPOS, (WPARAM)g_av.cur, 0);
+    if (g_bar != NULL && !g_seeking) {
+        SendMessageA(g_bar, LS_TBM_SETPOS, TRUE, (LPARAM)g_av.cur);
     }
     update_time();
 }
@@ -117,12 +134,23 @@ static void update_states(void) {
     EnableWindow(g_next, g_list.count > 0 && g_list.cur < g_list.count - 1);
 }
 
+/* Height of the picture area: the window minus the bar row and the buttons. */
+static int video_h(void) {
+    int h;
+
+    h = g_ph - (PL_BTN_H + 4) - (PL_BAR_H + 8) - 8;
+    if (h < 60) {
+        h = 60;
+    }
+    return h;
+}
+
 /* Compute where the picture goes in the window. */
 static void video_rect(RECT* rc) {
     rc->left = 0;
     rc->top = 0;
-    rc->right = PL_W;
-    rc->bottom = PL_AREA;
+    rc->right = g_pw;
+    rc->bottom = video_h();
 }
 
 /* Draw the current frame with letterbox. */
@@ -137,8 +165,8 @@ static void draw_video(HDC hdc) {
     if (!g_loaded || g_av.width <= 0 || g_av.height <= 0) {
         return;
     }
-    sw = PL_W * 100 / g_av.width;
-    sh = PL_AREA * 100 / g_av.height;
+    sw = g_pw * 100 / g_av.width;
+    sh = video_h() * 100 / g_av.height;
     if (sh < sw) {
         sw = sh;
     }
@@ -150,8 +178,8 @@ static void draw_video(HDC hdc) {
     if (h < 1) {
         h = 1;
     }
-    x = (PL_W - w) / 2;
-    y = (PL_AREA - h) / 2;
+    x = (g_pw - w) / 2;
+    y = (video_h() - h) / 2;
     avip_draw(&g_av, hdc, x, y, w, h);
 }
 
@@ -170,6 +198,8 @@ static void redraw_video(void) {
 
 /* Stop the sound and the frame timer. */
 static void stop_playback(void) {
+    g_seeking = 0;
+    g_seek_playing = 0;
     KillTimer(g_wnd, PL_TIMER);
     avap_stop(&g_ap);
     g_playing = 0;
@@ -203,7 +233,7 @@ static void load_file(const char* path) {
     if (g_vol != NULL) {
         EnableWindow(g_vol, g_ap.has_audio);
     }
-    SendMessageA(g_bar, LS_PBM_SETRANGE, 0,
+    SendMessageA(g_bar, LS_TBM_SETRANGE, TRUE,
                  MAKELPARAM(0, g_av.frames > 1 ? g_av.frames - 1 : 0));
     update_pos();
     update_title();
@@ -346,8 +376,8 @@ static void paint_area(HDC hdc) {
 
     rc.left = 0;
     rc.top = 0;
-    rc.right = PL_W;
-    rc.bottom = PL_H;
+    rc.right = g_pw;
+    rc.bottom = g_ph;
     back = (HBRUSH)(COLOR_BTNFACE + 1);
     FillRect(hdc, &rc, back);
 
@@ -367,17 +397,191 @@ static void paint_area(HDC hdc) {
     draw_video(hdc);
 }
 
-/* Create one player button. */
-static void make_button(const char* text, int x, int w, int id) {
+/* Create one player button. layout_player() moves it in place later. */
+static void make_button(const char* text, int w, int id) {
     HWND ctl;
 
     ctl = CreateWindowExA(
         0, "BUTTON", text, WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
-        x, PL_BTN_Y, w, 28, g_wnd, (HMENU)(UINT_PTR)id, NULL, NULL);
+        0, 0, w, PL_BTN_H, g_wnd, (HMENU)(UINT_PTR)id, NULL, NULL);
     if (ctl != NULL) {
         SendMessageA(ctl, WM_SETFONT, (WPARAM)GetStockObject(DEFAULT_GUI_FONT),
                      0);
     }
+}
+
+/* Move one button and return the x of the next one. */
+static int place_btn(HWND ctl, int x, int y, int w) {
+    if (ctl != NULL) {
+        MoveWindow(ctl, x, y, w, PL_BTN_H, TRUE);
+    }
+    return x + w + PL_BTN_GAP;
+}
+
+/* Put the controls in place for the current window size. */
+static void layout_player(void) {
+    RECT rc;
+    HWND ctl;
+    int x;
+    int y;
+    int bar_w;
+
+    if (g_wnd == NULL) {
+        return;
+    }
+    GetClientRect(g_wnd, &rc);
+    g_pw = (int)rc.right;
+    g_ph = (int)rc.bottom;
+
+    /* Bar row: time, position bar, "Vol" and the volume slider. */
+    y = g_ph - (PL_BTN_H + 4) - (PL_BAR_H + 8);
+    if (y < 30) {
+        y = 30;
+    }
+    bar_w = g_pw - 230;
+    if (bar_w < 80) {
+        bar_w = 80;
+    }
+    if (g_time != NULL) {
+        MoveWindow(g_time, 8, y + 2, 76, 16, TRUE);
+    }
+    if (g_bar != NULL) {
+        MoveWindow(g_bar, 88, y, bar_w, PL_BAR_H, TRUE);
+    }
+    if (g_vollbl != NULL) {
+        MoveWindow(g_vollbl, g_pw - 134, y + 2, 26, 16, TRUE);
+    }
+    if (g_vol != NULL) {
+        MoveWindow(g_vol, g_pw - 104, y, 96, PL_BAR_H, TRUE);
+    }
+
+    /* Button row, centred on the width. */
+    x = (g_pw - PL_BTN_ROW) / 2;
+    if (x < 8) {
+        x = 8;
+    }
+    y = g_ph - PL_BTN_H - 4;
+    if (y < 58) {
+        y = 58;
+    }
+    x = place_btn(g_play, x, y, 54);
+    x = place_btn(g_pause, x, y, 54);
+    x = place_btn(g_stop, x, y, 54);
+    x = place_btn(g_prev, x, y, 54);
+    x = place_btn(g_next, x, y, 54);
+    x = place_btn(g_back, x, y, 62);
+    x = place_btn(g_fwd, x, y, 62);
+    ctl = GetDlgItem(g_wnd, ID_LOOP);
+    if (ctl != NULL) {
+        MoveWindow(ctl, x, y + 4, 64, 20, TRUE);
+    }
+}
+
+/* Fill the work area of the screen: the screen without the taskbar. */
+static void work_area(RECT* wa) {
+    wa->left = 0;
+    wa->top = 0;
+    wa->right = GetSystemMetrics(SM_CXSCREEN);
+    wa->bottom = GetSystemMetrics(SM_CYSCREEN);
+    SystemParametersInfoA(SPI_GETWORKAREA, 0, wa, 0);
+}
+
+/* Return the smallest window size that still holds the controls. */
+static void min_size(int* w, int* h) {
+    RECT rc;
+
+    rc.left = 0;
+    rc.top = 0;
+    rc.right = PL_MIN_W;
+    rc.bottom = PL_MIN_H;
+    AdjustWindowRectEx(&rc, PL_STYLE, FALSE, 0);
+    *w = (int)(rc.right - rc.left);
+    *h = (int)(rc.bottom - rc.top);
+}
+
+/* Set the volume from 0 to 100. The slider and the sound follow. */
+static void set_volume(int percent) {
+    if (percent < 0) {
+        percent = 0;
+    }
+    if (percent > 100) {
+        percent = 100;
+    }
+    g_volume = percent;
+    if (g_vol != NULL) {
+        SendMessageA(g_vol, LS_TBM_SETPOS, TRUE, (LPARAM)g_volume);
+    }
+    avap_volume(&g_ap, g_volume);
+}
+
+/* Use a key here and return 1. IsDialogMessageA() takes the arrow keys for
+   focus moves over the buttons, so the message loop asks this first. */
+static int player_key(WPARAM vk) {
+    int step;
+
+    step = 5 * (g_av.fps > 0 ? g_av.fps : 10);
+    switch (vk) {
+        case VK_LEFT:
+            seek_frames(-step);
+            return 1;
+        case VK_RIGHT:
+            seek_frames(step);
+            return 1;
+        case VK_SPACE:
+            if (g_playing) {
+                do_pause();
+            } else {
+                do_play();
+            }
+            return 1;
+        case VK_UP:
+            set_volume(g_volume + LS_VOL_STEP);
+            return 1;
+        case VK_DOWN:
+            set_volume(g_volume - LS_VOL_STEP);
+            return 1;
+        case VK_HOME:
+            seek_frames(-g_av.frames);
+            return 1;
+        case VK_END:
+            seek_frames(g_av.frames);
+            return 1;
+        default:
+            break;
+    }
+    return 0;
+}
+
+/* The user took the position bar. Stop the timer for the drag. */
+static void seek_begin(void) {
+    if (g_seeking) {
+        return;
+    }
+    g_seeking = 1;
+    g_seek_playing = g_playing && !g_paused;
+    if (g_seek_playing) {
+        KillTimer(g_wnd, PL_TIMER);
+        avap_stop(&g_ap);
+    }
+}
+
+/* Jump to the place the bar shows, and play on when it played. */
+static void seek_to_bar(void) {
+    int pos;
+    int restart;
+
+    if (!g_loaded || g_bar == NULL) {
+        return;
+    }
+    restart = g_seeking && g_seek_playing;
+    g_seeking = 0;
+    pos = (int)SendMessageA(g_bar, LS_TBM_GETPOS, 0, 0);
+    seek_frames(pos - g_av.cur);
+    if (restart) {
+        start_timer();
+        avap_start(&g_ap, g_av.cur * 1000 / (g_av.fps > 0 ? g_av.fps : 10));
+    }
+    g_seek_playing = 0;
 }
 
 /* Window procedure of the player. */
@@ -423,8 +627,37 @@ static LRESULT CALLBACK player_proc(HWND hwnd, UINT msg, WPARAM wparam,
             return 0;
         case WM_HSCROLL:
             if ((HWND)lparam == g_vol) {
-                g_volume = (int)SendMessageA(g_vol, LS_TBM_GETPOS, 0, 0);
-                avap_volume(&g_ap, g_volume);
+                set_volume((int)SendMessageA(g_vol, LS_TBM_GETPOS, 0, 0));
+            } else if ((HWND)lparam == g_bar) {
+                if (LOWORD(wparam) == LS_TB_THUMBTRACK) {
+                    seek_begin();
+                } else {
+                    seek_to_bar();
+                }
+            }
+            return 0;
+        case WM_GETMINMAXINFO: {
+            MINMAXINFO* mm;
+            RECT wa;
+            int mw;
+            int mh;
+
+            mm = (MINMAXINFO*)lparam;
+            min_size(&mw, &mh);
+            mm->ptMinTrackSize.x = mw;
+            mm->ptMinTrackSize.y = mh;
+            work_area(&wa);
+            mm->ptMaxSize.x = (LONG)(wa.right - wa.left);
+            mm->ptMaxSize.y = (LONG)(wa.bottom - wa.top);
+            mm->ptMaxPosition.x = (LONG)wa.left;
+            mm->ptMaxPosition.y = (LONG)wa.top;
+            return 0;
+        }
+        case WM_SIZE:
+            /* The first WM_SIZE comes before the controls exist. */
+            if (wparam != SIZE_MINIMIZED && g_time != NULL) {
+                layout_player();
+                InvalidateRect(hwnd, NULL, FALSE);
             }
             return 0;
         case WM_TIMER:
@@ -489,12 +722,17 @@ void player_show(HWND owner, const char* path) {
     HINSTANCE hinst;
     MSG msg;
     RECT rc;
+    RECT wa;
     HWND ctl;
     int i;
     int w;
     int h;
     int x;
     int y;
+    int cw;
+    int ch;
+    int mw;
+    int mh;
 
     hinst = GetModuleHandleA(NULL);
     if (!register_class(hinst)) {
@@ -512,69 +750,89 @@ void player_show(HWND owner, const char* path) {
     memset(&g_av, 0, sizeof(g_av));
     memset(&g_ap, 0, sizeof(g_ap));
 
+    /* The default size must fit the screen of this computer. A 640x480
+       screen gets a window smaller than 700x470. */
+    work_area(&wa);
+    cw = PL_W;
+    ch = PL_H;
+    if (cw > (int)(wa.right - wa.left) - 32) {
+        cw = (int)(wa.right - wa.left) - 32;
+    }
+    if (ch > (int)(wa.bottom - wa.top) - 72) {
+        ch = (int)(wa.bottom - wa.top) - 72;
+    }
+    min_size(&mw, &mh);
     rc.left = 0;
     rc.top = 0;
-    rc.right = PL_W;
-    rc.bottom = PL_H;
-    AdjustWindowRectEx(
-        &rc, WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN, FALSE, 0);
-    w = rc.right - rc.left;
-    h = rc.bottom - rc.top;
-    x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
-    y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
-    if (x < 0) {
-        x = 0;
+    rc.right = cw;
+    rc.bottom = ch;
+    AdjustWindowRectEx(&rc, PL_STYLE, FALSE, 0);
+    w = (int)(rc.right - rc.left);
+    h = (int)(rc.bottom - rc.top);
+    if (w < mw) {
+        w = mw;
     }
-    if (y < 0) {
-        y = 0;
+    if (h < mh) {
+        h = mh;
     }
-    g_wnd =
-        CreateWindowExA(0, PL_CLASS, "LegacyShot Player",
-                        WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN, x,
-                        y, w, h, owner, NULL, hinst, NULL);
+    x = (int)wa.left + ((int)(wa.right - wa.left) - w) / 2;
+    y = (int)wa.top + ((int)(wa.bottom - wa.top) - h) / 2;
+    if (x < (int)wa.left) {
+        x = (int)wa.left;
+    }
+    if (y < (int)wa.top) {
+        y = (int)wa.top;
+    }
+    /* WS_EX_APPWINDOW gives a minimized player a taskbar button. */
+    g_wnd = CreateWindowExA(WS_EX_APPWINDOW, PL_CLASS, "LegacyShot Player",
+                            PL_STYLE, x, y, w, h, owner, NULL, hinst, NULL);
     if (g_wnd == NULL) {
         return;
     }
 
-    g_time = CreateWindowExA(0, "STATIC", "0:00",
-                             WS_CHILD | WS_VISIBLE | SS_LEFT, 12, PL_BAR_Y + 2,
-                             PL_BAR_X - 18, 16, g_wnd, NULL, hinst, NULL);
+    g_time =
+        CreateWindowExA(0, "STATIC", "0:00", WS_CHILD | WS_VISIBLE | SS_LEFT, 0,
+                        0, 76, 16, g_wnd, NULL, hinst, NULL);
     if (g_time != NULL) {
         SendMessageA(g_time, WM_SETFONT,
                      (WPARAM)GetStockObject(DEFAULT_GUI_FONT), 0);
     }
-    g_bar = CreateWindowExA(0, "msctls_progress32", "", WS_CHILD | WS_VISIBLE,
-                            PL_BAR_X, PL_BAR_Y, PL_BAR_W, 16, g_wnd,
-                            (HMENU)(UINT_PTR)ID_BAR, hinst, NULL);
-    make_button("Play", 12, 62, ID_PLAY);
-    make_button("Pause", 78, 62, ID_PAUSE);
-    make_button("Stop", 144, 62, ID_STOP);
-    make_button("Previous", 210, 62, ID_PREV);
-    make_button("Next", 276, 62, ID_NEXT);
-    make_button("Backward 5s", 342, 70, ID_BACK);
-    make_button("Onward 5s", 416, 70, ID_FWD);
-    ctl = CreateWindowExA(0, "BUTTON", "Loop",
-                          WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX,
-                          492, PL_BTN_Y + 5, 76, 20, g_wnd,
-                          (HMENU)(UINT_PTR)ID_LOOP, NULL, NULL);
+    /* A trackbar holds the position, so the user can drag it. A progress
+       bar cannot be dragged. */
+    g_bar = CreateWindowExA(
+        0, "msctls_trackbar32", "",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | LS_TBS_HORZ | LS_TBS_NOTICKS, 0, 0,
+        100, PL_BAR_H, g_wnd, (HMENU)(UINT_PTR)ID_BAR, hinst, NULL);
+    make_button("Play", 54, ID_PLAY);
+    make_button("Pause", 54, ID_PAUSE);
+    make_button("Stop", 54, ID_STOP);
+    make_button("Previous", 54, ID_PREV);
+    make_button("Next", 54, ID_NEXT);
+    make_button("Backward 5s", 62, ID_BACK);
+    make_button("Onward 5s", 62, ID_FWD);
+    ctl =
+        CreateWindowExA(0, "BUTTON", "Loop",
+                        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0,
+                        0, 64, 20, g_wnd, (HMENU)(UINT_PTR)ID_LOOP, NULL, NULL);
     if (ctl != NULL) {
         SendMessageA(ctl, WM_SETFONT, (WPARAM)GetStockObject(DEFAULT_GUI_FONT),
                      0);
     }
-    ctl = CreateWindowExA(0, "STATIC", "Vol", WS_CHILD | WS_VISIBLE | SS_LEFT,
-                          572, PL_BTN_Y + 8, 26, 16, g_wnd, NULL, hinst, NULL);
-    if (ctl != NULL) {
-        SendMessageA(ctl, WM_SETFONT, (WPARAM)GetStockObject(DEFAULT_GUI_FONT),
-                     0);
+    g_vollbl =
+        CreateWindowExA(0, "STATIC", "Vol", WS_CHILD | WS_VISIBLE | SS_LEFT, 0,
+                        0, 26, 16, g_wnd, NULL, hinst, NULL);
+    if (g_vollbl != NULL) {
+        SendMessageA(g_vollbl, WM_SETFONT,
+                     (WPARAM)GetStockObject(DEFAULT_GUI_FONT), 0);
     }
     /* The slider is off until a file with a sound stream loads. */
     g_vol = CreateWindowExA(
         0, "msctls_trackbar32", "",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | LS_TBS_HORZ | LS_TBS_NOTICKS, 600,
-        PL_BTN_Y + 3, 88, 24, g_wnd, (HMENU)(UINT_PTR)ID_VOL, hinst, NULL);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | LS_TBS_HORZ | LS_TBS_NOTICKS, 0, 0,
+        96, PL_BAR_H, g_wnd, (HMENU)(UINT_PTR)ID_VOL, hinst, NULL);
     if (g_vol != NULL) {
-        SendMessageA(g_vol, LS_TBM_SETRANGE, 0, MAKELONG(0, 100));
-        SendMessageA(g_vol, LS_TBM_SETPOS, (WPARAM)g_volume, 0);
+        SendMessageA(g_vol, LS_TBM_SETRANGE, TRUE, MAKELONG(0, 100));
+        SendMessageA(g_vol, LS_TBM_SETPOS, TRUE, (LPARAM)g_volume);
         EnableWindow(g_vol, FALSE);
     }
     g_play = GetDlgItem(g_wnd, ID_PLAY);
@@ -582,6 +840,8 @@ void player_show(HWND owner, const char* path) {
     g_stop = GetDlgItem(g_wnd, ID_STOP);
     g_prev = GetDlgItem(g_wnd, ID_PREV);
     g_next = GetDlgItem(g_wnd, ID_NEXT);
+    g_back = GetDlgItem(g_wnd, ID_BACK);
+    g_fwd = GetDlgItem(g_wnd, ID_FWD);
 
     for (i = ID_PLAY; i <= ID_FWD; ++i) {
         ctl = GetDlgItem(g_wnd, i);
@@ -590,6 +850,7 @@ void player_show(HWND owner, const char* path) {
         }
     }
 
+    layout_player();
     if (filelist_path(&g_list, g_path, (int)sizeof(g_path))) {
         load_file(g_path);
     }
@@ -600,11 +861,25 @@ void player_show(HWND owner, const char* path) {
     SetFocus(g_wnd);
 
     while (IsWindow(g_wnd)) {
+        int delta;
+
         if (GetMessageA(&msg, NULL, 0, 0) <= 0) {
             if (msg.message == WM_QUIT) {
                 PostQuitMessage((int)msg.wParam);
             }
             break;
+        }
+        if (msg.message == WM_MOUSEWHEEL) {
+            /* The wheel sets the volume. It goes to the window with the
+               focus, often a button, so catch it here. */
+            delta = GET_WHEEL_DELTA_WPARAM(msg.wParam);
+            if (g_loaded && g_ap.has_audio) {
+                set_volume(g_volume + (delta > 0 ? LS_VOL_STEP : -LS_VOL_STEP));
+            }
+            continue;
+        }
+        if (msg.message == WM_KEYDOWN && player_key(msg.wParam)) {
+            continue;
         }
         if (!IsDialogMessageA(g_wnd, &msg)) {
             TranslateMessage(&msg);
@@ -619,6 +894,9 @@ void player_show(HWND owner, const char* path) {
     g_prev = NULL;
     g_next = NULL;
     g_vol = NULL;
+    g_vollbl = NULL;
+    g_back = NULL;
+    g_fwd = NULL;
     stop_playback();
     avap_close(&g_ap);
     avip_close(&g_av);
