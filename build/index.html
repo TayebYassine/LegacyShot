@@ -55,6 +55,8 @@
       
     
     
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -446,30 +448,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Build and package">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-install-media" class="md-nav__link">
     <span class="md-ellipsis">
       
         The install media
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rules-that-the-build-keeps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rules that the build keeps
       
     </span>
   </a>
@@ -873,30 +858,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Build and package">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-install-media" class="md-nav__link">
     <span class="md-ellipsis">
       
         The install media
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rules-that-the-build-keeps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rules that the build keeps
       
     </span>
   </a>
@@ -935,8 +903,7 @@
 
 
 <h1 id="build-from-linux">Build from Linux<a class="headerlink" href="#build-from-linux" title="Permanent link">&para;</a></h1>
-<p>You can build LegacyShot on Linux. You cannot build it on Windows without extra work.</p>
-<p>The build makes two exe files:</p>
+<p>You can build LegacyShot on Linux. The build makes two exe files:</p>
 <ul>
 <li>A 32-bit exe for Windows 95, 98, ME, NT 4.0, 2000 and XP.</li>
 <li>A 64-bit exe for Windows XP x64 Edition.</li>
@@ -1012,7 +979,7 @@ rm<span class="w"> </span>/tmp/ow-snapshot.tar.xz
 
 <span class="nb">source</span><span class="w"> </span>~/.bashrc
 </code></pre></div>
-<p>The Makefile finds Watcom in <code>~/opt/watcom</code> or <code>/opt/watcom</code>. To use another folder, run <code>make WATCOM=/your/watcom</code>.</p>
+<p>To use Watcom from another folder, run <code>make WATCOM=/your/watcom</code>.</p>
 <h2 id="make-targets">Make targets<a class="headerlink" href="#make-targets" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1035,6 +1002,10 @@ rm<span class="w"> </span>/tmp/ow-snapshot.tar.xz
 <td>Build the 64-bit exe only</td>
 </tr>
 <tr>
+<td><code>make setup</code></td>
+<td>Build the two setup files</td>
+</tr>
+<tr>
 <td><code>make format</code></td>
 <td>Format the C code</td>
 </tr>
@@ -1051,12 +1022,12 @@ rm<span class="w"> </span>/tmp/ow-snapshot.tar.xz
 <td>Check the imported DLL functions</td>
 </tr>
 <tr>
-<td><code>make installer</code></td>
-<td>Build the setup files and the install media</td>
-</tr>
-<tr>
 <td><code>make check</code></td>
 <td>Run format-check, lint and imports</td>
+</tr>
+<tr>
+<td><code>make installer</code></td>
+<td>Build the setup files and the install media</td>
 </tr>
 <tr>
 <td><code>make clean</code></td>
@@ -1064,6 +1035,7 @@ rm<span class="w"> </span>/tmp/ow-snapshot.tar.xz
 </tr>
 </tbody>
 </table>
+<p>Run <code>make check</code> before you send a change.</p>
 <h2 id="build-and-package">Build and package<a class="headerlink" href="#build-and-package" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>make<span class="w"> </span>all
 scripts/ship.sh
@@ -1078,8 +1050,9 @@ dist/LegacyShot-&lt;ver&gt;-floppy-x86-64.ima
 dist/LegacyShot-&lt;ver&gt;-floppy-x86-64.img
 dist/LegacyShot-&lt;ver&gt;-cd.iso
 </code></pre></div>
-<h3 id="the-install-media">The install media<a class="headerlink" href="#the-install-media" title="Permanent link">&para;</a></h3>
-<p>Old Windows systems cannot reach the internet, and Windows 95 and 98 cannot read a USB stick. The media files give these systems a way in:</p>
+<h2 id="the-install-media">The install media<a class="headerlink" href="#the-install-media" title="Permanent link">&para;</a></h2>
+<p>Old Windows systems cannot reach the internet, and Windows 95 and 98 cannot
+read a USB stick. The media files give these systems a way in:</p>
 <table>
 <thead>
 <tr>
@@ -1098,7 +1071,8 @@ dist/LegacyShot-&lt;ver&gt;-cd.iso
 </tr>
 </tbody>
 </table>
-<p>The floppy and the CD use short 8.3 names, because Windows 95 and NT 4 0 do not read long names from a CD. <code>README.TXT</code> on each medium says which file to run.</p>
+<p>The media use short 8.3 names, because Windows 95 and NT 4.0 do not read long
+names from a CD. <code>README.TXT</code> on each medium says which file to run.</p>
 <p>Each medium holds these files:</p>
 <table>
 <thead>
@@ -1126,25 +1100,20 @@ dist/LegacyShot-&lt;ver&gt;-cd.iso
 </tr>
 </tbody>
 </table>
-<p><code>SETUP.EXE</code> is a Watcom 386 build with the program inside it as a resource. It copies the program, writes the registry entries and makes the Start menu shortcuts. It holds no CMOV or SSE instructions, so it runs on a 486 and on every newer CPU. The setup file for XP x64 is also a 32-bit exe, because XP x64 can run 32-bit programs.</p>
-<p><code>RUN32.EXE</code> and <code>RUN64.EXE</code> are the bare program. They are on the media for users who want no setup.</p>
-<h2 id="rules-that-the-build-keeps">Rules that the build keeps<a class="headerlink" href="#rules-that-the-build-keeps" title="Permanent link">&para;</a></h2>
-<p>The build fails if the code breaks one of these rules:</p>
-<ul>
-<li>No C runtime library (<code>msvcrt.dll</code>). The 64-bit build has its own start code and its own memory functions.</li>
-<li>Only the DLLs on the allow list in <code>scripts/check_imports.sh</code>.</li>
-<li>PE OS version 4.0 for the 32-bit exe, 5.2 for the 64-bit exe.</li>
-<li>C89 code that builds with <code>-Wall -Wextra -Werror</code>.</li>
-</ul>
-<p>Run <code>make check</code> before you send a change.</p>
+<p><code>SETUP.EXE</code> is made by Open Watcom for the 386, so it runs on an old 486.
+It copies the program, the file icons, the registry entries and the Start
+menu shortcuts. The setup file for XP x64 is also a 32-bit exe, because
+XP x64 can run 32-bit programs.</p>
+<p><code>RUN32.EXE</code> and <code>RUN64.EXE</code> are the bare program. They are on the media for
+users who want no setup.</p>
 <h2 id="build-the-docs">Build the docs<a class="headerlink" href="#build-the-docs" title="Permanent link">&para;</a></h2>
-<p>The docs use MkDocs with the Material theme.</p>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv-docs
 .<span class="w"> </span>.venv-docs/bin/activate
 pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-docs.txt
 mkdocs<span class="w"> </span>serve
 </code></pre></div>
-<p>Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>. The GitHub workflow <code>Docs</code> publishes the site when a push changes a file in <code>docs/</code>.</p>
+<p>Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>. The GitHub workflow <code>Docs</code> publishes the site
+when a push changes a file in <code>docs/</code>.</p>
 
 
 

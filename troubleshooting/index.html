@@ -53,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -1150,7 +1152,6 @@
 <li>Does the file hold a PCM sound track? The player supports no other sound format, for example no MP3.</li>
 <li>Is the volume slider greyed out? Then the file has no PCM sound.</li>
 </ol>
-<p>Files that LegacyShot records have no sound track.</p>
 <h2 id="the-volume-slider-does-nothing">The volume slider does nothing<a class="headerlink" href="#the-volume-slider-does-nothing" title="Permanent link">&para;</a></h2>
 <p>Move the slider during play. The new level is used at the next sound buffer, about a quarter of a second later.</p>
 <h2 id="the-recorder-makes-a-broken-file">The recorder makes a broken file<a class="headerlink" href="#the-recorder-makes-a-broken-file" title="Permanent link">&para;</a></h2>
@@ -1166,28 +1167,8 @@
 <h2 id="installer-missing-error">"installer missing" error<a class="headerlink" href="#installer-missing-error" title="Permanent link">&para;</a></h2>
 <p>Run <code>make all</code> and <code>scripts/ship.sh</code> first. Then try <code>scripts/vm.sh run --type=&lt;t&gt; --ship</code> again.</p>
 <h2 id="build-errors">Build errors<a class="headerlink" href="#build-errors" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>missing Open Watcom</code></td>
-<td>Set <code>WATCOM</code>, or install Watcom to <code>opt/watcom</code>.</td>
-</tr>
-<tr>
-<td><code>undefined reference to __imp__waveOutOpen@24</code></td>
-<td>Add <code>library winmm.lib</code> to the link file.</td>
-</tr>
-<tr>
-<td><code>import check failed</code></td>
-<td>A new DLL function is not on the allow list in <code>scripts/check_imports.sh</code>.</td>
-</tr>
-</tbody>
-</table>
+<p>If <code>make</code> says <code>missing Open Watcom</code>, set <code>WATCOM</code>, or install Watcom to
+<code>/opt/watcom</code>. Run <code>make check</code> to find format, lint and import problems.</p>
 <h2 id="the-docs-do-not-build">The docs do not build<a class="headerlink" href="#the-docs-do-not-build" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv-docs
 .<span class="w"> </span>.venv-docs/bin/activate

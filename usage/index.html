@@ -55,6 +55,8 @@
       
     
     
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -1069,8 +1071,7 @@
 <h2 id="capture-a-picture">Capture a picture<a class="headerlink" href="#capture-a-picture" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Right-click the tray icon.</li>
-<li>Pick <strong>Capture</strong>.</li>
-<li>Pick one of these:</li>
+<li>Pick one of these items:</li>
 </ol>
 <table>
 <thead>
@@ -1081,15 +1082,15 @@
 </thead>
 <tbody>
 <tr>
-<td>Full screen</td>
+<td>Capture full screen</td>
 <td>The whole screen</td>
 </tr>
 <tr>
-<td>Window</td>
-<td>One window that you click</td>
+<td>Capture window</td>
+<td>One window from a list</td>
 </tr>
 <tr>
-<td>Region</td>
+<td>Capture region</td>
 <td>A box that you drag with the mouse</td>
 </tr>
 <tr>
@@ -1105,15 +1106,15 @@ applies. If the window is closed, the item is greyed out.</p>
 <h2 id="record-a-video">Record a video<a class="headerlink" href="#record-a-video" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Right-click the tray icon.</li>
-<li>Pick <strong>Record</strong>.</li>
-<li>Pick <strong>Start</strong>.</li>
-<li>To stop, right-click the icon and pick <strong>Record &gt; Stop</strong>.</li>
+<li>Pick <strong>Record</strong> to start.</li>
+<li>To stop, right-click the icon and pick <strong>Stop</strong>. <strong>Pause</strong> stops the
+   recording for a while, and <strong>Resume</strong> continues it.</li>
 </ol>
 <p>The video is saved as an AVI file. The recorder uses Video for Windows, so
 it can use any installed VfW codec, or no compression.</p>
 <h3 id="sound">Sound<a class="headerlink" href="#sound" title="Permanent link">&para;</a></h3>
 <p>To record sound with the video, open the Preferences window, go to the
-<strong>Record</strong> tab and tick <strong>Capture sound</strong>. Then click <strong>OK</strong>.</p>
+<strong>Record</strong> tab and tick <strong>Capture sound</strong>. Then click <strong>Apply</strong>.</p>
 <p>The recorder looks for an input named <strong>Stereo Mix</strong>, <strong>What U Hear</strong> or
 <strong>Wave Out</strong>. These inputs take the sound that the computer plays, so they
 record the system sound. If there is no such input, the recorder uses the
@@ -1126,8 +1127,8 @@ has no sound.</p>
 <h2 id="delay">Delay<a class="headerlink" href="#delay" title="Permanent link">&para;</a></h2>
 <p>The Preferences window has two delay fields:</p>
 <ul>
-<li><strong>Capture delay</strong> on the Capture tab.</li>
-<li><strong>Delay</strong> on the Record tab.</li>
+<li><strong>Delay 0-10 s</strong> on the Screenshot tab.</li>
+<li><strong>Delay 0-10 s</strong> on the Record tab.</li>
 </ul>
 <p>Both take a number of seconds from 0 to 10. When the delay is more than zero,
 a small window shows the countdown in the middle of the screen. The capture or
@@ -1143,26 +1144,25 @@ the recording starts half a second after that window closes.</p>
 </thead>
 <tbody>
 <tr>
-<td>Capture</td>
-<td>Folder, file type, color depth, quality, delay, hotkeys</td>
+<td>General</td>
+<td>Start with Windows, hotkeys, status text</td>
+</tr>
+<tr>
+<td>Screenshot</td>
+<td>Folder, name pattern, format, colors, quality, delay, clipboard, cursor, sound</td>
 </tr>
 <tr>
 <td>Record</td>
-<td>Folder, codec, frame rate, delay, sound</td>
-</tr>
-<tr>
-<td>General</td>
-<td>Start with Windows, tray messages</td>
+<td>Folder, codec, quality, frame rate, scale, delay, sound</td>
 </tr>
 </tbody>
 </table>
-<p>Click <strong>OK</strong> to keep the changes. Click <strong>Cancel</strong> to drop them.</p>
 <h2 id="hotkeys">Hotkeys<a class="headerlink" href="#hotkeys" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Open the Preferences window.</li>
-<li>Go to the Capture tab.</li>
+<li>Go to the General tab.</li>
 <li>Click a hotkey field and press the keys you want.</li>
-<li>Click <strong>OK</strong>.</li>
+<li>Click <strong>Apply</strong>.</li>
 </ol>
 <p>The hotkeys work while any program is in front.</p>
 <h2 id="open-a-picture-or-a-video">Open a picture or a video<a class="headerlink" href="#open-a-picture-or-a-video" title="Permanent link">&para;</a></h2>
@@ -1191,12 +1191,24 @@ the recording starts half a second after that window closes.</p>
 <td>Zoom</td>
 </tr>
 <tr>
-<td><strong>Fit</strong></td>
-<td>Show the whole picture</td>
+<td>Left, Right arrow</td>
+<td>Show the picture before or after</td>
 </tr>
 <tr>
-<td><strong>100%</strong></td>
-<td>Show the real size</td>
+<td>Up, Down arrow</td>
+<td>Zoom in or out</td>
+</tr>
+<tr>
+<td><strong>Previous</strong>, <strong>Next</strong></td>
+<td>Show the picture before or after</td>
+</tr>
+<tr>
+<td><strong>Zoom out</strong>, <strong>Zoom in</strong></td>
+<td>Make the picture smaller or bigger</td>
+</tr>
+<tr>
+<td><strong>Reset zoom</strong></td>
+<td>Show the whole picture</td>
 </tr>
 </tbody>
 </table>
