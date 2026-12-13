@@ -81,6 +81,8 @@ int encode_image(const struct ls_image* img, const struct ls_settings* s,
             ok = write_palette_image(&buf, img, s, LS_FORMAT_GIF, 8);
             break;
         case LS_FORMAT_JPEG:
+            /* No gray buffer: when the gray flag is on, the encoder makes
+               the luma from the colour rows. */
             ok = jpeg_encode(&buf, (const unsigned char*)img->bits, NULL,
                              img->width, img->height, img->stride,
                              s->jpeg_quality, s->jpeg_gray);

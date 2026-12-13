@@ -163,9 +163,10 @@ static void put_bits(struct ls_jpeg* j, unsigned int code, int len) {
     }
 }
 
-/* Write the bits that still wait. */
+/* Write the bits that still wait. Stop when the output buffer fails, or
+   put_bits() writes nothing and the loop never ends. */
 static void flush_bits(struct ls_jpeg* j) {
-    while (j->nbits != 0) {
+    while (j->nbits != 0 && j->ok) {
         put_bits(j, 1, 1);
     }
 }
@@ -359,7 +360,7 @@ static void write_dht(struct ls_buf* out, int cls, int id,
     buf_put(out, vals, (unsigned long long)nvals);
 }
 
-/* Encode a JPEG in memory. */
+/* Encode a JPEG in memory. gray may be NULL: the luma then comes from rgb. */
 int jpeg_encode(struct ls_buf* out, const unsigned char* rgb,
                 const unsigned char* gray, int w, int h, int stride,
                 int quality, int use_gray) {
@@ -385,6 +386,10 @@ int jpeg_encode(struct ls_buf* out, const unsigned char* rgb,
     build_huff(&j.ac_c, ls_ac_chr_bits, ls_ac_chr_val);
 
     ncomp = use_gray ? 1 : 3;
+    /* No pixels to read: fail before the header goes out. */
+    if (rgb == NULL && gray == NULL) {
+        return 0;
+    }
     prev_dc[0] = 0;
     prev_dc[1] = 0;
     prev_dc[2] = 0;
@@ -453,7 +458,17 @@ int jpeg_encode(struct ls_buf* out, const unsigned char* rgb,
                         if (x >= w) {
                             x = w - 1;
                         }
-                        block[sy * 8 + sx] = gray[(long)y * w + x];
+                        if (gray != NULL) {
+                            block[sy * 8 + sx] = gray[(long)y * w + x];
+                        } else {
+                            /* Make the luma from the colour rows. */
+                            p = rgb + (long)y * stride + (long)x * 3;
+                            block[sy * 8 + sx] =
+                                (unsigned char)((19595 * (int)p[2] +
+                                                 38470 * (int)p[1] +
+                                                 7471 * (int)p[0] + 32768) >>
+                                                16);
+                        }
                     }
                 }
                 dct_quant(block, j.q_l, zz);
