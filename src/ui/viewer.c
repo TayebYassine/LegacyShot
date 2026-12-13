@@ -9,6 +9,7 @@
 #include "core/image.h"
 #include "util/filelist.h"
 #include "util/paths.h"
+#include "util/registry.h"
 
 #define VW_CLASS "LegacyShotViewer"
 #define VW_W 640
@@ -19,6 +20,16 @@
 #define VW_BTN_COUNT 5
 #define VW_MARGIN 10
 #define VW_STEP 24
+
+/* Smallest client area that still holds the button row. */
+#define VW_MIN_CW 520
+#define VW_MIN_CH 200
+
+#define VW_KEY "Software\\LegacyShot"
+
+#define VW_STYLE                                                            \
+    (WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN | WS_THICKFRAME | \
+     WS_MINIMIZEBOX | WS_MAXIMIZEBOX)
 
 #define ID_PREV 1001
 #define ID_HBAR 1005
@@ -38,6 +49,7 @@ static HWND g_prev;
 static HWND g_next;
 static HWND g_hbar;
 static HWND g_vbar;
+static HWND g_btn[VW_BTN_COUNT];
 static struct ls_image g_img;
 static struct ls_filelist g_list;
 static char g_path[400];
@@ -142,6 +154,27 @@ static void update_scroll(void) {
     SetScrollInfo(g_vbar, SB_CTL, &si, TRUE);
 }
 
+/* Put the buttons in one row at the bottom, centred on the width. */
+static void place_buttons(void) {
+    int total;
+    int row;
+    int y;
+    int i;
+
+    total = VW_BTN_COUNT * VW_BTN_W + (VW_BTN_COUNT - 1) * VW_BTN_GAP;
+    row = (g_cw - total) / 2;
+    if (row < VW_MARGIN) {
+        row = VW_MARGIN;
+    }
+    y = g_ch - VW_BTN_H - VW_MARGIN;
+    for (i = 0; i < VW_BTN_COUNT; ++i) {
+        if (g_btn[i] != NULL) {
+            MoveWindow(g_btn[i], row + i * (VW_BTN_W + VW_BTN_GAP), y, VW_BTN_W,
+                       VW_BTN_H, TRUE);
+        }
+    }
+}
+
 /* Put the bars at the right and bottom edges of the picture area, and
    keep the buttons below them. */
 static void layout(void) {
@@ -173,6 +206,7 @@ static void layout(void) {
     if (g_vbar != NULL) {
         MoveWindow(g_vbar, g_vw, 0, sbw, g_vh, TRUE);
     }
+    place_buttons();
 }
 
 /* Return the zoom that shows the whole picture. */
@@ -503,17 +537,19 @@ static void scroll_by(HWND bar, int code) {
     InvalidateRect(g_wnd, NULL, FALSE);
 }
 
-/* Create one viewer button. */
-static void make_button(const char* text, int x, int id) {
+/* Create one viewer button. place_buttons() moves it in place later. */
+static void make_button(int slot, const char* text, int id) {
     HWND ctl;
 
-    ctl = CreateWindowExA(0, "BUTTON", text,
-                          WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, x,
-                          g_ch - VW_BTN_H - VW_MARGIN, VW_BTN_W, VW_BTN_H,
-                          g_wnd, (HMENU)(UINT_PTR)id, NULL, NULL);
+    ctl = CreateWindowExA(
+        0, "BUTTON", text, WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+        0, 0, VW_BTN_W, VW_BTN_H, g_wnd, (HMENU)(UINT_PTR)id, NULL, NULL);
     if (ctl != NULL) {
         SendMessageA(ctl, WM_SETFONT, (WPARAM)GetStockObject(DEFAULT_GUI_FONT),
                      0);
+    }
+    if (slot >= 0 && slot < VW_BTN_COUNT) {
+        g_btn[slot] = ctl;
     }
 }
 
@@ -545,6 +581,91 @@ static int viewer_key(WPARAM vk) {
     return 0;
 }
 
+/* Fill the work area of the screen: the screen without the taskbar. */
+static void work_area(RECT* wa) {
+    wa->left = 0;
+    wa->top = 0;
+    wa->right = GetSystemMetrics(SM_CXSCREEN);
+    wa->bottom = GetSystemMetrics(SM_CYSCREEN);
+    SystemParametersInfoA(SPI_GETWORKAREA, 0, wa, 0);
+}
+
+/* Return the smallest window size that still holds the button row. */
+static void min_size(int* w, int* h) {
+    RECT rc;
+
+    rc.left = 0;
+    rc.top = 0;
+    rc.right = VW_MIN_CW;
+    rc.bottom = VW_MIN_CH;
+    AdjustWindowRectEx(&rc, VW_STYLE, FALSE, 0);
+    *w = (int)(rc.right - rc.left);
+    *h = (int)(rc.bottom - rc.top);
+}
+
+/* Save the place, the size and the expanded state in the registry. */
+static void save_geometry(void) {
+    WINDOWPLACEMENT wp;
+    RECT* r;
+    DWORD maxed;
+
+    if (g_wnd == NULL) {
+        return;
+    }
+    memset(&wp, 0, sizeof(wp));
+    wp.length = sizeof(wp);
+    if (!GetWindowPlacement(g_wnd, &wp)) {
+        return;
+    }
+    r = &wp.rcNormalPosition;
+    maxed = wp.showCmd == SW_SHOWMAXIMIZED ? 1 : 0;
+    reg_write_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerX", (DWORD)r->left);
+    reg_write_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerY", (DWORD)r->top);
+    reg_write_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerW",
+                    (DWORD)(r->right - r->left));
+    reg_write_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerH",
+                    (DWORD)(r->bottom - r->top));
+    reg_write_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerMax", maxed);
+}
+
+/* Read the saved place and size. Return 1 when they are usable. */
+static int load_geometry(RECT* rc, int* maximized) {
+    DWORD x;
+    DWORD y;
+    DWORD w;
+    DWORD h;
+    DWORD maxed;
+
+    if (!reg_read_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerX", &x) ||
+        !reg_read_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerY", &y) ||
+        !reg_read_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerW", &w) ||
+        !reg_read_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerH", &h)) {
+        return 0;
+    }
+    if ((int)w < 200 || (int)h < 150 || (int)w > 6000 || (int)h > 6000) {
+        return 0;
+    }
+    rc->left = (int)x;
+    rc->top = (int)y;
+    rc->right = (int)x + (int)w;
+    rc->bottom = (int)y + (int)h;
+    maxed = 0;
+    *maximized = 0;
+    if (reg_read_dword(HKEY_CURRENT_USER, VW_KEY, "ViewerMax", &maxed) &&
+        maxed != 0) {
+        *maximized = 1;
+    }
+    return 1;
+}
+
+/* Save the geometry and close the window. */
+static void close_viewer(void) {
+    save_geometry();
+    if (g_wnd != NULL) {
+        DestroyWindow(g_wnd);
+    }
+}
+
 /* Window procedure of the viewer. */
 static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
                                     LPARAM lparam) {
@@ -567,7 +688,7 @@ static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
                     reset_zoom();
                     return 0;
                 case IDCANCEL:
-                    DestroyWindow(hwnd);
+                    close_viewer();
                     return 0;
                 default:
                     break;
@@ -579,8 +700,27 @@ static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
         case WM_VSCROLL:
             scroll_by(g_vbar, (int)LOWORD(wparam));
             return 0;
+        case WM_GETMINMAXINFO: {
+            MINMAXINFO* mm;
+            RECT wa;
+            int mw;
+            int mh;
+
+            mm = (MINMAXINFO*)lparam;
+            min_size(&mw, &mh);
+            mm->ptMinTrackSize.x = mw;
+            mm->ptMinTrackSize.y = mh;
+            /* A popup window expands over the whole screen by default.
+               Keep it inside the work area, above the taskbar. */
+            work_area(&wa);
+            mm->ptMaxSize.x = (LONG)(wa.right - wa.left);
+            mm->ptMaxSize.y = (LONG)(wa.bottom - wa.top);
+            mm->ptMaxPosition.x = (LONG)wa.left;
+            mm->ptMaxPosition.y = (LONG)wa.top;
+            return 0;
+        }
         case WM_SIZE:
-            if (g_hbar != NULL && g_vbar != NULL) {
+            if (wparam != SIZE_MINIMIZED && g_hbar != NULL && g_vbar != NULL) {
                 layout();
                 update_scroll();
                 InvalidateRect(hwnd, NULL, FALSE);
@@ -615,11 +755,11 @@ static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
             } else if (wparam == VK_DOWN) {
                 zoom_step(0);
             } else if (wparam == VK_ESCAPE) {
-                DestroyWindow(hwnd);
+                close_viewer();
             }
             return 0;
         case WM_CLOSE:
-            DestroyWindow(hwnd);
+            close_viewer();
             return 0;
         default:
             break;
@@ -652,12 +792,18 @@ void viewer_show(HWND owner, const char* path) {
     HINSTANCE hinst;
     MSG msg;
     RECT rc;
+    RECT wa;
+    RECT saved;
     int w;
     int h;
     int x;
     int y;
-    int row;
-    int left;
+    int cw;
+    int ch;
+    int mw;
+    int mh;
+    int maximized;
+    int i;
 
     hinst = GetModuleHandleA(NULL);
     if (!register_class(hinst)) {
@@ -672,28 +818,77 @@ void viewer_show(HWND owner, const char* path) {
     g_path[0] = 0;
     g_sx = 0;
     g_sy = 0;
+    for (i = 0; i < VW_BTN_COUNT; ++i) {
+        g_btn[i] = NULL;
+    }
     memset(&g_img, 0, sizeof(g_img));
 
+    /* The default size must fit the screen of this computer. A 640x480
+       screen gets a window smaller than 640x480. */
+    work_area(&wa);
+    cw = VW_W;
+    ch = VW_H;
+    if (cw > (int)(wa.right - wa.left) - 32) {
+        cw = (int)(wa.right - wa.left) - 32;
+    }
+    if (ch > (int)(wa.bottom - wa.top) - 72) {
+        ch = (int)(wa.bottom - wa.top) - 72;
+    }
+    min_size(&mw, &mh);
     rc.left = 0;
     rc.top = 0;
-    rc.right = VW_W;
-    rc.bottom = VW_H;
-    AdjustWindowRectEx(
-        &rc, WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN, FALSE, 0);
-    w = rc.right - rc.left;
-    h = rc.bottom - rc.top;
-    x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
-    y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
-    if (x < 0) {
-        x = 0;
+    rc.right = cw;
+    rc.bottom = ch;
+    AdjustWindowRectEx(&rc, VW_STYLE, FALSE, 0);
+    w = (int)(rc.right - rc.left);
+    h = (int)(rc.bottom - rc.top);
+    if (w < mw) {
+        w = mw;
     }
-    if (y < 0) {
-        y = 0;
+    if (h < mh) {
+        h = mh;
     }
-    g_wnd =
-        CreateWindowExA(0, VW_CLASS, "LegacyShot Viewer",
-                        WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN, x,
-                        y, w, h, owner, NULL, hinst, NULL);
+
+    /* Use the last size and place, else sit in the middle of the screen. */
+    maximized = 0;
+    if (load_geometry(&saved, &maximized)) {
+        w = (int)(saved.right - saved.left);
+        h = (int)(saved.bottom - saved.top);
+        x = (int)saved.left;
+        y = (int)saved.top;
+    } else {
+        x = (int)wa.left + ((int)(wa.right - wa.left) - w) / 2;
+        y = (int)wa.top + ((int)(wa.bottom - wa.top) - h) / 2;
+    }
+    /* Keep the window inside the work area, also when the saved size comes
+       from a bigger screen. */
+    if (w < mw) {
+        w = mw;
+    }
+    if (h < mh) {
+        h = mh;
+    }
+    if (w > (int)(wa.right - wa.left)) {
+        w = (int)(wa.right - wa.left);
+    }
+    if (h > (int)(wa.bottom - wa.top)) {
+        h = (int)(wa.bottom - wa.top);
+    }
+    if (x < (int)wa.left) {
+        x = (int)wa.left;
+    }
+    if (y < (int)wa.top) {
+        y = (int)wa.top;
+    }
+    if (x + w > (int)wa.right) {
+        x = (int)wa.right - w;
+    }
+    if (y + h > (int)wa.bottom) {
+        y = (int)wa.bottom - h;
+    }
+    /* WS_EX_APPWINDOW gives a minimized viewer a taskbar button. */
+    g_wnd = CreateWindowExA(WS_EX_APPWINDOW, VW_CLASS, "LegacyShot Viewer",
+                            VW_STYLE, x, y, w, h, owner, NULL, hinst, NULL);
     if (g_wnd == NULL) {
         return;
     }
@@ -710,25 +905,20 @@ void viewer_show(HWND owner, const char* path) {
                              WS_CHILD | WS_VISIBLE | SBS_VERT, 0, 0, 10, 10,
                              g_wnd, (HMENU)(UINT_PTR)ID_VBAR, hinst, NULL);
     layout();
-    row = (g_cw - (VW_BTN_COUNT * VW_BTN_W + (VW_BTN_COUNT - 1) * VW_BTN_GAP)) /
-          2;
-    if (row < 0) {
-        row = 0;
-    }
-    left = VW_BTN_W + VW_BTN_GAP;
-    make_button("Previous", row, ID_PREV);
-    make_button("Zoom out", row + left, ID_OUT);
-    make_button("Zoom in", row + left * 2, ID_IN);
-    make_button("Reset zoom", row + left * 3, ID_RESET);
-    make_button("Next", row + left * 4, ID_NEXT);
-    g_prev = GetDlgItem(g_wnd, ID_PREV);
-    g_next = GetDlgItem(g_wnd, ID_NEXT);
+    make_button(0, "Previous", ID_PREV);
+    make_button(1, "Zoom out", ID_OUT);
+    make_button(2, "Zoom in", ID_IN);
+    make_button(3, "Reset zoom", ID_RESET);
+    make_button(4, "Next", ID_NEXT);
+    place_buttons();
+    g_prev = g_btn[0];
+    g_next = g_btn[4];
 
     load_current();
     if (owner != NULL) {
         EnableWindow(owner, FALSE);
     }
-    ShowWindow(g_wnd, SW_SHOWNORMAL);
+    ShowWindow(g_wnd, maximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL);
     SetFocus(g_wnd);
 
     while (IsWindow(g_wnd)) {
@@ -745,6 +935,9 @@ void viewer_show(HWND owner, const char* path) {
             TranslateMessage(&msg);
             DispatchMessageA(&msg);
         }
+    }
+    for (i = 0; i < VW_BTN_COUNT; ++i) {
+        g_btn[i] = NULL;
     }
     g_prev = NULL;
     g_next = NULL;
