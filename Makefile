@@ -23,22 +23,23 @@ SETUP32 := $(DIST)/LegacyShot-$(VERSION)-setup-x86-32.exe
 SETUP64 := $(DIST)/LegacyShot-$(VERSION)-setup-x86-64.exe
 SETUP_C := installer/setup.c
 
-SRC_COMMON := src/main.c src/core/tray.c src/core/menu.c src/core/settings.c \
-	src/core/autostart.c src/core/single.c src/core/state.c \
-	src/core/image.c src/core/capture.c src/core/save.c \
-	src/core/quantize.c src/core/encode.c src/core/encode_bmp.c \
-	src/core/encode_png.c src/core/encode_gif.c src/core/encode_jpeg.c \
+SRC_COMMON := src/app/main.c src/ui/tray.c src/ui/menu.c src/app/settings.c \
+	src/app/autostart.c src/app/single.c src/app/state.c \
+	src/bitmap/image.c src/capture/capture.c src/capture/save.c \
+	src/bitmap/quantize.c src/bitmap/encode.c src/bitmap/encode_bmp.c \
+	src/bitmap/encode_png.c src/bitmap/encode_gif.c src/bitmap/encode_jpeg.c \
 	src/ui/window_picker.c src/ui/prefs.c src/ui/cc.c src/ui/about.c \
 	src/ui/notice.c \
 	src/util/paths.c \
 	src/util/registry.c src/util/buf.c src/util/fileio.c \
 	src/util/zalloc.c src/util/strnum.c src/util/clipboard.c \
 	src/util/filelist.c \
-	src/core/hotkeys.c src/core/cursor.c src/core/record.c \
-	src/core/avi.c src/core/audio.c src/core/codec.c \
-	src/core/avip.c src/core/avap.c src/core/decode.c src/core/decode_bmp.c \
-	src/core/decode_gif.c src/core/decode_png.c src/core/decode_jpeg.c \
-	src/core/inflate.c \
+	src/app/hotkeys.c src/capture/cursor.c src/media/record.c \
+	src/media/avi.c src/media/audio.c src/media/codec.c \
+	src/media/avip.c src/media/avap.c src/bitmap/decode.c \
+	src/bitmap/decode_bmp.c \
+	src/bitmap/decode_gif.c src/bitmap/decode_png.c src/bitmap/decode_jpeg.c \
+	src/bitmap/inflate.c \
 	src/ui/viewer.c src/ui/player.c src/ui/filedlg.c \
 	src/platform/common/feature.c
 SRC64_EXTRA := src/platform/common/entry_win64.c src/util/mem.c
@@ -46,7 +47,8 @@ SRC_ZLIB := src/third_party/zlib/adler32.c src/third_party/zlib/crc32.c \
 	src/third_party/zlib/deflate.c src/third_party/zlib/trees.c
 
 OUR_C := $(SRC_COMMON) $(SRC64_EXTRA)
-OUR_H := $(wildcard src/*.h src/core/*.h src/ui/*.h src/util/*.h \
+OUR_H := $(wildcard src/*.h src/app/*.h src/bitmap/*.h src/capture/*.h \
+	src/media/*.h src/ui/*.h src/util/*.h \
 	src/platform/*.h src/platform/*/*.h)
 
 OBJ32 := $(patsubst %.c,$(BUILD)/x86-32/%.obj,$(SRC_COMMON) $(SRC_ZLIB))

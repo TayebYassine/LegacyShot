@@ -5,8 +5,8 @@
 
 #include <windows.h>
 
-#include "core/decode.h"
-#include "core/image.h"
+#include "bitmap/decode.h"
+#include "bitmap/image.h"
 #include "util/filelist.h"
 #include "util/paths.h"
 #include "util/registry.h"

@@ -3,7 +3,7 @@
 
 #include <windows.h>
 
-#include "core/image.h"
+#include "bitmap/image.h"
 
 /* Put ANSI text on the clipboard. */
 int clipboard_set_text(HWND owner, const char* text) {

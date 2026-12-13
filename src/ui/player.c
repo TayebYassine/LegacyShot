@@ -5,8 +5,8 @@
 
 #include <windows.h>
 
-#include "core/avip.h"
-#include "core/avap.h"
+#include "media/avip.h"
+#include "media/avap.h"
 #include "util/filelist.h"
 
 #define PL_CLASS "LegacyShotPlayer"

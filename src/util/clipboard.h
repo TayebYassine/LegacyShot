@@ -4,7 +4,7 @@
 
 #include <windows.h>
 
-#include "core/image.h"
+#include "bitmap/image.h"
 
 /* Return 1 on success. */
 int clipboard_set_text(HWND owner, const char* text);

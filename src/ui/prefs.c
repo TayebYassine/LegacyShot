@@ -7,11 +7,11 @@
 
 #include <shlobj.h>
 
-#include "core/app.h"
-#include "core/autostart.h"
-#include "core/codec.h"
-#include "core/hotkeys.h"
-#include "core/settings.h"
+#include "app/app.h"
+#include "app/autostart.h"
+#include "media/codec.h"
+#include "app/hotkeys.h"
+#include "app/settings.h"
 #include "ui/cc.h"
 #include "util/strnum.h"
 

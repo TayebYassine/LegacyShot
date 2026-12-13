@@ -4,7 +4,7 @@
 
 #include <windows.h>
 
-#include "core/settings.h"
+#include "app/settings.h"
 
 /* Show the modal dialog. Changes are saved on Apply. */
 void prefs_show(HWND owner, struct ls_settings* s);
