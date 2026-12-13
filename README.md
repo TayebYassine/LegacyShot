@@ -28,6 +28,7 @@ The program lives in the system tray. You can take screenshots and record AVI vi
 Download a setup file from the [releases page](https://github.com/TayebYassine/LegacyShot/releases).
 The `x86-32` setup runs on every Windows version from 95 to XP.
 The `x86-64` setup is for XP x64.
+On a 486 or an early Pentium, use the `setup-386` file instead.
 
 See [Install on Windows](docs/install.md) for the full steps and for the
 floppy and CD images.
@@ -48,7 +49,7 @@ You need Open Watcom v2, MinGW-w64 and some small tools. The
 
 ```bash
 make all        # the 32-bit and the 64-bit exe
-make setup      # the two setup files
+make setup      # the four setup files
 scripts/ship.sh # the floppy and CD images
 ```
 

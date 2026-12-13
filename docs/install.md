@@ -7,13 +7,19 @@ machine.
 
 Download a setup file from the [releases page](https://github.com/TayebYassine/LegacyShot/releases).
 
-There are two setup files. They hold the same program, but for different
-systems.
+Each system has two setup files. They hold the same program. Use the normal
+one first. The `386` one is for a 486 or an early Pentium, where the normal
+setup is slow or does not start. Its program is inside the setup file.
 
-| File                       | Use it on                                     |
-|----------------------------|-----------------------------------------------|
+| File                              | Use it on                          |
+|-----------------------------------|------------------------------------|
 | `LegacyShot-<ver>-setup-x86-32.exe` | Windows 95, 98, ME, NT 4.0, 2000, XP |
 | `LegacyShot-<ver>-setup-x86-64.exe` | Windows XP x64 Edition               |
+| `LegacyShot-<ver>-setup-386-x86-32.exe` | Same systems, on a 486 or an early Pentium |
+| `LegacyShot-<ver>-setup-386-x86-64.exe` | XP x64, on an early CPU |
+
+The normal setup has an uninstaller in **Add/Remove Programs**. The `386`
+setup has no uninstaller: delete the folder and the shortcuts by hand.
 
 To see which system you have, open **Start > Run**, type `winver`, and press
 Enter. The window shows the Windows version.

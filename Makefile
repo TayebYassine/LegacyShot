@@ -19,9 +19,16 @@ DIST := dist
 
 EXE32 := $(DIST)/LegacyShot-$(VERSION)-x86-32.exe
 EXE64 := $(DIST)/LegacyShot-$(VERSION)-x86-64.exe
-SETUP32 := $(DIST)/LegacyShot-$(VERSION)-setup-x86-32.exe
-SETUP64 := $(DIST)/LegacyShot-$(VERSION)-setup-x86-64.exe
+# Two kinds of setup. The NSIS one has an uninstaller and file types, but it
+# needs a newer CPU. The 386 one is small and starts on a 486 or an old
+# Pentium; the program file sits inside it as a resource.
+SETUP32 := $(DIST)/LegacyShot-$(VERSION)-setup-386-x86-32.exe
+SETUP64 := $(DIST)/LegacyShot-$(VERSION)-setup-386-x86-64.exe
+NSIS32 := $(DIST)/LegacyShot-$(VERSION)-setup-x86-32.exe
+NSIS64 := $(DIST)/LegacyShot-$(VERSION)-setup-x86-64.exe
 SETUP_C := installer/setup.c
+NSI := installer/legacyshot.nsi
+MAKENSIS ?= makensis
 
 SRC_COMMON := src/app/main.c src/ui/tray.c src/ui/menu.c src/app/settings.c \
 	src/app/autostart.c src/app/single.c src/app/state.c \
@@ -61,8 +68,8 @@ RES64 := $(BUILD)/x86-64/resources.res.o
 RES_DEPS := resources.rc src/resource.h assets/camera.ico \
 	assets/app.manifest
 
-# Setup exe: a Watcom 386 build with the program in a resource. It runs
-# on 486 and Pentium CPUs, unlike the NSIS setup it replaces.
+# 386 setup: a Watcom build with the program in a resource. It runs on
+# 486 and Pentium CPUs, where the NSIS setup is too slow or does not start.
 $(BUILD)/x86-32/installer/setup.obj: $(SETUP_C) $(VERSION_H)
 	@mkdir -p $(dir $@)
 	$(WCC) $(CFLAGS32) -fo=$@ $<
@@ -105,7 +112,26 @@ $(SETUP64): $(BUILD)/x86-32/installer/setup.obj $(BUILD)/x86-32/setup64.res
 	$(WLINK) @$(BUILD)/x86-32/setup64.lnk
 	cp $(BUILD)/x86-32/setup64.exe $@
 
-setup: $(SETUP32) $(SETUP64)
+# NSIS setup: the normal Windows installer. It needs the makensis program.
+$(NSIS32): $(EXE32) $(NSI)
+	@command -v $(MAKENSIS) >/dev/null || { \
+		echo "missing tool: $(MAKENSIS) (install the nsis package)"; \
+		false; \
+	}
+	@mkdir -p $(DIST)
+	$(MAKENSIS) -V2 -DSUFFIX=x86-32 -DVERSION=$(VERSION) \
+		-DSOURCE=$(abspath $(EXE32)) -DOUT=$(abspath $@) $(NSI)
+
+$(NSIS64): $(EXE64) $(NSI)
+	@command -v $(MAKENSIS) >/dev/null || { \
+		echo "missing tool: $(MAKENSIS) (install the nsis package)"; \
+		false; \
+	}
+	@mkdir -p $(DIST)
+	$(MAKENSIS) -V2 -DSUFFIX=x86-64 -DVERSION=$(VERSION) \
+		-DSOURCE=$(abspath $(EXE64)) -DOUT=$(abspath $@) $(NSI)
+
+setup: $(SETUP32) $(SETUP64) $(NSIS32) $(NSIS64)
 
 # Version string for the About box. Made from the VERSION file.
 VERSION_H := $(BUILD)/version.h

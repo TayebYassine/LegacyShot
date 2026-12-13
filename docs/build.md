@@ -62,7 +62,7 @@ To use Watcom from another folder, run `make WATCOM=/your/watcom`.
 | `make`           | Build the 32-bit and the 64-bit exe      |
 | `make x86-32`    | Build the 32-bit exe only                |
 | `make x86-64`    | Build the 64-bit exe only                |
-| `make setup`     | Build the two setup files                |
+| `make setup`     | Build the four setup files               |
 | `make format`    | Format the C code                        |
 | `make format-check` | Check the format, change no file      |
 | `make lint`      | Check the shell scripts                  |
@@ -86,6 +86,8 @@ scripts/ship.sh
 ```
 dist/LegacyShot-<ver>-setup-x86-32.exe
 dist/LegacyShot-<ver>-setup-x86-64.exe
+dist/LegacyShot-<ver>-setup-386-x86-32.exe
+dist/LegacyShot-<ver>-setup-386-x86-64.exe
 dist/LegacyShot-<ver>-floppy-x86-32.ima
 dist/LegacyShot-<ver>-floppy-x86-32.img
 dist/LegacyShot-<ver>-floppy-x86-64.ima
@@ -110,15 +112,20 @@ Each medium holds these files:
 
 | File | What it is |
 |------|------------|
-| `SETUP.EXE` | Setup for 32-bit Windows |
-| `SETUP64.EXE` | Setup for XP x64 (CD only) |
+| `NSETUP.EXE` | Normal NSIS setup for 32-bit Windows (CD only) |
+| `NSETUP64.EXE` | Normal NSIS setup for XP x64 (CD only) |
+| `SETUP.EXE` | Small 386 setup for 32-bit Windows |
+| `SETUP64.EXE` | Small 386 setup for XP x64 (CD only) |
 | `RUN32.EXE` | The 32-bit program, with no setup |
 | `RUN64.EXE` | The 64-bit program, with no setup (CD only) |
+
+`NSETUP.EXE` is made by NSIS. It has an uninstaller and it needs a Pentium.
 
 `SETUP.EXE` is made by Open Watcom for the 386, so it runs on an old 486.
 It copies the program, the file icons, the registry entries and the Start
 menu shortcuts. The setup file for XP x64 is also a 32-bit exe, because
-XP x64 can run 32-bit programs.
+XP x64 can run 32-bit programs. The floppy holds only this setup, because
+two setups do not fit in 1.44 MB.
 
 `RUN32.EXE` and `RUN64.EXE` are the bare program. They are on the media for
 users who want no setup.

@@ -21,7 +21,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-mingw-w64-x86-64 gcc-mingw-w64-i686 \
-            binutils-mingw-w64 mtools xorriso
+            binutils-mingw-w64 mtools xorriso nsis
 
       # The Makefile looks for Open Watcom in $HOME/opt/watcom.
       - name: Install Open Watcom
@@ -51,6 +51,8 @@ jobs:
           path: |
             dist/LegacyShot-*-setup-x86-32.exe
             dist/LegacyShot-*-setup-x86-64.exe
+            dist/LegacyShot-*-setup-386-x86-32.exe
+            dist/LegacyShot-*-setup-386-x86-64.exe
             dist/LegacyShot-*-cd.iso
             dist/LegacyShot-*-floppy-x86-32.ima
             dist/LegacyShot-*-floppy-x86-32.img

@@ -227,6 +227,8 @@ cmd_install() {
         -boot "$boot"
 }
 
+# One CD with both setups: the normal NSIS one as NSETUP.EXE and the small
+# 386 one as SETUP.EXE, so the VM can try either.
 build_installer_iso() {
     local type=$1 stage iso bin
 
@@ -234,7 +236,8 @@ build_installer_iso() {
     iso="$VMS/$type/legacyshot.iso"
     rm -rf "$stage"
     mkdir -p "$stage"
-    cp "$2" "$stage/LEGACYSHOT.EXE"
+    cp "$2" "$stage/NSETUP.EXE"
+    cp "$3" "$stage/SETUP.EXE"
     if command -v xorriso >/dev/null; then
         bin=xorriso
         "$bin" -as mkisofs -J -joliet-long -r -V LEGACYSHOT \
@@ -248,7 +251,8 @@ build_installer_iso() {
 }
 
 cmd_run() {
-    local type="" arg bin disk installer version suffix iso patch9x=0 ship=0
+    local type="" arg bin disk installer setup386 version suffix iso patch9x=0
+    local ship=0
     local boot sound_on=0 net_off=0 vga_name=cirrus
     local image
     local -a accel=() floppy=() cpu=() sound=() net=() vga=()
@@ -303,10 +307,14 @@ cmd_run() {
             suffix=x86-32
         fi
         installer="$DIST/LegacyShot-$version-setup-$suffix.exe"
+        setup386="$DIST/LegacyShot-$version-setup-386-$suffix.exe"
         if [ ! -f "$installer" ]; then
-            die "installer missing: $installer (run scripts/ship.sh first)"
+            die "installer missing: $installer (run make setup first)"
         fi
-        iso=$(build_installer_iso "$type" "$installer")
+        if [ ! -f "$setup386" ]; then
+            die "installer missing: $setup386 (run make setup first)"
+        fi
+        iso=$(build_installer_iso "$type" "$installer" "$setup386")
         echo "installer cd: $iso"
     else
         # Setup needs the CD after the first reboot. Attach it here too.
