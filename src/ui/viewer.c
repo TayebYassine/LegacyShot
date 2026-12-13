@@ -62,6 +62,26 @@ static int g_vh;
 static int g_sx;
 static int g_sy;
 
+/* (a * b) / c without an overflow, for the sizes of a picture. */
+static int mul_div(int a, int b, int c) {
+    unsigned long long v;
+    int sign;
+
+    if (b <= 0 || c <= 0) {
+        return 0;
+    }
+    sign = 1;
+    if (a < 0) {
+        a = -a;
+        sign = -1;
+    }
+    v = (unsigned long long)a * (unsigned long long)b / (unsigned long long)c;
+    if (v > 0x7FFFFFFFULL) {
+        v = 0x7FFFFFFFULL;
+    }
+    return sign * (int)v;
+}
+
 /* Space above the buttons for the picture. */
 static int area_h(void) {
     return g_ch - VW_BTN_H - VW_MARGIN * 2;
@@ -111,8 +131,8 @@ static void update_scroll(void) {
     if (g_hbar == NULL || g_vbar == NULL) {
         return;
     }
-    iw = g_img.width > 0 ? g_img.width * g_zoom / 100 : 0;
-    ih = g_img.height > 0 ? g_img.height * g_zoom / 100 : 0;
+    iw = g_img.width > 0 ? mul_div(g_img.width, g_zoom, 100) : 0;
+    ih = g_img.height > 0 ? mul_div(g_img.height, g_zoom, 100) : 0;
     if (iw < 1) {
         iw = 1;
     }
@@ -325,8 +345,8 @@ static void zoom_at(int cx, int cy, int forward) {
 
     old_zoom = g_zoom;
     new_zoom = g_steps[next];
-    iw = g_img.width * old_zoom / 100;
-    ih = g_img.height * old_zoom / 100;
+    iw = mul_div(g_img.width, old_zoom, 100);
+    ih = mul_div(g_img.height, old_zoom, 100);
     if (iw < 1) {
         iw = 1;
     }
@@ -339,8 +359,8 @@ static void zoom_at(int cx, int cy, int forward) {
     y = ih <= g_vh ? (g_vh - ih) / 2 : -g_sy;
 
     /* Picture pixel under the point. */
-    ix = (cx - x) * g_img.width / iw;
-    iy = (cy - y) * g_img.height / ih;
+    ix = mul_div(cx - x, g_img.width, iw);
+    iy = mul_div(cy - y, g_img.height, ih);
     if (ix < 0) {
         ix = 0;
     }
@@ -354,8 +374,8 @@ static void zoom_at(int cx, int cy, int forward) {
         iy = g_img.height - 1;
     }
 
-    niw = g_img.width * new_zoom / 100;
-    nih = g_img.height * new_zoom / 100;
+    niw = mul_div(g_img.width, new_zoom, 100);
+    nih = mul_div(g_img.height, new_zoom, 100);
     if (niw < 1) {
         niw = 1;
     }
@@ -369,7 +389,7 @@ static void zoom_at(int cx, int cy, int forward) {
     if (niw <= g_vw) {
         g_sx = 0;
     } else {
-        g_sx = ix * niw / g_img.width - cx;
+        g_sx = mul_div(ix, niw, g_img.width) - cx;
         if (g_sx < 0) {
             g_sx = 0;
         }
@@ -380,7 +400,7 @@ static void zoom_at(int cx, int cy, int forward) {
     if (nih <= g_vh) {
         g_sy = 0;
     } else {
-        g_sy = iy * nih / g_img.height - cy;
+        g_sy = mul_div(iy, nih, g_img.height) - cy;
         if (g_sy < 0) {
             g_sy = 0;
         }
@@ -423,6 +443,14 @@ static void paint_area(HDC hdc) {
     int ih;
     int x;
     int y;
+    int dx;
+    int dy;
+    int dw;
+    int dh;
+    int sx;
+    int sy;
+    int sw;
+    int sh;
 
     vw = g_vw;
     vh = g_vh;
@@ -437,32 +465,71 @@ static void paint_area(HDC hdc) {
     rc.bottom = vh;
     FillRect(hdc, &rc, (HBRUSH)GetStockObject(BLACK_BRUSH));
 
-    if (g_img.bmp == NULL || g_img.width <= 0) {
+    if (g_img.bmp == NULL || g_img.width <= 0 || g_img.height <= 0) {
         return;
     }
-    iw = g_img.width * g_zoom / 100;
-    ih = g_img.height * g_zoom / 100;
+    iw = mul_div(g_img.width, g_zoom, 100);
+    ih = mul_div(g_img.height, g_zoom, 100);
     if (iw < 1) {
         iw = 1;
     }
     if (ih < 1) {
         ih = 1;
     }
+    /* Where the whole picture starts in the picture area. */
     x = iw <= vw ? (vw - iw) / 2 : -g_sx;
     y = ih <= vh ? (vh - ih) / 2 : -g_sy;
+
+    /* Keep only the part of the picture that is inside the picture area.
+       A big zoom makes a rectangle far larger than the screen, and some
+       display drivers fail on such a blit. */
+    dx = x < 0 ? 0 : x;
+    dy = y < 0 ? 0 : y;
+    dw = (x + iw < vw ? x + iw : vw) - dx;
+    dh = (y + ih < vh ? y + ih : vh) - dy;
+    if (dw < 1 || dh < 1) {
+        return;
+    }
+
+    /* The same part, in picture pixels. */
+    sx = mul_div(dx - x, g_img.width, iw);
+    sy = mul_div(dy - y, g_img.height, ih);
+    sw = mul_div(dx - x + dw, g_img.width, iw) - sx;
+    sh = mul_div(dy - y + dh, g_img.height, ih) - sy;
+    if (sx < 0) {
+        sx = 0;
+    }
+    if (sy < 0) {
+        sy = 0;
+    }
+    if (sw < 1) {
+        sw = 1;
+    }
+    if (sh < 1) {
+        sh = 1;
+    }
+    if (sx + sw > g_img.width) {
+        sx = g_img.width - sw;
+        if (sx < 0) {
+            sx = 0;
+            sw = g_img.width;
+        }
+    }
+    if (sy + sh > g_img.height) {
+        sy = g_img.height - sh;
+        if (sy < 0) {
+            sy = 0;
+            sh = g_img.height;
+        }
+    }
+
     if (g_zoom <= 100) {
         SetStretchBltMode(hdc, HALFTONE);
         SetBrushOrgEx(hdc, 0, 0, NULL);
     } else {
         SetStretchBltMode(hdc, COLORONCOLOR);
     }
-    /* Keep the picture inside the picture area, away from the buttons and
-       the scroll bars. */
-    SaveDC(hdc);
-    IntersectClipRect(hdc, 0, 0, vw, vh);
-    StretchBlt(hdc, x, y, iw, ih, g_img.dc, 0, 0, g_img.width, g_img.height,
-               SRCCOPY);
-    RestoreDC(hdc, -1);
+    StretchBlt(hdc, dx, dy, dw, dh, g_img.dc, sx, sy, sw, sh, SRCCOPY);
 }
 
 /* Scroll the picture. */
