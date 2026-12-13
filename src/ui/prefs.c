@@ -20,7 +20,7 @@
 #define ID_TAB 100
 #define ID_DEFAULT 200
 #define ID_APPLY 201
-#define ID_CANCEL 202
+#define ID_CLOSE 202
 
 #define ID_START 300
 #define ID_HOTKEY 301
@@ -611,8 +611,8 @@ static LRESULT CALLBACK prefs_proc(HWND hwnd, UINT msg, WPARAM wparam,
                 case ID_DEFAULT:
                     do_default();
                     return 0;
-                case ID_CANCEL:
-                case IDCANCEL:
+                case ID_CLOSE:
+                case IDCLOSE:
                     DestroyWindow(hwnd);
                     return 0;
                 case ID_BROWSE:
@@ -748,8 +748,8 @@ void prefs_show(HWND owner, struct ls_settings* s) {
        80, 26, ID_DEFAULT);
     mk(-1, "BUTTON", "Apply", BS_DEFPUSHBUTTON | WS_TABSTOP | WS_VISIBLE, 296,
        322, 76, 26, ID_APPLY);
-    mk(-1, "BUTTON", "Cancel", BS_PUSHBUTTON | WS_TABSTOP | WS_VISIBLE, 380,
-       322, 76, 26, ID_CANCEL);
+    mk(-1, "BUTTON", "Close", BS_PUSHBUTTON | WS_TABSTOP | WS_VISIBLE, 380, 322,
+       76, 26, ID_CLOSE);
 
     load_general(&g_work);
     load_screenshot(&g_work);

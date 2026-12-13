@@ -78,8 +78,6 @@ Double-click the tray icon.
 | Record   | Folder, codec, frame rate, delay, sound                   |
 | General  | Start with Windows, tray messages                         |
 
-Click **OK** to keep the changes. Click **Cancel** to drop them.
-
 ## Hotkeys
 
 1. Open the Preferences window.
@@ -105,8 +103,9 @@ Each file opens in its own window, so you can look at many files at once.
 |----------------|---------------------|
 | Scroll bars    | Move a large picture|
 | Mouse wheel    | Zoom                |
-| **Fit**        | Show the whole picture |
-| **100%**       | Show the real size  |
+| **Previous**, **Next** | Show the picture before or after |
+| **Zoom out**, **Zoom in** | Make the picture smaller or bigger |
+| **Reset zoom** | Show the whole picture |
 
 ## The video player
 

@@ -16,7 +16,7 @@
 #define VW_BTN_W 84
 #define VW_BTN_H 30
 #define VW_BTN_GAP 12
-#define VW_BTN_COUNT 4
+#define VW_BTN_COUNT 5
 #define VW_MARGIN 10
 #define VW_STEP 24
 
@@ -26,6 +26,7 @@
 #define ID_OUT 1002
 #define ID_IN 1003
 #define ID_NEXT 1004
+#define ID_RESET 1007
 
 static const char* const g_exts[5] = {".bmp", ".png", ".gif", ".jpg", ".jpeg"};
 static const int g_steps[16] = {10,  15,  20,  25,  33,  50,  67,  75,
@@ -266,6 +267,21 @@ static void zoom_step(int forward) {
     set_zoom(g_steps[g_step]);
 }
 
+/* Show the whole picture again. */
+static void reset_zoom(void) {
+    int fit;
+    int i;
+
+    fit = fit_percent();
+    g_step = 0;
+    for (i = 0; i < 16; ++i) {
+        if (g_steps[i] <= fit) {
+            g_step = i;
+        }
+    }
+    set_zoom(g_steps[g_step]);
+}
+
 /* Paint the picture with scroll bars. */
 static void paint_area(HDC hdc) {
     RECT rc;
@@ -416,6 +432,9 @@ static LRESULT CALLBACK viewer_proc(HWND hwnd, UINT msg, WPARAM wparam,
                 case ID_IN:
                     zoom_step(1);
                     return 0;
+                case ID_RESET:
+                    reset_zoom();
+                    return 0;
                 case IDCANCEL:
                     DestroyWindow(hwnd);
                     return 0;
@@ -561,7 +580,8 @@ void viewer_show(HWND owner, const char* path) {
     make_button("Previous", row, ID_PREV);
     make_button("Zoom out", row + left, ID_OUT);
     make_button("Zoom in", row + left * 2, ID_IN);
-    make_button("Next", row + left * 3, ID_NEXT);
+    make_button("Reset zoom", row + left * 3, ID_RESET);
+    make_button("Next", row + left * 4, ID_NEXT);
     g_prev = GetDlgItem(g_wnd, ID_PREV);
     g_next = GetDlgItem(g_wnd, ID_NEXT);
 
