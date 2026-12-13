@@ -65,15 +65,15 @@ $(BUILD)/x86-32/installer/setup.obj: $(SETUP_C) $(VERSION_H)
 	@mkdir -p $(dir $@)
 	$(WCC) $(CFLAGS32) -fo=$@ $<
 
-$(BUILD)/x86-32/setup32.res: $(EXE32) assets/camera.ico
+$(BUILD)/x86-32/setup32.res: $(EXE32) assets/camera.ico assets/picture.ico assets/video.ico
 	@mkdir -p $(dir $@)
-	@printf '1 RCDATA "%s"\n1 ICON "assets/camera.ico"\n' \
+	@printf '1 RCDATA "%s"\n2 RCDATA "assets/picture.ico"\n3 RCDATA "assets/video.ico"\n1 ICON "assets/camera.ico"\n' \
 		"$(abspath $(EXE32))" > $(BUILD)/x86-32/setup32.rc
 	$(WRC) -bt=nt -q -r -fo=$@ $(BUILD)/x86-32/setup32.rc
 
-$(BUILD)/x86-32/setup64.res: $(EXE64) assets/camera.ico
+$(BUILD)/x86-32/setup64.res: $(EXE64) assets/camera.ico assets/picture.ico assets/video.ico
 	@mkdir -p $(dir $@)
-	@printf '1 RCDATA "%s"\n1 ICON "assets/camera.ico"\n' \
+	@printf '1 RCDATA "%s"\n2 RCDATA "assets/picture.ico"\n3 RCDATA "assets/video.ico"\n1 ICON "assets/camera.ico"\n' \
 		"$(abspath $(EXE64))" > $(BUILD)/x86-32/setup64.rc
 	$(WRC) -bt=nt -q -r -fo=$@ $(BUILD)/x86-32/setup64.rc
 

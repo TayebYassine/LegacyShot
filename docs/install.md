@@ -59,16 +59,13 @@ On Windows 95 and NT 4.0, a long file name shows as a short name. For example, `
 ## 3. Run the setup file
 
 1. Double-click the setup file.
-2. Read the first page and click **Next**.
-3. Agree to the license and click **Next**.
-4. Keep the default folder, or pick another one. Click **Next**.
-5. Click **Install**.
-6. Click **Finish**.
+2. Click **Yes** to install the program.
+3. Click **Yes** to start the program after the setup, or **No** to start it later.
 
-The setup adds these things:
+The setup puts the program in `C:\Program Files\LegacyShot`. It also adds:
 
-- The program in its folder.
 - A tray icon. The program starts with Windows.
+- A Start menu folder with the program and an uninstall link.
 - An entry in **Add or Remove Programs**.
 - LegacyShot in the **Open With** list for BMP, PNG, GIF, JPEG and AVI files.
 

@@ -11,6 +11,8 @@
 #include "version.h"
 
 #define IDR_PAYLOAD 1
+#define IDR_PICTURE 2
+#define IDR_VIDEO 3
 
 #define LS_PATH 400
 #define LS_SHORT 300
@@ -37,12 +39,12 @@ static int ask(const char* text) {
                        MB_YESNO | MB_ICONQUESTION) == IDYES;
 }
 
-/* The program file that is stored in this exe. Return 0 when it is gone. */
-static int get_payload(const unsigned char** data, DWORD* size) {
+/* Read a file that is stored in this exe. Return 0 when it is gone. */
+static int get_resource(int id, const unsigned char** data, DWORD* size) {
     HRSRC res;
     HGLOBAL mem;
 
-    res = FindResourceA(NULL, MAKEINTRESOURCEA(IDR_PAYLOAD), RT_RCDATA);
+    res = FindResourceA(NULL, MAKEINTRESOURCEA(id), RT_RCDATA);
     if (res == NULL) {
         return 0;
     }
@@ -177,7 +179,28 @@ static void reg_dword(const char* sub, const char* name, DWORD value) {
     }
 }
 
-static void reg_del_key(const char* sub) {
+/* Delete a key and all the keys below it. */
+static void reg_del_tree(const char* sub) {
+    HKEY key;
+    char child[256];
+    char path[LS_PATH];
+    DWORD size;
+
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, sub, 0, KEY_READ | KEY_WRITE, &key) !=
+        ERROR_SUCCESS) {
+        return;
+    }
+    /* Always take the first child: a deleted child moves the next one up. */
+    for (;;) {
+        size = (DWORD)sizeof(child);
+        if (RegEnumKeyExA(key, 0, child, &size, NULL, NULL, NULL, NULL) !=
+            ERROR_SUCCESS) {
+            break;
+        }
+        wsprintfA(path, "%s\\%s", sub, child);
+        reg_del_tree(path);
+    }
+    RegCloseKey(key);
     RegDeleteKeyA(HKEY_CURRENT_USER, sub);
 }
 
@@ -269,6 +292,7 @@ static void remove_shortcuts(void) {
 static void write_registry(const char* dir) {
     char exe[LS_PATH];
     char uninst[LS_PATH];
+    char ico[LS_PATH];
     char cmd[LS_PATH + 40];
 
     wsprintfA(exe, "%s\\LegacyShot.exe", dir);
@@ -277,12 +301,16 @@ static void write_registry(const char* dir) {
 
     reg_str("Software\\LegacyShot", "InstallDir", dir);
 
+    /* The picture and video icons, so the shell shows a different icon
+       for each file type. */
+    wsprintfA(ico, "%s\\picture.ico", dir);
     reg_str("Software\\Classes\\LegacyShot.Picture", "", "Picture");
-    reg_str("Software\\Classes\\LegacyShot.Picture\\DefaultIcon", "", exe);
+    reg_str("Software\\Classes\\LegacyShot.Picture\\DefaultIcon", "", ico);
     reg_str("Software\\Classes\\LegacyShot.Picture\\shell\\open\\command", "",
             cmd);
+    wsprintfA(ico, "%s\\video.ico", dir);
     reg_str("Software\\Classes\\LegacyShot.Video", "", "Video");
-    reg_str("Software\\Classes\\LegacyShot.Video\\DefaultIcon", "", exe);
+    reg_str("Software\\Classes\\LegacyShot.Video\\DefaultIcon", "", ico);
     reg_str("Software\\Classes\\LegacyShot.Video\\shell\\open\\command", "",
             cmd);
     reg_str("Software\\Classes\\Applications\\LegacyShot.exe",
@@ -347,9 +375,9 @@ static void write_registry(const char* dir) {
 }
 
 static void remove_registry(void) {
-    reg_del_key("Software\\Classes\\LegacyShot.Picture");
-    reg_del_key("Software\\Classes\\LegacyShot.Video");
-    reg_del_key("Software\\Classes\\Applications\\LegacyShot.exe");
+    reg_del_tree("Software\\Classes\\LegacyShot.Picture");
+    reg_del_tree("Software\\Classes\\LegacyShot.Video");
+    reg_del_tree("Software\\Classes\\Applications\\LegacyShot.exe");
     reg_del_value("Software\\Classes\\.bmp\\OpenWithProgids",
                   "LegacyShot.Picture");
     reg_del_value("Software\\Classes\\.png\\OpenWithProgids",
@@ -364,8 +392,8 @@ static void remove_registry(void) {
                   "LegacyShot.Video");
     reg_del_value("Software\\Microsoft\\Windows\\CurrentVersion\\Run",
                   "LegacyShot");
-    reg_del_key("Software\\LegacyShot");
-    reg_del_key(
+    reg_del_tree("Software\\LegacyShot");
+    reg_del_tree(
         "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
         "LegacyShot");
 }
@@ -418,8 +446,13 @@ static int do_uninstall(void) {
         }
         Sleep(300);
     }
+    wsprintfA(path, "%s\\picture.ico", dir);
+    DeleteFileA(path);
+    wsprintfA(path, "%s\\video.ico", dir);
+    DeleteFileA(path);
     remove_shortcuts();
     remove_registry();
+    SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
 
     wsprintfA(path, "%s\\uninstall.exe", dir);
     attr = GetFileAttributesA(path);
@@ -441,12 +474,13 @@ static int do_install(void) {
     DWORD size;
     char dir[LS_PATH];
     char exe[LS_PATH];
+    char ico[LS_PATH];
     char uninst[LS_PATH];
     char self[LS_PATH];
     char text[300];
     int yes;
 
-    if (!get_payload(&data, &size)) {
+    if (!get_resource(IDR_PAYLOAD, &data, &size)) {
         fail("The setup file is damaged. Download it again.");
         return 0;
     }
@@ -473,11 +507,20 @@ static int do_install(void) {
             "the setup again as an administrator.");
         return 0;
     }
+    if (get_resource(IDR_PICTURE, &data, &size)) {
+        wsprintfA(ico, "%s\\picture.ico", dir);
+        write_file(ico, data, size);
+    }
+    if (get_resource(IDR_VIDEO, &data, &size)) {
+        wsprintfA(ico, "%s\\video.ico", dir);
+        write_file(ico, data, size);
+    }
     GetModuleFileNameA(NULL, self, (DWORD)sizeof(self));
     wsprintfA(uninst, "%s\\uninstall.exe", dir);
     CopyFileA(self, uninst, FALSE);
 
     write_registry(dir);
+    SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
     CoInitialize(NULL);
     make_shortcuts(dir);
     CoUninitialize();
