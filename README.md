@@ -13,8 +13,12 @@ The program lives in the system tray. You can take screenshots and record AVI vi
 - Copy the image or the file path to the clipboard.
 - Record the screen to AVI with Video for Windows.
 - Record with an installed VfW codec, or uncompressed.
+- Open a picture or a video in its own window. The picture viewer zooms and
+  scrolls.
 - Global hotkeys are configurable.
 - Works on 8-bit (256 color) displays.
+- Explorer shows a picture icon for pictures and a video icon for AVI files
+  when LegacyShot opens them.
 
 ## Supported systems
 
@@ -35,7 +39,8 @@ floppy and CD images.
 
 ## Usage
 
-1. Start `LegacyShot.exe`. It shows a tray icon and starts with Windows.
+1. Start `LegacyShot.exe`. The first start asks for a quality profile, then
+   the program shows a tray icon and starts with Windows.
 2. Right-click the tray icon to open the menu. Double-click it to open Preferences.
 3. Pick a capture command or start a recording.
 4. Quit from the menu. A running recording is closed first.

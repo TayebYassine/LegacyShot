@@ -19,7 +19,7 @@ usage:
   scripts/vm.sh help
   scripts/vm.sh list
   scripts/vm.sh install --type=<t> [--force] [--vga=<m>] [--no-kvm]
-  scripts/vm.sh run --type=<t> [--patch9x] [--ship] [--sound] [--no-net]
+  scripts/vm.sh run --type=<t> [--patch9x] [--ship] [--no-sound] [--no-net]
                             [--vga=<m>] [--no-kvm]
   scripts/vm.sh screenshot --type=<t> [--name=<n>]
   scripts/vm.sh uninstall --type=<t>
@@ -31,10 +31,10 @@ Windows ISO: isos/<type>.iso (example: --type=win98 uses isos/win98.iso)
            and boot it (win95, win98 and winme only)
 --ship     run only: attach the LegacyShot installer CD from dist/
            instead of the Windows ISO
---sound    run only: add the SB16 sound card. It is off by default, because
-           its emulation can stop QEMU for a few seconds on Windows 98 and
-           2000. The install command always adds the card, so Windows has
-           the driver ready
+--no-sound run only: leave the SB16 sound card out, for tests. Every start
+           adds the card, so the recorder and the player have a sound device.
+           Its emulation can stop QEMU for a few seconds on Windows 98 and
+           2000
 --no-net   run only: start without a network card, for tests
 --vga=<m>  video card: cirrus (default), cirrus-noblit or std.
            cirrus-noblit is the Cirrus card without its 2D engine. Use it
@@ -253,7 +253,7 @@ build_installer_iso() {
 cmd_run() {
     local type="" arg bin disk installer setup386 version suffix iso patch9x=0
     local ship=0
-    local boot sound_on=0 net_off=0 vga_name=cirrus
+    local boot sound_on=1 net_off=0 vga_name=cirrus
     local image
     local -a accel=() floppy=() cpu=() sound=() net=() vga=()
 
@@ -264,6 +264,7 @@ cmd_run() {
         --patch9x) patch9x=1 ;;
         --ship) ship=1 ;;
         --sound) sound_on=1 ;;
+        --no-sound) sound_on=0 ;;
         --no-net) net_off=1 ;;
         --vga=*) vga_name=${arg#*=} ;;
         --no-kvm) NO_KVM=1 ;;
@@ -328,8 +329,9 @@ cmd_run() {
     if [ -n "$CPU" ]; then
         cpu=(-cpu "$CPU")
     fi
-    # The SB16 emulation can hold the QEMU loop for a few seconds on
-    # Windows 98 and 2000. Leave the card out unless the test needs sound.
+    # The sound card is on for every start, so the recorder finds a device.
+    # Its emulation can hold the QEMU loop for a few seconds on Windows 98
+    # and 2000, so --no-sound leaves it out.
     if [ "$sound_on" -eq 1 ]; then
         sound=(-audiodev "none,id=snd0" -device "sb16,audiodev=snd0")
     fi

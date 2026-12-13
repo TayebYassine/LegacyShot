@@ -54,6 +54,9 @@ Click the balloon to open the folder and select the file.
 does not ask you to drag a box or pick a window. The capture delay still
 applies. If the window is closed, the item is greyed out.
 
+Tick **Open folder after saving** on the **Screenshot** tab to open the
+folder after each screenshot.
+
 ## Record a video
 
 1. Right-click the tray icon.
@@ -66,7 +69,7 @@ it can use any installed VfW codec, or no compression.
 
 When the recording stops, a balloon message shows the file:
 
-> Video saved at C:\...\2004-05-06_07-08-09.avi
+> Video saved at: C:\...\2004-05-06_07-08-09.avi
 
 Click the balloon to open the folder and select the file.
 
@@ -198,11 +201,12 @@ LegacyShot shows three balloon messages:
 | When              | Text                                                    |
 |-------------------|---------------------------------------------------------|
 | After the setup   | Thank you for using LegacyShot! To get started, right-click on this camera icon. |
-| Screenshot saved  | Screenshot saved at: full path                          |
-| Video saved       | Video saved at full path                                |
+| Screenshot saved  | Screenshot saved at: ...                           |
+| Video saved       | Video saved at: ...                                |
 
-Click a save message to open the folder and select the file. Windows 95,
-98 and NT 4.0 have no balloons, so nothing shows on those systems.
+Click a save message to open the folder and select the file. Windows 95 and
+NT 4.0 have no balloons, so nothing shows on those systems. Windows 98, ME,
+2000 and XP show them.
 
 ## Settings
 

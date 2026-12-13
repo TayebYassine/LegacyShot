@@ -60,7 +60,7 @@ To install without the setup:
 
 The program then works as normal. It saves its settings in `HKCU\Software\LegacyShot` and adds itself to the Run key, so it starts with Windows. It does not add Start menu shortcuts or file types. To remove it, close it, delete the folder, and delete the `HKCU\Software\LegacyShot` key.
 
-On Windows 95 and NT 4.0, a long file name shows as a short name. For example, `LegacyShot-1.0.0-setup-x86-32.exe` can show as `LEGACY~1.EXE`. This is normal.
+On Windows 95 and NT 4.0, a long file name shows as a short name. For example, `LegacyShot-1.1.0-setup-x86-32.exe` can show as `LEGACY~1.EXE`. This is normal.
 
 ## 3. Run the setup file
 

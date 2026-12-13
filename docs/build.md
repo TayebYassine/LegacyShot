@@ -120,6 +120,7 @@ Each medium holds these files:
 | `RUN64.EXE` | The 64-bit program, with no setup (CD only) |
 
 `NSETUP.EXE` is made by NSIS. It has an uninstaller and it needs a Pentium.
+It copies the program, the two file icon files and the registry entries.
 
 `SETUP.EXE` is made by Open Watcom for the 386, so it runs on an old 486.
 It copies the program, the file icons, the registry entries and the Start

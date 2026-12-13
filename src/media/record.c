@@ -398,7 +398,7 @@ void record_stop(void) {
     if (g_s->rec_open_folder) {
         open_record_folder();
     }
-    wsprintfA(text, "Video saved at %s", g_last_path);
+    wsprintfA(text, "Video saved at: %s", g_last_path);
     tray_balloon(g_owner, text, g_last_path);
 }
 

@@ -43,9 +43,9 @@ Check the video card first, because the QEMU window paints what the guest draws:
 
    The standard VGA card gives 640x480 with 16 colors until you install a driver for it. Windows may ask for the video driver at the first start.
 
-3. If the stops are still there, test the network card with `--no-net`, and the sound card by leaving `--sound` out.
+3. If the stops are still there, test the network card with `--no-net`, and the sound card with `--no-sound`.
 
-The `install` command always adds the sound card, so Windows has the driver ready. It also uses the Cirrus card unless you give `--vga`.
+Every start adds the sound card, so the recorder has a device and the sound driver stays ready. Use `--no-sound` to leave it out. The `install` command uses the Cirrus card unless you give `--vga`.
 
 To see the QEMU messages, start QEMU from a terminal. Lines like `main-loop: WARNING: I/O thread spun` or `sb16: warning:` help to find the slow part.
 
@@ -76,6 +76,24 @@ Check these points:
 ## The volume slider does nothing
 
 Move the slider during play. The new level is used at the next sound buffer, about a quarter of a second later.
+
+## The VM starts the Windows setup from the CD
+
+The hard disk did not start, so the BIOS started the Windows CD.
+
+Do not continue the setup. It can write over the installed Windows.
+
+1. Press ESC to leave the setup, then close the QEMU window.
+2. Start the machine again: `scripts/vm.sh run --type=<t>`. It starts from
+   the hard disk.
+3. Press F8 while Windows starts, and pick **Last Known Good Configuration**.
+4. If the disk still does not start, start from the Windows CD, press R for
+the Recovery Console, and run `chkdsk /p`. If the disk has no start record,
+run `fixboot` after that.
+
+A hard reset while Windows writes to the disk can damage the file system.
+Close Windows with **Shut Down** when you can. A blue screen comes from the
+display driver or from the emulated hardware, not from a normal program.
 
 ## The recorder makes a broken file
 
