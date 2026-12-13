@@ -985,8 +985,9 @@
 machine.</p>
 <h2 id="1-pick-the-setup-file">1. Pick the setup file<a class="headerlink" href="#1-pick-the-setup-file" title="Permanent link">&para;</a></h2>
 <p>Download a setup file from the <a href="https://github.com/TayebYassine/LegacyShot/releases">releases page</a>.</p>
-<p>There are two setup files. They hold the same program, but for different
-systems.</p>
+<p>Each system has two setup files. They hold the same program. Use the normal
+one first. The <code>386</code> one is for a 486 or an early Pentium, where the normal
+setup is slow or does not start. Its program is inside the setup file.</p>
 <table>
 <thead>
 <tr>
@@ -1003,8 +1004,18 @@ systems.</p>
 <td><code>LegacyShot-&lt;ver&gt;-setup-x86-64.exe</code></td>
 <td>Windows XP x64 Edition</td>
 </tr>
+<tr>
+<td><code>LegacyShot-&lt;ver&gt;-setup-386-x86-32.exe</code></td>
+<td>Same systems, on a 486 or an early Pentium</td>
+</tr>
+<tr>
+<td><code>LegacyShot-&lt;ver&gt;-setup-386-x86-64.exe</code></td>
+<td>XP x64, on an early CPU</td>
+</tr>
 </tbody>
 </table>
+<p>The normal setup has an uninstaller in <strong>Add/Remove Programs</strong>. The <code>386</code>
+setup has no uninstaller: delete the folder and the shortcuts by hand.</p>
 <p>To see which system you have, open <strong>Start &gt; Run</strong>, type <code>winver</code>, and press
 Enter. The window shows the Windows version.</p>
 <h2 id="2-copy-the-setup-file-to-the-machine">2. Copy the setup file to the machine<a class="headerlink" href="#2-copy-the-setup-file-to-the-machine" title="Permanent link">&para;</a></h2>
@@ -1066,7 +1077,7 @@ Enter. The window shows the Windows version.</p>
 <li>Run it.</li>
 </ol>
 <p>The program then works as normal. It saves its settings in <code>HKCU\Software\LegacyShot</code> and adds itself to the Run key, so it starts with Windows. It does not add Start menu shortcuts or file types. To remove it, close it, delete the folder, and delete the <code>HKCU\Software\LegacyShot</code> key.</p>
-<p>On Windows 95 and NT 4.0, a long file name shows as a short name. For example, <code>LegacyShot-1.0.0-setup-x86-32.exe</code> can show as <code>LEGACY~1.EXE</code>. This is normal.</p>
+<p>On Windows 95 and NT 4.0, a long file name shows as a short name. For example, <code>LegacyShot-1.1.0-setup-x86-32.exe</code> can show as <code>LEGACY~1.EXE</code>. This is normal.</p>
 <h2 id="3-run-the-setup-file">3. Run the setup file<a class="headerlink" href="#3-run-the-setup-file" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Double-click the setup file.</li>

@@ -803,6 +803,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-vm-starts-the-windows-setup-from-the-cd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The VM starts the Windows setup from the CD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-recorder-makes-a-broken-file" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -991,6 +1002,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-vm-starts-the-windows-setup-from-the-cd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The VM starts the Windows setup from the CD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-recorder-makes-a-broken-file" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1129,9 +1151,9 @@
 </code></pre></div>
 <p>The standard VGA card gives 640x480 with 16 colors until you install a driver for it. Windows may ask for the video driver at the first start.</p>
 <ol>
-<li>If the stops are still there, test the network card with <code>--no-net</code>, and the sound card by leaving <code>--sound</code> out.</li>
+<li>If the stops are still there, test the network card with <code>--no-net</code>, and the sound card with <code>--no-sound</code>.</li>
 </ol>
-<p>The <code>install</code> command always adds the sound card, so Windows has the driver ready. It also uses the Cirrus card unless you give <code>--vga</code>.</p>
+<p>Every start adds the sound card, so the recorder has a device and the sound driver stays ready. Use <code>--no-sound</code> to leave it out. The <code>install</code> command uses the Cirrus card unless you give <code>--vga</code>.</p>
 <p>To see the QEMU messages, start QEMU from a terminal. Lines like <code>main-loop: WARNING: I/O thread spun</code> or <code>sb16: warning:</code> help to find the slow part.</p>
 <h2 id="no-sound-in-a-recording">No sound in a recording<a class="headerlink" href="#no-sound-in-a-recording" title="Permanent link">&para;</a></h2>
 <p>Check that <strong>Capture sound</strong> is on in the <strong>Record</strong> tab of the Preferences window.</p>
@@ -1154,6 +1176,21 @@
 </ol>
 <h2 id="the-volume-slider-does-nothing">The volume slider does nothing<a class="headerlink" href="#the-volume-slider-does-nothing" title="Permanent link">&para;</a></h2>
 <p>Move the slider during play. The new level is used at the next sound buffer, about a quarter of a second later.</p>
+<h2 id="the-vm-starts-the-windows-setup-from-the-cd">The VM starts the Windows setup from the CD<a class="headerlink" href="#the-vm-starts-the-windows-setup-from-the-cd" title="Permanent link">&para;</a></h2>
+<p>The hard disk did not start, so the BIOS started the Windows CD.</p>
+<p>Do not continue the setup. It can write over the installed Windows.</p>
+<ol>
+<li>Press ESC to leave the setup, then close the QEMU window.</li>
+<li>Start the machine again: <code>scripts/vm.sh run --type=&lt;t&gt;</code>. It starts from
+   the hard disk.</li>
+<li>Press F8 while Windows starts, and pick <strong>Last Known Good Configuration</strong>.</li>
+<li>If the disk still does not start, start from the Windows CD, press R for
+the Recovery Console, and run <code>chkdsk /p</code>. If the disk has no start record,
+run <code>fixboot</code> after that.</li>
+</ol>
+<p>A hard reset while Windows writes to the disk can damage the file system.
+Close Windows with <strong>Shut Down</strong> when you can. A blue screen comes from the
+display driver or from the emulated hardware, not from a normal program.</p>
 <h2 id="the-recorder-makes-a-broken-file">The recorder makes a broken file<a class="headerlink" href="#the-recorder-makes-a-broken-file" title="Permanent link">&para;</a></h2>
 <p>Press <strong>Stop</strong> before you quit the program. A running recording is closed when you quit, but a power loss leaves a broken file.</p>
 <h2 id="the-virtual-machine-is-very-slow">The virtual machine is very slow<a class="headerlink" href="#the-virtual-machine-is-very-slow" title="Permanent link">&para;</a></h2>

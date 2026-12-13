@@ -1003,7 +1003,7 @@ rm<span class="w"> </span>/tmp/ow-snapshot.tar.xz
 </tr>
 <tr>
 <td><code>make setup</code></td>
-<td>Build the two setup files</td>
+<td>Build the four setup files</td>
 </tr>
 <tr>
 <td><code>make format</code></td>
@@ -1044,6 +1044,8 @@ scripts/ship.sh
 <code>scripts/ship.sh</code> writes the setup files and the install media to <code>dist/</code>:</p>
 <div class="highlight"><pre><span></span><code>dist/LegacyShot-&lt;ver&gt;-setup-x86-32.exe
 dist/LegacyShot-&lt;ver&gt;-setup-x86-64.exe
+dist/LegacyShot-&lt;ver&gt;-setup-386-x86-32.exe
+dist/LegacyShot-&lt;ver&gt;-setup-386-x86-64.exe
 dist/LegacyShot-&lt;ver&gt;-floppy-x86-32.ima
 dist/LegacyShot-&lt;ver&gt;-floppy-x86-32.img
 dist/LegacyShot-&lt;ver&gt;-floppy-x86-64.ima
@@ -1083,12 +1085,20 @@ names from a CD. <code>README.TXT</code> on each medium says which file to run.<
 </thead>
 <tbody>
 <tr>
+<td><code>NSETUP.EXE</code></td>
+<td>Normal NSIS setup for 32-bit Windows (CD only)</td>
+</tr>
+<tr>
+<td><code>NSETUP64.EXE</code></td>
+<td>Normal NSIS setup for XP x64 (CD only)</td>
+</tr>
+<tr>
 <td><code>SETUP.EXE</code></td>
-<td>Setup for 32-bit Windows</td>
+<td>Small 386 setup for 32-bit Windows</td>
 </tr>
 <tr>
 <td><code>SETUP64.EXE</code></td>
-<td>Setup for XP x64 (CD only)</td>
+<td>Small 386 setup for XP x64 (CD only)</td>
 </tr>
 <tr>
 <td><code>RUN32.EXE</code></td>
@@ -1100,10 +1110,13 @@ names from a CD. <code>README.TXT</code> on each medium says which file to run.<
 </tr>
 </tbody>
 </table>
+<p><code>NSETUP.EXE</code> is made by NSIS. It has an uninstaller and it needs a Pentium.
+It copies the program, the two file icon files and the registry entries.</p>
 <p><code>SETUP.EXE</code> is made by Open Watcom for the 386, so it runs on an old 486.
 It copies the program, the file icons, the registry entries and the Start
 menu shortcuts. The setup file for XP x64 is also a 32-bit exe, because
-XP x64 can run 32-bit programs.</p>
+XP x64 can run 32-bit programs. The floppy holds only this setup, because
+two setups do not fit in 1.44 MB.</p>
 <p><code>RUN32.EXE</code> and <code>RUN64.EXE</code> are the bare program. They are on the media for
 users who want no setup.</p>
 <h2 id="build-the-docs">Build the docs<a class="headerlink" href="#build-the-docs" title="Permanent link">&para;</a></h2>
